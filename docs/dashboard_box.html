@@ -1,0 +1,2552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SNKRDUNK Watch — Sealed Boxes</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #14151c;
+    --surface: #1c1e28;
+    --surface-border: #2b2e3b;
+    --text: #f2efe8;
+    --text-muted: #8b8d9a;
+    --foil-teal: #4fd1c5;
+    --foil-magenta: #e879f9;
+    --up: #34d399;
+    --down: #f87171;
+    --flat: #6b6e7d;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    background-image:
+      radial-gradient(circle at 15% 0%, rgba(79,209,197,0.06), transparent 40%),
+      radial-gradient(circle at 85% 100%, rgba(232,121,249,0.05), transparent 40%);
+    color: var(--text);
+    font-family: 'Inter', system-ui, sans-serif;
+    min-height: 100vh;
+    padding: 48px 24px 80px;
+  }
+
+  header {
+    max-width: 1100px;
+    margin: 0 auto 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    border-bottom: 1px solid var(--surface-border);
+    padding-bottom: 20px;
+  }
+
+  .header__logo {
+    --logo-height: 64px;
+    height: var(--logo-height);
+    width: auto;
+    display: block;
+  }
+
+  .header__right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+  }
+
+  .header__nav-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .header__refresh-btn {
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: transparent;
+    color: var(--foil-teal);
+  }
+
+  .header__refresh-btn:hover { background: rgba(255, 255, 255, 0.08); }
+  .header__refresh-btn:disabled { opacity: 0.6; cursor: default; }
+
+  /* Icon version of the refresh button: same size rules as the Sold/Raw icons (.header__nav-icon), spins while working */
+  .header__refresh-icon-btn {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  .header__refresh-icon-btn:disabled { cursor: progress; }
+
+  .header__refresh-icon-btn.is-refreshing .header__nav-icon {
+    animation: refreshSpin 0.9s linear infinite;
+  }
+
+  @keyframes refreshSpin {
+    to { transform: rotate(360deg); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .header__refresh-icon-btn.is-refreshing .header__nav-icon { animation: none; opacity: 0.5; }
+  }
+
+  .header__sold-link {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--foil-teal);
+    text-decoration: none;
+  }
+
+  .header__sold-link:hover {
+    text-decoration: underline;
+  }
+
+  .header__nav-icon-link {
+    display: block;
+    line-height: 0;
+    opacity: 0.85;
+    transition: opacity 0.15s ease, transform 0.15s ease;
+  }
+
+  .header__nav-icon-link:hover {
+    opacity: 1;
+    transform: translateY(-1px);
+  }
+
+  .header__nav-icon {
+    --nav-icon-height: 56px;
+    height: var(--nav-icon-height);
+    width: auto;
+    display: block;
+    border-radius: 6px;
+  }
+
+  .header__rebuy-badge {
+    font-size: 12px;
+    font-weight: 700;
+    color: #fbbf24;
+    background: rgba(251, 191, 36, 0.12);
+    border: 1px solid rgba(251, 191, 36, 0.4);
+    border-radius: 20px;
+    padding: 4px 12px;
+    text-decoration: none;
+    animation: rebuyBadgePulse 2s ease-in-out infinite;
+  }
+
+  .header__rebuy-badge:hover {
+    background: rgba(251, 191, 36, 0.2);
+  }
+
+  @keyframes rebuyBadgePulse {
+    0%, 100% { border-color: rgba(251, 191, 36, 0.4); }
+    50% { border-color: rgba(251, 191, 36, 0.8); }
+  }
+
+  .updated {
+    font-family: 'Roboto', sans-serif;
+    font-weight: 400;
+    font-size: 15px;
+    color: var(--text);
+    letter-spacing: 0.01em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .updated__time {
+    font-weight: 700;
+  }
+
+  .psa-alert {
+    max-width: 1100px;
+    margin: 0 auto 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(251, 191, 36, 0.1);
+    border: 1px solid rgba(251, 191, 36, 0.4);
+    border-radius: 10px;
+    padding: 12px 16px;
+    animation: psaAlertPulse 2s ease-in-out infinite;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+
+  .psa-alert:hover,
+  .psa-alert:focus-visible {
+    background: rgba(251, 191, 36, 0.16);
+    outline: none;
+  }
+
+  .psa-alert__icon {
+    font-size: 18px;
+    flex-shrink: 0;
+    animation: psaAlertRing 1.4s ease-in-out infinite;
+  }
+
+  .psa-alert__text {
+    font-size: 13px;
+    color: var(--text);
+  }
+
+  .psa-alert__text strong {
+    color: #fbbf24;
+  }
+
+  .psa-alert__hint {
+    color: var(--text-muted);
+    font-size: 12px;
+  }
+
+  @keyframes psaAlertPulse {
+    0%, 100% { border-color: rgba(251, 191, 36, 0.4); }
+    50% { border-color: rgba(251, 191, 36, 0.8); }
+  }
+
+  @keyframes psaAlertRing {
+    0%, 100% { transform: rotate(0deg); }
+    10% { transform: rotate(-12deg); }
+    20% { transform: rotate(10deg); }
+    30% { transform: rotate(-8deg); }
+    40% { transform: rotate(6deg); }
+    50%, 100% { transform: rotate(0deg); }
+  }
+
+  .psa-modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(2px);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .psa-modal-overlay.psa-modal-overlay--open {
+    display: flex;
+  }
+
+  .psa-modal {
+    background: var(--surface);
+    border: 1px solid var(--surface-border);
+    border-radius: 12px;
+    max-width: 560px;
+    width: 100%;
+    max-height: 80vh;
+    overflow-y: auto;
+    padding: 24px;
+    position: relative;
+  }
+
+  .psa-modal--wide {
+    max-width: 640px;
+  }
+
+  .psa-modal--chart {
+    max-width: 990px;
+  }
+
+  .psa-modal--fullscreen {
+    max-width: 96vw;
+    max-height: 92vh;
+    width: 96vw;
+    height: 92vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .psa-modal--fullscreen .chart-canvas-wrap {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+  }
+
+  .psa-modal__header-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .psa-modal__clear-drawings {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    font-size: 16px;
+    cursor: pointer;
+    padding: 0 8px;
+    line-height: 1;
+    transition: color 0.15s ease;
+  }
+
+  .psa-modal__clear-drawings:hover {
+    color: var(--down);
+  }
+
+  .chart-draw-hint {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-left: auto;
+    align-self: center;
+    white-space: nowrap;
+  }
+
+  .psa-modal__fullscreen {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    font-size: 22px;
+    cursor: pointer;
+    padding: 0 10px;
+    line-height: 1;
+    transition: color 0.15s ease;
+  }
+
+  .psa-modal__fullscreen:hover {
+    color: var(--foil-teal);
+  }
+
+  .psa-modal__subtitle {
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--text-muted);
+  }
+
+  .chart-range-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+
+  .chart-range-tab {
+    background: var(--bg);
+    border: 1px solid var(--surface-border);
+    color: var(--text-muted);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 16px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .chart-range-tab:hover {
+    border-color: var(--foil-teal);
+    color: var(--text);
+  }
+
+  .chart-range-tab--active {
+    background: var(--foil-teal);
+    border-color: var(--foil-teal);
+    color: #0a0e14;
+  }
+
+  .chart-canvas-wrap {
+    position: relative;
+    height: 340px;
+    width: 100%;
+  }
+
+  .psa-modal::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--foil-teal), var(--foil-magenta));
+    border-radius: 12px 12px 0 0;
+  }
+
+  .psa-modal__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .psa-modal__header h2 {
+    font-family: 'Oswald', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0;
+    color: var(--text);
+  }
+
+  .psa-modal__close {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 4px 8px;
+  }
+
+  .psa-modal__close:hover { color: var(--text); }
+
+  .psa-modal__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .psa-modal__item {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--surface-border);
+  }
+
+  .psa-modal__item:last-child { border-bottom: none; }
+
+  .psa-modal__card-name {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--text);
+    margin: 0 0 8px;
+  }
+
+  .psa-modal__bullets {
+    margin: 0;
+    padding-left: 20px;
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.7;
+  }
+
+  .psa-modal__bullets li:last-child {
+    color: #34d399;
+    font-weight: 600;
+  }
+
+  .psa-modal__summary {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin: -8px 0 14px;
+  }
+
+  .volume-chart {
+    margin: 0 0 18px;
+  }
+
+  .volume-chart__bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 120px;
+    padding-top: 8px;
+    border-bottom: 1px solid var(--surface-border);
+  }
+
+  .volume-chart__bar-col {
+    flex: 1;
+    min-width: 4px;
+    height: 100%;
+    display: flex;
+    align-items: flex-end;
+  }
+
+  .volume-chart__bar {
+    width: 100%;
+    background: var(--foil-teal);
+    border-radius: 2px 2px 0 0;
+    opacity: 0.85;
+    transition: opacity 0.15s ease;
+  }
+
+  .volume-chart__bar-col:hover .volume-chart__bar {
+    opacity: 1;
+  }
+
+  .volume-chart__labels {
+    display: flex;
+    gap: 3px;
+    margin-top: 5px;
+  }
+
+  .volume-chart__label-col {
+    flex: 1;
+    min-width: 4px;
+    text-align: center;
+    font-size: 9px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    overflow: visible;
+  }
+
+  .volume-table-wrap {
+    max-height: 260px;
+    overflow-y: auto;
+    border-top: 1px solid var(--surface-border);
+  }
+
+  .volume-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .volume-table th {
+    position: sticky;
+    top: 0;
+    background: var(--surface);
+    text-align: left;
+    padding: 10px 4px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    font-weight: 600;
+  }
+
+  .volume-table td {
+    padding: 8px 4px;
+    border-bottom: 1px solid var(--surface-border);
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .volume-table tr:last-child td { border-bottom: none; }
+
+  .sortbar {
+    max-width: 1100px;
+    margin: 0 auto 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .sortbar__label {
+    font-size: 12px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .sort-btn {
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+    background: var(--surface);
+    border: 1px solid var(--surface-border);
+    border-radius: 20px;
+    padding: 6px 14px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .sort-btn:hover {
+    color: var(--text);
+    border-color: var(--foil-teal);
+  }
+
+  .sort-btn.active {
+    color: var(--bg);
+    background: linear-gradient(90deg, var(--foil-teal), var(--foil-magenta));
+    border-color: transparent;
+    font-weight: 600;
+  }
+
+  .portfolio {
+    /* Tweak these two to resize the whole panel */
+    --portfolio-chart-height: 190px;
+    --portfolio-value-size: 44px;
+
+    max-width: 1100px;
+    margin: 0 auto 32px;
+    background: var(--surface);
+    border: 1px solid var(--surface-border);
+    border-radius: 12px;
+    padding: 24px 28px 12px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .portfolio::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--foil-teal), var(--foil-magenta));
+    opacity: 0.7;
+  }
+
+  .portfolio__header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .portfolio__eyebrow {
+    font-size: 12px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin: 0;
+  }
+
+  .range-bar {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .range-btn {
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    background: var(--bg);
+    border: 1px solid var(--surface-border);
+    border-radius: 16px;
+    padding: 4px 11px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .range-btn:hover {
+    color: var(--text);
+    border-color: var(--foil-teal);
+  }
+
+  .range-btn.active {
+    color: var(--bg);
+    background: linear-gradient(90deg, var(--foil-teal), var(--foil-magenta));
+    border-color: transparent;
+  }
+
+  .portfolio__totals {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .portfolio__value {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    font-size: var(--portfolio-value-size);
+    letter-spacing: 0.01em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .portfolio__badge {
+    font-size: 15px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 20px;
+  }
+
+  .portfolio__badge.profit--up { background: rgba(52,211,153,0.12); }
+  .portfolio__badge.profit--down { background: rgba(248,113,113,0.12); }
+
+  .portfolio__sub {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin: 8px 0 0;
+  }
+
+  .portfolio__empty {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  .portfolio__chart {
+    margin-top: 18px;
+    width: 100%;
+  }
+
+  .portfolio__chart-row {
+    display: flex;
+    width: 100%;
+    height: calc(var(--portfolio-chart-height) - 22px);
+  }
+
+  .portfolio__chart-ylabels {
+    width: 58px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 2px 8px 2px 0;
+    text-align: right;
+    font-size: 11px;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .portfolio__chart-plot {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+  }
+
+  .portfolio__chart-dot {
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    margin-left: -4.5px;
+    margin-top: -4.5px;
+    border-radius: 50%;
+    animation: sparkDotPulse 1.6s ease-in-out infinite;
+  }
+
+  .portfolio__chart-dot--up { background: #34d399; box-shadow: 0 0 7px 1.5px rgba(52,211,153,0.6); }
+  .portfolio__chart-dot--down { background: #f87171; box-shadow: 0 0 7px 1.5px rgba(248,113,113,0.6); }
+
+  .portfolio__chart-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .portfolio__chart-xlabels {
+    display: flex;
+    justify-content: space-between;
+    margin-left: 58px;
+    padding-top: 6px;
+    font-size: 11px;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .portfolio__chart--empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100px;
+    font-size: 13px;
+    color: var(--text-muted);
+    text-align: center;
+    border-top: 1px dashed var(--surface-border);
+    margin-top: 10px;
+    padding-top: 16px;
+  }
+
+  .grid {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--surface-border);
+    border-radius: 10px;
+    padding: 20px 20px 16px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--foil-teal), var(--foil-magenta));
+    opacity: 0.7;
+  }
+
+  .card--profit {
+    border-color: rgba(52,211,153,0.35);
+    background:
+      linear-gradient(180deg, rgba(52,211,153,0.07), transparent 55%),
+      var(--surface);
+  }
+
+  .card--profit::before {
+    background: var(--up);
+    opacity: 0.9;
+  }
+
+  .card--loss {
+    border-color: rgba(248,113,113,0.35);
+    background:
+      linear-gradient(180deg, rgba(248,113,113,0.07), transparent 55%),
+      var(--surface);
+  }
+
+  .card--loss::before {
+    background: var(--down);
+    opacity: 0.9;
+  }
+
+  /* Cards profiting more than the "hot" threshold get an animated
+     fire treatment — pulsing glow, shifting ember-gradient top bar,
+     and a flickering flame icon next to the profit line. Overrides
+     the plain .card--profit styling above since it's more specific
+     (two classes) and comes later in the stylesheet. */
+  .card--hot.card--profit {
+    border-color: rgba(255,138,61,0.6);
+    background:
+      linear-gradient(180deg, rgba(255,107,26,0.12), transparent 60%),
+      var(--surface);
+    animation: fireGlowPulse 1.8s ease-in-out infinite;
+  }
+
+  .card--hot.card--profit::before {
+    background: linear-gradient(90deg, #ff5b1f, #ffb347, #ff5b1f);
+    background-size: 200% 100%;
+    opacity: 1;
+    animation: fireBarShift 2.4s linear infinite;
+  }
+
+  @keyframes fireGlowPulse {
+    0%, 100% { box-shadow: 0 0 14px 1px rgba(255,90,20,0.35); }
+    50% { box-shadow: 0 0 28px 6px rgba(255,70,10,0.6); }
+  }
+
+  @keyframes fireBarShift {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 200% 50%; }
+  }
+
+  /* Hot movers (significant 24h price move, or already flagged as a
+     volume spike) get a rainbow treatment instead — deliberately placed
+     after .card--profit/.card--loss above so it wins regardless of
+     which of those also applies, since a mover can be either. */
+  .card--hot-mover {
+    animation: hotMoverGlow 3s linear infinite;
+  }
+
+  .card--hot-mover::before {
+    background: linear-gradient(90deg, #ff0000, #ff9900, #ffee00, #33ff00, #00fff9, #0066ff, #cc00ff, #ff0000);
+    background-size: 300% 100%;
+    opacity: 1;
+    animation: rainbowBarShift 4s linear infinite;
+  }
+
+  @keyframes hotMoverGlow {
+    0%   { box-shadow: 0 0 14px 2px rgba(255, 0, 0, 0.45); }
+    16%  { box-shadow: 0 0 14px 2px rgba(255, 165, 0, 0.45); }
+    33%  { box-shadow: 0 0 14px 2px rgba(255, 238, 0, 0.45); }
+    50%  { box-shadow: 0 0 14px 2px rgba(51, 255, 0, 0.45); }
+    66%  { box-shadow: 0 0 14px 2px rgba(0, 255, 249, 0.45); }
+    83%  { box-shadow: 0 0 14px 2px rgba(0, 102, 255, 0.45); }
+    100% { box-shadow: 0 0 14px 2px rgba(255, 0, 0, 0.45); }
+  }
+
+  @keyframes rainbowBarShift {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 300% 50%; }
+  }
+
+  .card__hot-mover-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 3px 9px;
+    border-radius: 20px;
+    color: #0a0e14;
+    background: linear-gradient(90deg, #ff0000, #ff9900, #ffee00, #33ff00, #00fff9, #0066ff, #cc00ff);
+    background-size: 300% 100%;
+    animation: rainbowBarShift 4s linear infinite;
+    z-index: 2;
+    white-space: nowrap;
+  }
+
+  .card__hot-icon {
+    display: inline-block;
+    font-size: 0.85em;
+    margin-left: 2px;
+    transform-origin: 70% 90%;
+    animation: flameFlicker 1.1s ease-in-out infinite;
+  }
+
+  @keyframes flameFlicker {
+    0%, 100% { transform: scale(1) rotate(-3deg); opacity: 0.9; }
+    30% { transform: scale(1.12) rotate(3deg); opacity: 1; }
+    55% { transform: scale(0.9) rotate(-5deg); opacity: 0.85; }
+    80% { transform: scale(1.08) rotate(2deg); opacity: 1; }
+  }
+
+  .card--empty {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 140px;
+  }
+
+  .card__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 6px;
+  }
+
+  .card__header-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .card__psa-pop {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-align: right;
+    margin: 0;
+  }
+
+  .card__psa-pop-link {
+    background: transparent;
+    border: none;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    text-decoration: none;
+    border-bottom: 1px dashed var(--text-muted);
+    cursor: pointer;
+    transition: color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .card__psa-pop-link:hover,
+  .card__psa-pop-link:focus-visible {
+    color: var(--foil-teal);
+    border-color: var(--foil-teal);
+  }
+
+  .psa-modal__view-link {
+    margin: 16px 0 0;
+    font-size: 12px;
+  }
+
+  .psa-modal__view-link a {
+    color: var(--foil-teal);
+    text-decoration: none;
+  }
+
+  .psa-modal__view-link a:hover {
+    text-decoration: underline;
+  }
+
+  .card__psa-pop-arrow {
+    display: inline-block;
+    color: var(--up);
+    font-size: 10px;
+    animation: psaPopBounce 1s ease-in-out infinite;
+  }
+
+  @keyframes psaPopBounce {
+    0%, 100% { transform: translateY(0); opacity: 0.85; }
+    50% { transform: translateY(-3px); opacity: 1; }
+  }
+
+  .card__name {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 500;
+    font-size: 15px;
+    letter-spacing: 0.01em;
+    margin: 0;
+    color: var(--text);
+    min-width: 0;
+    word-break: break-word;
+  }
+
+  .card__release-date {
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* True physical 1-inch height, width constrained to a standard
+     Pokemon card's 2.5:3.5 ratio (5:7) so it never distorts.
+     Bump --card-img-height to e.g. 1.5in or 2in for bigger thumbnails. */
+  .card__thumb {
+    --card-img-height: 2in;
+    height: var(--card-img-height);
+    width: calc(var(--card-img-height) * 5 / 7);
+    object-fit: contain;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--surface-border);
+    flex-shrink: 0;
+  }
+
+  .card__name-link {
+    color: inherit;
+    text-decoration: none;
+    background-image: linear-gradient(90deg, var(--foil-teal), var(--foil-magenta));
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    background-size: 0% 1px;
+    transition: background-size 0.15s ease;
+    padding-bottom: 1px;
+  }
+
+  .card__name-link:hover,
+  .card__name-link:focus-visible {
+    background-size: 100% 1px;
+  }
+
+  .card__name-link:focus-visible {
+    outline: 2px solid var(--foil-teal);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  .card__empty-msg {
+    color: var(--text-muted);
+    font-size: 13px;
+    margin: 0;
+  }
+
+  .card__price-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .card__price {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 600;
+    font-size: 30px;
+    font-variant-numeric: tabular-nums;
+    background: transparent;
+    border: none;
+    padding: 0;
+    color: var(--text);
+    cursor: pointer;
+    border-bottom: 1px dashed transparent;
+    transition: border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .card__price:hover,
+  .card__price:focus-visible {
+    color: var(--foil-teal);
+    border-color: var(--foil-teal);
+  }
+
+  .card__fee-note {
+    font-size: 10px;
+    color: var(--text-muted);
+    margin: 4px 0 0;
+  }
+
+  .fee-modal__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .fee-modal__list li {
+    font-size: 14px;
+    color: var(--text);
+    padding: 10px 0;
+    border-bottom: 1px solid var(--surface-border);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fee-modal__list li.fee-modal__profit--up {
+    color: #34d399;
+    font-weight: 700;
+  }
+
+  .fee-modal__list li.fee-modal__profit--down {
+    color: #f87171;
+    font-weight: 700;
+  }
+
+  .fee-modal__list li:last-child {
+    border-bottom: none;
+  }
+
+  .fee-modal__net {
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .fee-modal__flag-wrap {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--surface-border);
+  }
+
+  .fee-modal__flag-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.5;
+    margin: 0 0 8px;
+  }
+
+  .fee-modal__flag-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .fee-modal__flag-yen {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .fee-modal__flag-input {
+    flex: 1;
+    min-width: 0;
+    background: var(--bg);
+    border: 1px solid var(--surface-border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    padding: 7px 9px;
+  }
+
+  .fee-modal__flag-input:focus {
+    outline: none;
+    border-color: var(--down);
+  }
+
+  .fee-modal__flag-btn {
+    background: transparent;
+    border: 1px solid rgba(248, 113, 113, 0.4);
+    color: var(--down);
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 8px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s ease;
+  }
+
+  .fee-modal__flag-btn:hover {
+    background: rgba(248, 113, 113, 0.1);
+  }
+
+  .fee-modal__flag-status {
+    display: block;
+    font-size: 10px;
+    color: var(--up);
+    margin: 6px 0 0;
+    min-height: 12px;
+  }
+
+  .fee-modal__flag-status.fee-modal__flag-status--error {
+    color: var(--down);
+  }
+
+  .fee-modal__flagged-list {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+  }
+
+  .fee-modal__flagged-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-muted);
+    padding: 6px 0;
+    border-bottom: 1px solid var(--surface-border);
+  }
+
+  .fee-modal__flagged-row:last-child {
+    border-bottom: none;
+  }
+
+  .fee-modal__unflag-btn {
+    background: transparent;
+    border: 1px solid var(--surface-border);
+    color: var(--text-muted);
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+
+  .fee-modal__unflag-btn:hover {
+    border-color: var(--foil-teal);
+    color: var(--text);
+  }
+
+  .badge {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 20px;
+  }
+
+  .badge--up { color: var(--up); background: rgba(52,211,153,0.12); }
+  .badge--down { color: var(--down); background: rgba(248,113,113,0.12); }
+  .badge--flat { color: var(--flat); background: rgba(107,110,125,0.15); }
+
+  .card__bought-cost {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin: 10px 0 2px;
+  }
+
+  .card__profit-line {
+    font-family: 'Oswald', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    margin: 0;
+  }
+
+  .profit--up { color: var(--up); }
+  .profit--down { color: var(--down); }
+
+  .card__spark {
+    margin: 14px 0 8px;
+    height: 48px;
+    position: relative;
+  }
+
+  .spark { width: 100%; height: 100%; display: block; }
+
+  .card__spark-dot {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    margin-left: -4px;
+    margin-top: -4px;
+    border-radius: 50%;
+    animation: sparkDotPulse 1.6s ease-in-out infinite;
+  }
+
+  .card__spark-dot--up { background: #34d399; box-shadow: 0 0 6px 1px rgba(52,211,153,0.6); }
+  .card__spark-dot--down { background: #f87171; box-shadow: 0 0 6px 1px rgba(248,113,113,0.6); }
+  .card__spark-dot--flat { background: #6b6e7d; box-shadow: 0 0 4px 1px rgba(107,110,125,0.5); }
+
+  @keyframes sparkDotPulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.5); opacity: 0.6; }
+  }
+
+  .card__trend-label {
+    font-size: 11px;
+    font-weight: 600;
+    margin: 10px 0 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .card__trend-label.trend--up { color: #34d399; }
+  .card__trend-label.trend--down { color: #f87171; }
+  .card__trend-label.trend--flat { color: #6b6e7d; }
+
+  .card__meta {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  .card__target-wrap {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--surface-border);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .card__target-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .card__target-input {
+    flex: 1;
+    min-width: 80px;
+    background: var(--bg);
+    border: 1px solid var(--surface-border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    padding: 6px 8px;
+  }
+
+  .card__target-input:focus {
+    outline: none;
+    border-color: var(--foil-teal);
+  }
+
+  .card__target-status {
+    display: block;
+    width: 100%;
+    font-size: 10px;
+    color: var(--up);
+    height: 12px;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  .card__target-status--visible {
+    opacity: 1;
+  }
+
+  .card__target-status--error {
+    color: var(--down);
+  }
+
+  .card__notes-wrap {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--surface-border);
+  }
+
+  .card__notes {
+    width: 100%;
+    min-height: 44px;
+    resize: vertical;
+    background: var(--bg);
+    border: 1px solid var(--surface-border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    line-height: 1.5;
+    padding: 8px 10px;
+    box-sizing: border-box;
+    transition: border-color 0.15s ease;
+  }
+
+  .card__notes::placeholder {
+    color: var(--text-muted);
+  }
+
+  .card__notes:focus {
+    outline: none;
+    border-color: var(--foil-teal);
+  }
+
+  .card__notes-status {
+    display: block;
+    font-size: 10px;
+    color: var(--up);
+    margin-top: 4px;
+    height: 12px;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  .card__notes-status.card__notes-status--visible {
+    opacity: 1;
+  }
+
+  .card__sold-btn {
+    display: block;
+    width: 100%;
+    margin-top: 12px;
+    background: transparent;
+    border: 1px solid rgba(248, 113, 113, 0.35);
+    color: var(--down);
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 9px 0;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .card__sold-btn:hover {
+    background: rgba(248, 113, 113, 0.1);
+    border-color: var(--down);
+  }
+
+  .sell-form__label {
+    display: block;
+    font-size: 12px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin: 4px 0 6px;
+  }
+
+  .sell-form__input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--surface-border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    padding: 10px 12px;
+    box-sizing: border-box;
+  }
+
+  .sell-form__input:focus {
+    outline: none;
+    border-color: var(--foil-teal);
+  }
+
+  .sell-form__hint {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin: 8px 0 16px;
+  }
+
+  .sell-form__submit {
+    width: 100%;
+  }
+
+  .btn {
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    border: 1px solid var(--surface-border);
+  }
+
+  .btn--danger {
+    background: rgba(248, 113, 113, 0.12);
+    color: var(--down);
+    border-color: rgba(248, 113, 113, 0.4);
+  }
+
+  .btn--danger:hover {
+    background: rgba(248, 113, 113, 0.2);
+  }
+
+  .status {
+    font-size: 13px;
+    margin: 10px 0 0;
+  }
+
+  .status--ok { color: var(--up); }
+  .status--error { color: var(--down); }
+
+  .card__volume-link {
+    background: transparent;
+    border: none;
+    padding: 0;
+    font: inherit;
+    color: var(--text-muted);
+    text-decoration: none;
+    border-bottom: 1px dashed var(--text-muted);
+    cursor: pointer;
+    transition: color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .card__volume-link:hover,
+  .card__volume-link:focus-visible {
+    color: var(--foil-teal);
+    border-color: var(--foil-teal);
+  }
+
+  .card__volume-spike {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    color: #fbbf24;
+    margin-left: 6px;
+    animation: volumeSpikePulse 1.3s ease-in-out infinite;
+  }
+
+  @keyframes volumeSpikePulse {
+    0%, 100% { opacity: 0.75; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.08); }
+  }
+
+  footer {
+    max-width: 1100px;
+    margin: 48px auto 0;
+    font-size: 12px;
+    color: var(--text-muted);
+    text-align: center;
+  }
+</style>
+<!-- Your personal tweaks live in custom.css, loaded after the styles
+     above so anything you set there takes priority. This file is never
+     touched or overwritten by future updates. -->
+<link rel="stylesheet" href="custom.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="foilGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#4fd1c5" />
+      <stop offset="100%" stop-color="#e879f9" />
+    </linearGradient>
+  </defs>
+</svg>
+
+<header>
+  <img src="logo.png" alt="Logo" class="header__logo">
+  <div class="header__right">
+    <div class="header__nav-row">
+      
+      <a class="header__nav-icon-link" href="dashboard.html"><img class="header__nav-icon" src="data/images/psa10-icon.png" alt="PSA10 Dashboard →" title="PSA10 Dashboard →"></a><a class="header__nav-icon-link" href="dashboard_raw.html"><img class="header__nav-icon" src="data/images/raw-icon.png" alt="Raw Cards →" title="Raw Cards →"></a><a class="header__nav-icon-link" href="dashboard_watch.html"><img class="header__nav-icon" src="data/images/watchlist-icon.png" alt="Watchlist →" title="Watchlist →"></a>
+      <a class="header__nav-icon-link" href="box_sold_portfolio.html" target="_blank" rel="noopener"><img class="header__nav-icon" src="data/images/sold-icon.png" alt="Sold Portfolio →" title="Sold Portfolio →"></a>
+      <button type="button" class="header__nav-icon-link header__refresh-icon-btn" id="scrapeNowBtn" onclick="scrapeNow()" title="Scrape SNKRDUNK now for every  card (needs config_editor.py running)"><img class="header__nav-icon" src="data/images/scrape-icon.png" alt="Scrape now"></button>
+<div id="scrapeBox" style="display:none;position:fixed;left:16px;bottom:16px;z-index:9999;width:min(420px,calc(100vw - 32px));
+  background:#1c1e28;border:1px solid #2b2e3b;border-radius:12px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.45);font-size:13px;color:#f2efe8">
+  <div style="display:flex;justify-content:space-between;gap:8px;align-items:center">
+    <b id="scrapeTitle">Scraping…</b>
+    <button type="button" onclick="document.getElementById('scrapeBox').style.display='none'" style="background:none;border:0;color:#8b8d9a;cursor:pointer;font-size:16px">×</button>
+  </div>
+  <div style="height:6px;background:#2b2e3b;border-radius:3px;margin:8px 0;overflow:hidden"><div id="scrapeBar" style="height:100%;width:0;background:linear-gradient(90deg,#4fd1c5,#e879f9);transition:width .4s"></div></div>
+  <div id="scrapeText" style="color:#8b8d9a"></div>
+  <pre id="scrapeTail" style="display:none;white-space:pre-wrap;font-size:11px;color:#8b8d9a;max-height:140px;overflow:auto;margin:8px 0 0"></pre>
+</div>
+<script>
+(function () {
+  var local = location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  if (!local) document.getElementById('scrapeNowBtn').style.display = 'none';
+})();
+const SCRAPE_TARGET = 'box';
+function scrapeEditor() { try { return CONFIG_EDITOR_URL; } catch (e) { return 'http://127.0.0.1:8971'; } }
+let scrapeTimer = null;
+let scrapeSawOther = false;   // an outside scrape (e.g. scheduled) was running while this page was open
+function scrapeShow(title, text, pct, tail) {
+  document.getElementById('scrapeBox').style.display = 'block';
+  document.getElementById('scrapeTitle').textContent = title;
+  document.getElementById('scrapeText').textContent = text || '';
+  document.getElementById('scrapeBar').style.width = (pct == null ? 0 : pct) + '%';
+  const t = document.getElementById('scrapeTail');
+  t.style.display = tail ? 'block' : 'none'; t.textContent = tail || '';
+}
+async function scrapePost(path, body) {
+  const res = await fetch(scrapeEditor() + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+  return res.json();
+}
+function scrapeBusy(on) {
+  const b = document.getElementById('scrapeNowBtn');
+  b.disabled = on; b.classList.toggle('is-refreshing', on);
+}
+async function scrapeNow() {
+  if (!confirm('Scrape SNKRDUNK now for every card on this dashboard? It takes a few minutes; the page reloads itself when it is done.')) return;
+  scrapeBusy(true);
+  try {
+    const d = await scrapePost('/api/scrape', { target: SCRAPE_TARGET });
+    if (!d.ok) { scrapeShow("Can't start a scrape", d.error || 'unknown error', 0); scrapeBusy(false); return; }
+    scrapeShow('Scraping…', 'Starting the browser…', 2);
+    scrapePoll();
+  } catch (e) {
+    scrapeShow("Can't start a scrape", 'Could not reach the tracker — is config_editor.py running?', 0);
+    scrapeBusy(false);
+  }
+}
+async function scrapePoll(quietIfIdle) {
+  clearTimeout(scrapeTimer);
+  let d;
+  try { d = await scrapePost('/api/scrape-status'); } catch (e) { if (!quietIfIdle) scrapeShow('Lost contact with the tracker', 'Is config_editor.py still running?', 0); scrapeBusy(false); return; }
+  if (d.running && !d.ours) {
+    scrapeSawOther = true;
+    scrapeBusy(true);
+    scrapeShow('Another scrape is running', (d.other || '') + ' is running (probably your scheduled run). This page will reload when it finishes.', 50);
+    scrapeTimer = setTimeout(function () { scrapePoll(); }, 5000);
+    return;
+  }
+  if (d.running) {
+    scrapeBusy(true);
+    const pct = d.total ? Math.min(98, Math.round(d.done / d.total * 100)) : 5;
+    scrapeShow('Scraping… ' + (d.total ? d.done + ' of ' + d.total : ''), d.current ? 'Now: ' + d.current : 'Starting…', pct);
+    scrapeTimer = setTimeout(function () { scrapePoll(); }, 2000);
+    return;
+  }
+  if (d.finished && !quietIfIdle) {
+    if (d.skipped_locked) { scrapeShow("Didn't run", 'Another scrape was already running, so this one was skipped.', 0, d.tail); scrapeBusy(false); return; }
+    if (d.returncode === 0) { scrapeShow('Done — reloading', (d.done || 0) + ' card(s) checked.', 100); setTimeout(function () { location.reload(); }, 900); return; }
+    scrapeShow('The scrape stopped with an error', 'Last lines of its output:', 100, d.tail);
+  }
+  if (scrapeSawOther) { scrapeShow('Done — reloading', 'The other scrape has finished.', 100); setTimeout(function () { location.reload(); }, 900); return; }
+  scrapeBusy(false);
+}
+// If a scrape is already going when the page opens, show its progress.
+(function () {
+  var local = location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  if (!local) return;
+  scrapePost('/api/scrape-status').then(function (d) { if (d.running) scrapePoll(); }).catch(function () {});
+})();
+</script><button type="button" class="header__nav-icon-link header__refresh-icon-btn" id="refreshDashBtn" onclick="refreshDashboards()" title="Redraw all dashboards from the saved data (needs config_editor.py running)"><img class="header__nav-icon" src="data/images/refresh-icon.png" alt="Refresh"></button>
+<script>
+(function () {
+  var local = location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  if (!local) {
+    document.getElementById('refreshDashBtn').style.display = 'none';
+    document.querySelectorAll('.local-only-nav').forEach(function (el) { el.style.display = 'none'; });
+  }
+})();
+async function refreshDashboards() {
+  const btn = document.getElementById('refreshDashBtn');
+  const isIcon = btn.classList.contains('header__refresh-icon-btn');
+  let editor = 'http://127.0.0.1:8971';
+  try { editor = CONFIG_EDITOR_URL; } catch (e) {}   // the page's own setting if it loaded, else the default
+  const label = btn.textContent;
+  btn.disabled = true; btn.classList.add('is-refreshing');
+  if (!isIcon) btn.textContent = '🔄 Refreshing…';
+  try {
+    const res = await fetch(editor + '/api/render', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ target: 'all' }) });
+    const data = await res.json();
+    if (data.ok) { if (!isIcon) btn.textContent = '✓ Done'; setTimeout(function () { location.reload(); }, 400); return; }
+    alert('Refresh failed: ' + (data.error || 'unknown error'));
+  } catch (err) {
+    alert('Could not reach the tracker — is config_editor.py running?');
+  }
+  btn.disabled = false; btn.classList.remove('is-refreshing');
+  if (!isIcon) btn.textContent = label;
+}
+</script>
+    </div>
+    <div class="updated">Last checked: <span class="updated__time">8:15 PM</span> on 2026-12-04</div>
+  </div>
+</header>
+
+
+    <section class="portfolio">
+      <div class="portfolio__header-row">
+        <p class="portfolio__eyebrow">Portfolio value</p>
+        <div class="range-bar"><button class="range-btn" data-range="1D" onclick="selectRange('1D')">1D</button><button class="range-btn" data-range="1W" onclick="selectRange('1W')">1W</button><button class="range-btn" data-range="1M" onclick="selectRange('1M')">1M</button><button class="range-btn" data-range="3M" onclick="selectRange('3M')">3M</button><button class="range-btn" data-range="1Y" onclick="selectRange('1Y')">1Y</button><button class="range-btn active" data-range="All" onclick="selectRange('All')">All</button></div>
+      </div>
+      
+      <div class="portfolio__panel" data-range-panel="1D" style="display:none;">
+        <div class="portfolio__totals">
+          <span class="portfolio__value">¥1,580</span>
+          
+        </div>
+        <p class="portfolio__sub">Not enough price history yet for this range — keep running the scraper.</p>
+        <div class="portfolio__chart portfolio__chart--empty">Not enough price history yet for this range — keep running the scraper.</div>
+      </div>
+      <div class="portfolio__panel" data-range-panel="1W" style="display:none;">
+        <div class="portfolio__totals">
+          <span class="portfolio__value">¥1,580</span>
+          
+        </div>
+        <p class="portfolio__sub">Not enough price history yet for this range — keep running the scraper.</p>
+        <div class="portfolio__chart portfolio__chart--empty">Not enough price history yet for this range — keep running the scraper.</div>
+      </div>
+      <div class="portfolio__panel" data-range-panel="1M" style="display:none;">
+        <div class="portfolio__totals">
+          <span class="portfolio__value">¥1,580</span>
+          
+        </div>
+        <p class="portfolio__sub">Not enough price history yet for this range — keep running the scraper.</p>
+        <div class="portfolio__chart portfolio__chart--empty">Not enough price history yet for this range — keep running the scraper.</div>
+      </div>
+      <div class="portfolio__panel" data-range-panel="3M" style="display:none;">
+        <div class="portfolio__totals">
+          <span class="portfolio__value">¥1,580</span>
+          
+        </div>
+        <p class="portfolio__sub">Not enough price history yet for this range — keep running the scraper.</p>
+        <div class="portfolio__chart portfolio__chart--empty">Not enough price history yet for this range — keep running the scraper.</div>
+      </div>
+      <div class="portfolio__panel" data-range-panel="1Y" style="display:none;">
+        <div class="portfolio__totals">
+          <span class="portfolio__value">¥1,580</span>
+          
+        </div>
+        <p class="portfolio__sub">Not enough price history yet for this range — keep running the scraper.</p>
+        <div class="portfolio__chart portfolio__chart--empty">Not enough price history yet for this range — keep running the scraper.</div>
+      </div>
+      <div class="portfolio__panel" data-range-panel="All">
+        <div class="portfolio__totals">
+          <span class="portfolio__value">¥1,580</span>
+          <span class="portfolio__badge profit--down">▼ -¥220 (-12.2%)</span>
+        </div>
+        <p class="portfolio__sub">¥1,800 bought total across 1 box with a bought price · 1 of 1 box tracked</p>
+        <div class="portfolio__chart portfolio__chart--empty">Not enough price history yet for this range — keep running the scraper.</div>
+      </div>
+    </section>
+
+
+<div id="watchFeed" style="display:none;max-width:1100px;margin:0 auto 18px;border:1px solid rgba(79,209,197,.35);border-radius:12px;
+  background:rgba(79,209,197,.06);padding:12px 16px;font-size:13px"></div>
+<script src="data/watch_feed.js"></script>
+<script>
+(function () {
+  var feed = window.WATCH_FEED;
+  var box = document.getElementById('watchFeed');
+  if (!feed || !box) return;
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function ago(iso) {
+    var h = (Date.now() - new Date(iso).getTime()) / 3600000;
+    return h < 1 ? Math.max(1, Math.round(h * 60)) + ' min ago' : h < 24 ? Math.round(h) + 'h ago' : Math.round(h / 24) + 'd ago';
+  }
+  var seen = '';
+  try { seen = localStorage.getItem('watchFeedSeen') || ''; } catch (e) {}
+  var fresh = feed.alerts.filter(function (a) { return a.timestamp > seen; });
+  var older = feed.alerts.filter(function (a) { return a.timestamp <= seen; });
+  if (!feed.alerts.length && !feed.opportunities.length) return;
+  var ICON = { drop_24h: '📉', drop_7d: '📉', rise_24h: '📈', rise_7d: '📈', spike_24h: '🚨', trend_30d: '📊',
+               dip_strong_volume: '💰', target: '🎯', volume: '🔥', buy_score: '⭐', us_demand: '🇺🇸' };
+  var WHAT = { drop_24h: 'price drop (24h)', drop_7d: 'price drop (7d)', rise_24h: 'price up (24h)', rise_7d: 'price up (7d)',
+               spike_24h: 'sudden spike (24h)', trend_30d: 'big 30-day trend change', dip_strong_volume: 'dip while sales stay strong',
+               target: 'target price reached', volume: 'unusually high sales', buy_score: 'Buy Score threshold reached',
+               us_demand: 'US demand changed' };
+  function row(a, isNew) {
+    var colour = /drop|dip|target|buy/.test(a.type) ? '#34d399' : /rise|spike/.test(a.type) ? '#fb7185' : '#f2efe8';
+    return '<li style="margin:4px 0;' + (isNew ? '' : 'opacity:.55;') + '">' + (ICON[a.type] || '🔔') + ' <a href="dashboard_watch.html#' + esc(a.anchor) +
+      '" style="color:' + colour + ';font-weight:600;text-decoration:none">' + esc(a.card) + '</a> — ' + esc((a.types || [a.type]).map(function (t) { return WHAT[t] || t; }).join(', ')) +
+      ' <span style="color:#8b8d9a">· ' + esc(a.lines.slice(0, 2).join(' · ')) + ' · ' + ago(a.timestamp) + '</span></li>';
+  }
+  var html = '<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap">' +
+    '<b>🔔 Watchlist' + (fresh.length ? ' — ' + fresh.length + ' new alert' + (fresh.length > 1 ? 's' : '') : ' alerts') + '</b>' +
+    '<span><a href="dashboard_watch.html" style="color:#4fd1c5;margin-right:12px">Open watchlist →</a>' +
+    (fresh.length ? '<button type="button" id="watchFeedSeen" style="cursor:pointer;background:transparent;border:1px solid rgba(255,255,255,.25);color:#f2efe8;border-radius:999px;padding:3px 10px;font-size:12px">Mark as seen</button>' : '') +
+    '</span></div>';
+  if (feed.alerts.length) {
+    html += '<ul style="list-style:none;margin:8px 0 0;padding:0">' + fresh.slice(0, 8).map(function (a) { return row(a, true); }).join('') +
+      (fresh.length > 8 ? '<li style="color:#8b8d9a">+' + (fresh.length - 8) + ' more on the watchlist</li>' : '') +
+      (fresh.length ? '' : older.slice(0, 3).map(function (a) { return row(a, false); }).join('')) + '</ul>';
+  }
+  if (feed.opportunities.length) {
+    html += '<div style="margin-top:8px">⭐ Buying opportunities now: ' + feed.opportunities.slice(0, 6).map(function (o) {
+      return '<a href="dashboard_watch.html#' + esc(o.anchor) + '" style="color:#34d399;text-decoration:none;font-weight:600">' + esc(o.card) +
+        '</a> <span style="color:#8b8d9a">(Buy ' + o.buy + ', ' + (o.price ? '¥' + Number(o.price).toLocaleString() : '') + ')</span>';
+    }).join(' · ') + '</div>';
+  }
+  html += '<div style="color:#8b8d9a;font-size:11px;margin-top:6px">Alerts from the last ' + Math.round(feed.hours / 24) + ' days · watchlist checked ' + ago(feed.generated_at) + '</div>';
+  box.innerHTML = html;
+  box.style.display = 'block';
+  if (fresh.length) box.style.borderColor = 'rgba(251,191,36,.6)';
+  var btn = document.getElementById('watchFeedSeen');
+  if (btn) btn.onclick = function () {
+    try { localStorage.setItem('watchFeedSeen', feed.alerts[0].timestamp); } catch (e) {}
+    location.reload();
+  };
+})();
+</script>
+
+<div class="sortbar">
+  <span class="sortbar__label">Sort by</span>
+  <button class="sort-btn" data-sort="default" onclick="sortCards('default')">Default</button>
+  <button class="sort-btn" data-sort="profitPct" onclick="sortCards('profitPct')">Biggest profit margin</button>
+  <button class="sort-btn active" data-sort="profitAmount" onclick="sortCards('profitAmount')">Biggest profit (¥)</button>
+  <button class="sort-btn" data-sort="lossAmount" onclick="sortCards('lossAmount')">Biggest loss (¥)</button>
+  <button class="sort-btn" data-sort="price" onclick="sortCards('price')">Highest value</button>
+  <button class="sort-btn" data-sort="priceLow" onclick="sortCards('priceLow')">Lowest value</button>
+  <button class="sort-btn" data-sort="change24hGain" onclick="sortCards('change24hGain')">24h: Biggest Gain</button>
+  <button class="sort-btn" data-sort="change24hDrop" onclick="sortCards('change24hDrop')">24h: Biggest Drop</button>
+  <button class="sort-btn" data-sort="change7dGain" onclick="sortCards('change7dGain')">7d: Biggest Gain</button>
+  <button class="sort-btn" data-sort="change7dDrop" onclick="sortCards('change7dDrop')">7d: Biggest Drop</button>
+</div>
+
+<div class="grid">
+
+        <article class="card card--loss" data-order="0" data-price="1580" data-profit-pct="-19.6667" data-profit-amount="-354" data-has-profit="1" data-psa-population="-1" data-has-psa="0" data-release-date="-1" data-has-release="0" data-sales-volume="-1" data-has-volume="0" data-change24h="0" data-has-change24h="0" data-change7d="0" data-has-change7d="0" data-hot-mover="0" data-card-key="sellModal_MEGA_Starter_Set_ex__Eevee_ex_">
+          
+          <div class="card__header"><h2 class="card__name"><a class="card__name-link" href="https://snkrdunk.com/apparels/853200" target="_blank" rel="noopener">MEGA Starter Set ex "Eevee ex"</a></h2><div class="card__header-right card__header-right--thumb"><img class="card__thumb" src="data/images/MEGA_Starter_Set_ex__Eevee_ex_.webp" alt="MEGA Starter Set ex "Eevee ex"" loading="lazy"></div></div>
+          <div class="card__price-row">
+            <button type="button" class="card__price" onclick="openGenericModal('feeModal_MEGA_Starter_Set_ex__Eevee_ex_')">¥1,580</button>
+            
+          </div>
+          <p class="card__bought-cost">Bought ¥1,800</p>
+          <p class="card__profit-line profit--down">▼ -¥354 - (-19.7%)</p>
+          <p class="card__fee-note">After 8.5% fee, net profit</p>
+          
+          <div class="card__spark"><svg class="spark" viewBox="0 0 220 48"></svg></div>
+          <p class="card__meta">Last sold 3 days ago</p>
+          
+          <div class="card__target-wrap">
+            <span class="card__target-label">🎯 Alert at ¥</span>
+            <input type="number" min="1" step="1" class="card__target-input" placeholder="e.g. 35000" value="" data-name="MEGA Starter Set ex "Eevee ex"">
+            <span class="card__target-status"></span>
+          </div>
+          <div class="card__notes-wrap">
+            <textarea class="card__notes" placeholder="Add a note…" data-key="note:MEGA_Starter_Set_ex__Eevee_ex_"></textarea>
+            <span class="card__notes-status"></span>
+          </div>
+          <button type="button" class="card__sold-btn" onclick="openGenericModal('sellModal_MEGA_Starter_Set_ex__Eevee_ex_')">SOLD</button>
+        </article>
+<div id="feeModal_MEGA_Starter_Set_ex__Eevee_ex_" class="psa-modal-overlay" onclick="closeGenericModalOnOverlay(event, 'feeModal_MEGA_Starter_Set_ex__Eevee_ex_')">
+  <div class="psa-modal">
+    <div class="psa-modal__header">
+      <h2>MEGA Starter Set ex "Eevee ex" — Sell Now Estimate</h2>
+      <button class="psa-modal__close" onclick="closeGenericModal('feeModal_MEGA_Starter_Set_ex__Eevee_ex_')" aria-label="Close">&times;</button>
+    </div>
+    <ul class="fee-modal__list">
+      <li>Current price: ¥1,580</li>
+      <li>8.5% SNKRDUNK FEE: -¥134</li>
+      <li class="fee-modal__net">Net proceeds after fee: ¥1,446</li>
+      
+      <li>Bought price: ¥1,800</li>
+      <li class="fee-modal__profit--down">
+        Net profit/loss: -¥354
+      </li>
+    </ul>
+    <div class="fee-modal__flag-wrap">
+      <p class="fee-modal__flag-label">See a fake/wash-traded sale skewing this card? Flag its price and it'll be excluded going forward (and any already-recorded entries at that price get removed now).</p>
+      <div class="fee-modal__flag-row">
+        <span class="fee-modal__flag-yen">¥</span>
+        <input type="number" min="1" step="1" class="fee-modal__flag-input" id="flagInput_feeModal_MEGA_Starter_Set_ex__Eevee_ex_" value="1580">
+        <button type="button" class="btn fee-modal__flag-btn" onclick="flagSalePrice('MEGA Starter Set ex "Eevee ex"', 'feeModal_MEGA_Starter_Set_ex__Eevee_ex_')">Flag as fake</button>
+      </div>
+      <p class="fee-modal__flag-status" id="flagStatus_feeModal_MEGA_Starter_Set_ex__Eevee_ex_"></p>
+      <div id="flaggedListWrap_feeModal_MEGA_Starter_Set_ex__Eevee_ex_"></div>
+    </div>
+  </div>
+</div>
+<div id="sellModal_MEGA_Starter_Set_ex__Eevee_ex_" class="psa-modal-overlay" onclick="closeGenericModalOnOverlay(event, 'sellModal_MEGA_Starter_Set_ex__Eevee_ex_')">
+  <div class="psa-modal">
+    <div class="psa-modal__header">
+      <h2>MEGA Starter Set ex "Eevee ex" — Mark as Sold</h2>
+      <button class="psa-modal__close" onclick="closeGenericModal('sellModal_MEGA_Starter_Set_ex__Eevee_ex_')" aria-label="Close">&times;</button>
+    </div>
+    
+    <label class="sell-form__label" for="sellPrice_sellModal_MEGA_Starter_Set_ex__Eevee_ex_">Sold price (¥)</label>
+    <input type="number" min="1" step="1" id="sellPrice_sellModal_MEGA_Starter_Set_ex__Eevee_ex_" class="sell-form__input" placeholder="e.g. 37900">
+    <p class="sell-form__hint">SNKRDUNK's 8.5% fee is applied automatically to compute your realized profit.</p>
+    <button type="button" class="btn btn--danger sell-form__submit" onclick="submitSale('MEGA Starter Set ex "Eevee ex"', 'sellModal_MEGA_Starter_Set_ex__Eevee_ex_')">Confirm Sale</button>
+    <p id="sellStatus_sellModal_MEGA_Starter_Set_ex__Eevee_ex_" class="status"></p>
+    <p class="psa-modal__view-link"><a href="box_sold_portfolio.html" target="_blank" rel="noopener">View Sold Portfolio →</a></p>
+  </div>
+</div>
+</div>
+
+<footer>
+  Refresh this page after running scraper.py to see updated prices.
+</footer>
+
+<script>
+function openPsaAlertModal() {
+  const overlay = document.getElementById('psaAlertModal');
+  if (overlay) overlay.classList.add('psa-modal-overlay--open');
+}
+
+function closePsaAlertModal() {
+  const overlay = document.getElementById('psaAlertModal');
+  if (overlay) overlay.classList.remove('psa-modal-overlay--open');
+}
+
+function closePsaAlertModalOnOverlay(event) {
+  if (event.target.id === 'psaAlertModal') closePsaAlertModal();
+}
+
+// Generic versions for the per-card sales-history modals (there can be
+// many of these, one per card, so they're parameterized by id).
+function openGenericModal(id) {
+  const overlay = document.getElementById(id);
+  if (overlay) overlay.classList.add('psa-modal-overlay--open');
+}
+
+function closeGenericModal(id) {
+  const overlay = document.getElementById(id);
+  if (overlay) overlay.classList.remove('psa-modal-overlay--open');
+}
+
+function closeGenericModalOnOverlay(event, id) {
+  if (event.target.id === id) closeGenericModal(id);
+}
+
+// SNKRDUNK's own official price chart, embedded per-card as raw
+// [timestamp_ms, price] points captured straight from their own API
+// during scraping (see extract_official_chart_data in scraper.py) —
+// this renders it with the same 4 range tabs and hover behavior as
+// SNKRDUNK's own site, filtering client-side rather than needing
+// separate data per range.
+const officialChartInstances = {};
+const officialChartRanges = {};
+
+// User-drawn annotation lines (trend lines etc.), per modal. Stored in
+// DATA coordinates (x = category-scale index, which may be fractional;
+// y = price) rather than raw pixels, so a line stays correctly anchored
+// to the same point on the chart even after a resize (e.g. toggling
+// fullscreen) or a range-tab switch changes the canvas dimensions.
+const chartDrawings = {};       // modalId -> array of {x1,y1,x2,y2} in data space
+const pendingLineStart = {};    // modalId -> {x,y} in data space, or absent if no line in progress
+const previewPixelPos = {};     // modalId -> {x,y} in pixel space, for the live preview end-point
+const drawingListenersAttached = new Set();
+
+const userDrawingPlugin = {
+  id: 'userLineDrawings',
+  // afterDatasetsDraw (not afterDraw) so the tooltip — drawn after this —
+  // still renders on top of any line it happens to cross, staying readable.
+  afterDatasetsDraw: function (chart) {
+    const modalId = chart.canvas.id.replace('canvas_', '');
+    const lines = chartDrawings[modalId] || [];
+    const pending = pendingLineStart[modalId];
+    const previewPos = previewPixelPos[modalId];
+    if (!lines.length && !(pending && previewPos)) return;
+
+    const ctx = chart.ctx;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(248, 113, 113, 0.75)';
+    ctx.lineWidth = 2;
+    lines.forEach(function (line) {
+      ctx.beginPath();
+      ctx.moveTo(chart.scales.x.getPixelForValue(line.x1), chart.scales.y.getPixelForValue(line.y1));
+      ctx.lineTo(chart.scales.x.getPixelForValue(line.x2), chart.scales.y.getPixelForValue(line.y2));
+      ctx.stroke();
+    });
+    if (pending && previewPos) {
+      ctx.beginPath();
+      ctx.moveTo(chart.scales.x.getPixelForValue(pending.x), chart.scales.y.getPixelForValue(pending.y));
+      ctx.lineTo(previewPos.x, previewPos.y);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+};
+Chart.register(userDrawingPlugin);
+
+function clearChartDrawings(modalId) {
+  chartDrawings[modalId] = [];
+  delete pendingLineStart[modalId];
+  delete previewPixelPos[modalId];
+  setTooltipEnabled(modalId, true);
+  const chart = officialChartInstances[modalId];
+  if (chart) chart.draw();
+}
+
+function setTooltipEnabled(modalId, enabled) {
+  const chart = officialChartInstances[modalId];
+  if (!chart) return;
+  chart.options.plugins.tooltip.enabled = enabled;
+  chart.update('none'); // 'none' skips animation — this needs to feel instant, not eased
+}
+
+function setupDrawingForCanvas(modalId, canvas) {
+  if (drawingListenersAttached.has(modalId)) return;
+  drawingListenersAttached.add(modalId);
+
+  let mouseDownPixel = null;
+
+  function getPos(evt) {
+    const rect = canvas.getBoundingClientRect();
+    return { x: evt.clientX - rect.left, y: evt.clientY - rect.top };
+  }
+
+  function pixelToData(pos) {
+    const chart = officialChartInstances[modalId];
+    return { x: chart.scales.x.getValueForPixel(pos.x), y: chart.scales.y.getValueForPixel(pos.y) };
+  }
+
+  canvas.addEventListener('mousedown', function (evt) {
+    if (evt.button !== 0) return; // left-click only — don't hijack right/middle click
+    mouseDownPixel = getPos(evt);
+    // Disabled for the whole draw session (not just while the button is
+    // physically held) — the tooltip would otherwise still pop up and
+    // cover the preview line while waiting for a click-click line's
+    // second click, which is exactly the "blocks my view" complaint.
+    setTooltipEnabled(modalId, false);
+  });
+
+  canvas.addEventListener('mousemove', function (evt) {
+    const chart = officialChartInstances[modalId];
+    if (!chart) return;
+    if (pendingLineStart[modalId] || mouseDownPixel) {
+      if (!pendingLineStart[modalId] && mouseDownPixel) {
+        pendingLineStart[modalId] = pixelToData(mouseDownPixel);
+      }
+      // The x-axis is a category scale, which snaps getValueForPixel()
+      // to the nearest whole category index rather than a continuous
+      // position — with few categories (e.g. 8 points on a 1-week view)
+      // that snap can be 50+ pixels, which is exactly why the line used
+      // to visibly "jump" the instant it was released: the preview was
+      // following the raw cursor, but the finalized line snapped to its
+      // nearest category. Running the preview through the same
+      // data-then-back-to-pixel round trip means what you see while
+      // dragging already matches exactly where the line will land.
+      const snapped = pixelToData(getPos(evt));
+      previewPixelPos[modalId] = {
+        x: chart.scales.x.getPixelForValue(snapped.x),
+        y: chart.scales.y.getPixelForValue(snapped.y)
+      };
+      chart.draw();
+    }
+  });
+
+  canvas.addEventListener('mouseup', function (evt) {
+    const chart = officialChartInstances[modalId];
+    const downPixel = mouseDownPixel;
+    mouseDownPixel = null;
+    if (!chart || !downPixel) return;
+    const upPos = getPos(evt);
+
+    if (pendingLineStart[modalId]) {
+      const start = pendingLineStart[modalId];
+      const end = pixelToData(upPos);
+      (chartDrawings[modalId] = chartDrawings[modalId] || []).push({ x1: start.x, y1: start.y, x2: end.x, y2: end.y });
+      delete pendingLineStart[modalId];
+      delete previewPixelPos[modalId];
+      setTooltipEnabled(modalId, true);
+      chart.draw();
+      return;
+    }
+
+    const dist = Math.hypot(upPos.x - downPixel.x, upPos.y - downPixel.y);
+    if (dist > 6) {
+      const start = pixelToData(downPixel);
+      const end = pixelToData(upPos);
+      (chartDrawings[modalId] = chartDrawings[modalId] || []).push({ x1: start.x, y1: start.y, x2: end.x, y2: end.y });
+      setTooltipEnabled(modalId, true);
+      chart.draw();
+    } else {
+      // Still mid-draw (waiting for the second click) — tooltip stays off.
+      pendingLineStart[modalId] = pixelToData(downPixel);
+      previewPixelPos[modalId] = upPos;
+      chart.draw();
+    }
+  });
+}
+
+document.addEventListener('keydown', function (evt) {
+  if (evt.key !== 'Escape') return;
+  Object.keys(pendingLineStart).forEach(function (modalId) {
+    delete pendingLineStart[modalId];
+    delete previewPixelPos[modalId];
+    setTooltipEnabled(modalId, true);
+    const chart = officialChartInstances[modalId];
+    if (chart) chart.draw();
+  });
+});
+
+function filterPointsByRange(points, rangeKey) {
+  if (!points.length || rangeKey === 'all') return points;
+  const dayMs = 24 * 60 * 60 * 1000;
+  const windowDays = { oneWeek: 7, oneMonth: 30, threeMonths: 90 }[rangeKey] || 7;
+  // Filtered relative to the LATEST point we actually have, not the
+  // browser's real current time — otherwise a chart viewed a few days
+  // after the last scrape would show a confusing gap at the end instead
+  // of a clean, full window of the most recent data available.
+  const cutoff = points[points.length - 1][0] - windowDays * dayMs;
+  return points.filter(function (p) { return p[0] >= cutoff; });
+}
+
+function formatChartDate(ts) {
+  const d = new Date(ts);
+  return String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getDate()).padStart(2, '0');
+}
+
+function formatChartDateFull(ts) {
+  const d = new Date(ts);
+  return d.getFullYear() + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getDate()).padStart(2, '0');
+}
+
+function renderOfficialChart(modalId, rangeKey) {
+  const dataEl = document.getElementById('chartdata_' + modalId);
+  const canvas = document.getElementById('canvas_' + modalId);
+  if (!dataEl || !canvas || typeof Chart === 'undefined') return;
+
+  const allPoints = JSON.parse(dataEl.textContent);
+  const filtered = filterPointsByRange(allPoints, rangeKey);
+  const labels = filtered.map(function (p) { return formatChartDate(p[0]); });
+  const values = filtered.map(function (p) { return p[1]; });
+  const fullDates = filtered.map(function (p) { return formatChartDateFull(p[0]); });
+
+  if (officialChartInstances[modalId]) {
+    officialChartInstances[modalId].destroy();
+  }
+
+  const ctx = canvas.getContext('2d');
+  const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height || 340);
+  gradient.addColorStop(0, 'rgba(79, 209, 197, 0.35)');
+  gradient.addColorStop(1, 'rgba(79, 209, 197, 0)');
+
+  // A dense dataset (like "all" on a card with years of history) packs
+  // hundreds of points into the same width as a sparse one (like a
+  // 1-week view with under 10) — at a fixed 2px, every individual
+  // up/down move blurs into its neighbors and spikes look like a solid
+  // blob. Thinner, unsmoothed (tension: 0) lines keep each move crisp
+  // and distinguishable as the point count grows.
+  const pointCount = values.length;
+  const lineWidth = pointCount > 150 ? 1 : (pointCount > 50 ? 1.5 : 2);
+  const lineTension = pointCount > 50 ? 0 : 0.15;
+
+  officialChartInstances[modalId] = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [{
+        data: values,
+        borderColor: '#4fd1c5',
+        backgroundColor: gradient,
+        fill: true,
+        borderWidth: lineWidth,
+        pointRadius: 0,
+        pointHoverRadius: 5,
+        pointHoverBackgroundColor: '#4fd1c5',
+        pointHoverBorderColor: '#0a0e14',
+        pointHoverBorderWidth: 2,
+        tension: lineTension
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      layout: { padding: { left: 15, right: 15, top: 15, bottom: 15 } },
+      interaction: { mode: 'index', intersect: false },
+      scales: {
+        x: {
+          ticks: { color: '#8b8d9a', maxTicksLimit: 8, font: { family: 'Inter', size: 11 } },
+          grid: { color: 'rgba(255,255,255,0.05)' }
+        },
+        y: {
+          ticks: {
+            color: '#8b8d9a',
+            font: { family: 'Inter', size: 11 },
+            callback: function (value) { return '¥' + value.toLocaleString(); }
+          },
+          grid: { color: 'rgba(255,255,255,0.08)' }
+        }
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#1c1e28',
+          borderColor: '#2b2e3b',
+          borderWidth: 1,
+          titleColor: '#f2efe8',
+          bodyColor: '#f2efe8',
+          padding: 10,
+          displayColors: false,
+          // Chart.js repositions the tooltip box to keep it on-screen
+          // when a point sits near the chart's edge — without enough
+          // caret padding, that repositioned box lands right on top of
+          // the point marker itself, visually looking like the dot got
+          // clipped even though it rendered completely fine underneath.
+          caretPadding: 20,
+          callbacks: {
+            title: function (items) { return fullDates[items[0].dataIndex]; },
+            label: function (item) { return '¥' + item.parsed.y.toLocaleString(); }
+          }
+        }
+      }
+    }
+  });
+  setupDrawingForCanvas(modalId, canvas);
+}
+
+function openOfficialChartModal(modalId) {
+  openGenericModal(modalId);
+  // Fullscreen is a transient viewing preference, not something that
+  // should carry over to a different card's chart — always start fresh.
+  const modalBox = document.getElementById('modalBox_' + modalId);
+  if (modalBox) modalBox.classList.remove('psa-modal--fullscreen');
+  clearChartDrawings(modalId);
+  const activeRange = officialChartRanges[modalId] || 'oneWeek';
+  officialChartRanges[modalId] = activeRange;
+  renderOfficialChart(modalId, activeRange);
+}
+
+function toggleChartFullscreen(modalId) {
+  const modalBox = document.getElementById('modalBox_' + modalId);
+  if (!modalBox) return;
+  modalBox.classList.toggle('psa-modal--fullscreen');
+  const chart = officialChartInstances[modalId];
+  if (chart) chart.resize();
+}
+
+function setChartRange(modalId, rangeKey) {
+  officialChartRanges[modalId] = rangeKey;
+  const modal = document.getElementById(modalId);
+  if (modal) {
+    modal.querySelectorAll('.chart-range-tab').forEach(function (btn) {
+      btn.classList.toggle('chart-range-tab--active', btn.dataset.range === rangeKey);
+    });
+  }
+  // The x-axis scale is completely different at a different range (a
+  // different set of points spanning a different date window), so a
+  // line's data-space position from the old range wouldn't land anywhere
+  // meaningful on the new one.
+  clearChartDrawings(modalId);
+  renderOfficialChart(modalId, rangeKey);
+}
+
+// Selling a card requires modifying config.json (to stop tracking it) and
+// writing to the sold-portfolio ledger — both real file changes that only
+// config_editor.py's local server can make. This POSTs there; if that
+// server isn't running, it fails gracefully with a clear message rather
+// than silently doing nothing.
+const CONFIG_EDITOR_URL = 'http://127.0.0.1:8971';
+// Which collection this dashboard belongs to — "psa" or "raw" — so
+// config_editor.py knows which config/data files to act on. The raw
+// dashboard template sets this to "raw"; this one stays "psa".
+const PORTFOLIO_KEY = 'box';
+
+// Manually flagging a sale as fake/wash-traded: excludes that exact price
+// from being picked as the representative price on every future scrape
+// (see fetch_product()'s flagged_prices filter in scraper.py) and strips
+// any already-recorded price_history entries at that price right away.
+// Updates the modal's own flagged-list in place afterward rather than
+// reloading the page, since config_editor.py only rewrites the data
+// files here — the static dashboard HTML itself still reflects whatever
+// it looked like at last scrape/render until the next one runs.
+function renderFlaggedList(fee_modal_id, cardName, prices) {
+  const wrap = document.getElementById('flaggedListWrap_' + fee_modal_id);
+  if (!wrap) return;
+  if (!prices.length) {
+    wrap.innerHTML = '';
+    return;
+  }
+  const rows = prices.map(function (p) {
+    return '<li class="fee-modal__flagged-row">¥' + p.toLocaleString() +
+      ' <button type="button" class="fee-modal__unflag-btn" onclick="unflagSalePrice(\'' +
+      cardName.replace(/'/g, "\\'") + '\', ' + p + ', \'' + fee_modal_id + '\')">Unflag</button></li>';
+  }).join('');
+  wrap.innerHTML = '<p class="fee-modal__flag-label">Flagged as fake (excluded from tracking):</p>' +
+    '<ul class="fee-modal__flagged-list">' + rows + '</ul>';
+}
+
+async function flagSalePrice(cardName, feeModalId) {
+  const input = document.getElementById('flagInput_' + feeModalId);
+  const statusEl = document.getElementById('flagStatus_' + feeModalId);
+  const price = parseInt(input.value, 10);
+
+  if (!price || price <= 0) {
+    statusEl.textContent = 'Enter a valid price.';
+    statusEl.className = 'fee-modal__flag-status fee-modal__flag-status--error';
+    return;
+  }
+
+  const confirmed = confirm(
+    'Flag ¥' + price.toLocaleString() + ' as a fake sale for "' + cardName + '"?\n\n' +
+    'This price will be excluded from future price-picking and sales-volume counts, and any ' +
+    'already-recorded history entries at exactly this price will be removed now.\n' +
+    '(Requires config_editor.py to be running.)'
+  );
+  if (!confirmed) return;
+
+  statusEl.textContent = 'Flagging…';
+  statusEl.className = 'fee-modal__flag-status';
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(function () { controller.abort(); }, 10000);
+  try {
+    const res = await fetch(CONFIG_EDITOR_URL + '/api/flag-sale-price', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: cardName, price: price, action: 'flag', portfolio: PORTFOLIO_KEY }),
+      signal: controller.signal
+    });
+    clearTimeout(timeoutId);
+    const result = await res.json();
+    if (!res.ok || !result.ok) throw new Error(result.error || 'Unknown error');
+
+    const removed = result.removed_history_entries || 0;
+    statusEl.textContent = 'Flagged' + (removed ? ' — removed ' + removed + ' recorded entr' + (removed === 1 ? 'y' : 'ies') + ' at this price' : '') + '.';
+    statusEl.className = 'fee-modal__flag-status';
+    renderFlaggedList(feeModalId, cardName, result.flagged_prices || []);
+  } catch (err) {
+    clearTimeout(timeoutId);
+    statusEl.textContent = err.name === 'AbortError'
+      ? 'Timed out — is config_editor.py running?'
+      : 'Could not flag — is config_editor.py running?';
+    statusEl.className = 'fee-modal__flag-status fee-modal__flag-status--error';
+  }
+}
+
+async function unflagSalePrice(cardName, price, feeModalId) {
+  const statusEl = document.getElementById('flagStatus_' + feeModalId);
+  const controller = new AbortController();
+  const timeoutId = setTimeout(function () { controller.abort(); }, 10000);
+  try {
+    const res = await fetch(CONFIG_EDITOR_URL + '/api/flag-sale-price', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: cardName, price: price, action: 'unflag', portfolio: PORTFOLIO_KEY }),
+      signal: controller.signal
+    });
+    clearTimeout(timeoutId);
+    const result = await res.json();
+    if (!res.ok || !result.ok) throw new Error(result.error || 'Unknown error');
+    if (statusEl) {
+      statusEl.textContent = 'Unflagged.';
+      statusEl.className = 'fee-modal__flag-status';
+    }
+    renderFlaggedList(feeModalId, cardName, result.flagged_prices || []);
+  } catch (err) {
+    clearTimeout(timeoutId);
+    if (statusEl) {
+      statusEl.textContent = err.name === 'AbortError'
+        ? 'Timed out — is config_editor.py running?'
+        : 'Could not unflag — is config_editor.py running?';
+      statusEl.className = 'fee-modal__flag-status fee-modal__flag-status--error';
+    }
+  }
+}
+
+async function submitSale(cardName, modalId) {
+  const input = document.getElementById('sellPrice_' + modalId);
+  const statusEl = document.getElementById('sellStatus_' + modalId);
+  const price = parseInt(input.value, 10);
+  const qtyEl = document.getElementById('sellQty_' + modalId);   // only shown when you own several
+  const qty = qtyEl ? parseInt(qtyEl.value, 10) : null;
+  if (qtyEl && (!qty || qty < 1 || qty > parseInt(qtyEl.max, 10))) {
+    statusEl.textContent = 'Enter how many you sold (1–' + qtyEl.max + ').';
+    statusEl.className = 'status status--error';
+    return;
+  }
+
+  if (!price || price <= 0) {
+    statusEl.textContent = 'Enter a valid sold price.';
+    statusEl.className = 'status status--error';
+    return;
+  }
+
+  const confirmed = confirm(
+    'Mark ' + (qty ? qty + ' × ' : '') + '"' + cardName + '" as SOLD for ¥' + price.toLocaleString() + (qty ? ' each' : '') + '?\n\n' +
+    'This removes it from your active dashboard and adds it to your Sold Portfolio.\n' +
+    '(Requires config_editor.py to be running.)'
+  );
+  if (!confirmed) return;
+
+  statusEl.textContent = 'Saving…';
+  statusEl.className = 'status';
+
+  // A hard timeout so a stalled connection can never leave this stuck at
+  // "Saving…" forever — after 10 seconds it gives up and shows an error
+  // instead of waiting indefinitely.
+  const controller = new AbortController();
+  const timeoutId = setTimeout(function () { controller.abort(); }, 10000);
+
+  try {
+    const res = await fetch(CONFIG_EDITOR_URL + '/api/sell-card', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: cardName, sold_price: price, quantity: qty, portfolio: PORTFOLIO_KEY }),
+      signal: controller.signal
+    });
+    clearTimeout(timeoutId);
+    const result = await res.json();
+    if (!res.ok || !result.ok) throw new Error(result.error || 'Unknown error');
+
+    if (result.remaining > 0) {
+      statusEl.textContent = 'Sold ' + qty + '! You still own ' + result.remaining + ' — click 🔄 Refresh to update the card.';
+      statusEl.className = 'status status--ok';
+      return;
+    }
+    statusEl.textContent = 'Sold! Removing from dashboard…';
+    statusEl.className = 'status status--ok';
+    setTimeout(function () {
+      closeGenericModal(modalId);
+      const card = document.querySelector('[data-card-key="' + modalId + '"]');
+      if (card) card.remove();
+    }, 800);
+  } catch (err) {
+    clearTimeout(timeoutId);
+    if (err.name === 'AbortError') {
+      statusEl.textContent = 'Timed out after 10s — check config_editor.py is still running, then try again.';
+    } else {
+      statusEl.textContent = 'Could not save — is config_editor.py running? (' + err.message + ')';
+    }
+    statusEl.className = 'status status--error';
+  }
+}
+
+// Notes: saved instantly to this browser's local storage, keyed per card.
+// Loading happens on page load (so any note typed on a previous visit
+// shows up even though the file itself was regenerated by a later scrape),
+// and saving is debounced slightly so it doesn't fire on every keystroke.
+function initCardNotes() {
+  document.querySelectorAll('.card__notes').forEach(function (el) {
+    const key = el.dataset.key;
+    let saveTimeout = null;
+
+    try {
+      const saved = localStorage.getItem(key);
+      if (saved !== null) el.value = saved;
+    } catch (e) {
+      el.placeholder = 'Notes unavailable (browser storage blocked)';
+      el.disabled = true;
+      return;
+    }
+
+    el.addEventListener('input', function () {
+      const statusEl = el.parentElement.querySelector('.card__notes-status');
+      if (statusEl) statusEl.classList.remove('card__notes-status--visible');
+      clearTimeout(saveTimeout);
+      saveTimeout = setTimeout(function () {
+        try {
+          localStorage.setItem(key, el.value);
+          if (statusEl) {
+            statusEl.textContent = 'Saved';
+            statusEl.classList.add('card__notes-status--visible');
+            setTimeout(function () { statusEl.classList.remove('card__notes-status--visible'); }, 1200);
+          }
+        } catch (e) {
+          if (statusEl) {
+            statusEl.textContent = 'Could not save (storage full or blocked)';
+            statusEl.style.color = 'var(--down)';
+            statusEl.classList.add('card__notes-status--visible');
+          }
+        }
+      }, 400);
+    });
+  });
+}
+initCardNotes();
+
+// Target price alerts: unlike notes (pure browser storage), the scraper
+// itself needs to read this value to actually check it and fire a push
+// notification — so this can't just live in localStorage the way notes
+// do. It POSTs to config_editor.py instead, but keeps the same instant,
+// no-modal, auto-save-as-you-type feel as notes.
+function initTargetPriceInputs() {
+  document.querySelectorAll('.card__target-input').forEach(function (el) {
+    const name = el.dataset.name;
+    let saveTimeout = null;
+
+    el.addEventListener('input', function () {
+      const statusEl = el.parentElement.querySelector('.card__target-status');
+      if (statusEl) statusEl.classList.remove('card__target-status--visible', 'card__target-status--error');
+      clearTimeout(saveTimeout);
+      saveTimeout = setTimeout(async function () {
+        const raw = el.value.trim();
+        const targetPrice = raw === '' ? null : Number(raw);
+        if (raw !== '' && (!targetPrice || targetPrice <= 0)) {
+          if (statusEl) {
+            statusEl.textContent = 'Enter a positive number';
+            statusEl.classList.add('card__target-status--visible', 'card__target-status--error');
+          }
+          return;
+        }
+
+        const controller = new AbortController();
+        const timeoutId = setTimeout(function () { controller.abort(); }, 10000);
+        try {
+          const res = await fetch(CONFIG_EDITOR_URL + '/api/set-target-price', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: name, target_price: targetPrice, portfolio: PORTFOLIO_KEY }),
+            signal: controller.signal
+          });
+          clearTimeout(timeoutId);
+          const result = await res.json();
+          if (!res.ok || !result.ok) throw new Error(result.error || 'Unknown error');
+          if (statusEl) {
+            statusEl.textContent = targetPrice ? 'Saved' : 'Cleared';
+            statusEl.classList.add('card__target-status--visible');
+            setTimeout(function () { statusEl.classList.remove('card__target-status--visible'); }, 1200);
+          }
+        } catch (err) {
+          clearTimeout(timeoutId);
+          if (statusEl) {
+            const message = err.name === 'AbortError'
+              ? 'Timed out — is config_editor.py running?'
+              : 'Could not save — is config_editor.py running?';
+            statusEl.textContent = message;
+            statusEl.classList.add('card__target-status--visible', 'card__target-status--error');
+          }
+        }
+      }, 600);
+    });
+  });
+}
+initTargetPriceInputs();
+
+function sortCards(key) {
+  const grid = document.querySelector('.grid');
+  const cards = Array.from(grid.querySelectorAll('.card'));
+  const getVal = (el) => {
+    if (key === 'default') return parseFloat(el.dataset.order);
+    if (key === 'profitPct') return parseFloat(el.dataset.profitPct);
+    if (key === 'profitAmount' || key === 'lossAmount') return parseFloat(el.dataset.profitAmount);
+    if (key === 'price' || key === 'priceLow') return parseFloat(el.dataset.price);
+    if (key === 'psaHigh' || key === 'psaLow') return parseFloat(el.dataset.psaPopulation);
+    if (key === 'newest' || key === 'oldest') return parseFloat(el.dataset.releaseDate);
+    if (key === 'volumeHigh' || key === 'volumeLow') return parseFloat(el.dataset.salesVolume);
+    if (key === 'change24hGain' || key === 'change24hDrop') return parseFloat(el.dataset.change24h);
+    if (key === 'change7dGain' || key === 'change7dDrop') return parseFloat(el.dataset.change7d);
+    return 0;
+  };
+  // Cards missing the relevant data (no bought_price for profit sorts, no
+  // PSA URL for PSA sorts, no release date found for date sorts, no sales
+  // volume data yet, no price fetched yet, no 24h/7d comparison point yet)
+  // always sort to the end regardless of direction — otherwise their
+  // placeholder sentinel value would look like a real value.
+  const needsProfitData = key === 'profitPct' || key === 'profitAmount' || key === 'lossAmount';
+  const needsPsaData = key === 'psaHigh' || key === 'psaLow';
+  const needsReleaseData = key === 'newest' || key === 'oldest';
+  const needsVolumeData = key === 'volumeHigh' || key === 'volumeLow';
+  const needsPriceData = key === 'priceLow';
+  const needsChange24hData = key === 'change24hGain' || key === 'change24hDrop';
+  const needsChange7dData = key === 'change7dGain' || key === 'change7dDrop';
+  const ascending = key === 'default' || key === 'lossAmount' || key === 'psaLow' || key === 'oldest' || key === 'volumeLow' || key === 'priceLow' || key === 'change24hDrop' || key === 'change7dDrop';
+  cards.sort((a, b) => {
+    // Hot movers always float to the top, under every sort mode — not
+    // just Default — since the whole point is to actually notice them,
+    // regardless of whatever else the grid happens to be sorted by at
+    // the time. Only when both cards agree on mover status does the
+    // normal per-key comparison below decide their relative order.
+    const aMover = a.dataset.hotMover === '1';
+    const bMover = b.dataset.hotMover === '1';
+    if (aMover !== bMover) return aMover ? -1 : 1;
+
+    if (needsProfitData) {
+      const aHas = a.dataset.hasProfit === '1';
+      const bHas = b.dataset.hasProfit === '1';
+      if (aHas !== bHas) return aHas ? -1 : 1;
+    }
+    if (needsPsaData) {
+      const aHas = a.dataset.hasPsa === '1';
+      const bHas = b.dataset.hasPsa === '1';
+      if (aHas !== bHas) return aHas ? -1 : 1;
+    }
+    if (needsChange24hData) {
+      const aHas = a.dataset.hasChange24h === '1';
+      const bHas = b.dataset.hasChange24h === '1';
+      if (aHas !== bHas) return aHas ? -1 : 1;
+    }
+    if (needsChange7dData) {
+      const aHas = a.dataset.hasChange7d === '1';
+      const bHas = b.dataset.hasChange7d === '1';
+      if (aHas !== bHas) return aHas ? -1 : 1;
+    }
+    if (needsPriceData) {
+      const aHas = parseFloat(a.dataset.price) >= 0;
+      const bHas = parseFloat(b.dataset.price) >= 0;
+      if (aHas !== bHas) return aHas ? -1 : 1;
+    }
+    if (needsReleaseData) {
+      const aHas = a.dataset.hasRelease === '1';
+      const bHas = b.dataset.hasRelease === '1';
+      if (aHas !== bHas) return aHas ? -1 : 1;
+    }
+    if (needsVolumeData) {
+      const aHas = a.dataset.hasVolume === '1';
+      const bHas = b.dataset.hasVolume === '1';
+      if (aHas !== bHas) return aHas ? -1 : 1;
+    }
+    return ascending ? getVal(a) - getVal(b) : getVal(b) - getVal(a);
+  });
+  cards.forEach(c => grid.appendChild(c));
+  document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector('.sort-btn[data-sort="' + key + '"]').classList.add('active');
+}
+
+sortCards('profitAmount');
+
+function selectRange(key) {
+  document.querySelectorAll('.portfolio__panel').forEach(p => {
+    p.style.display = (p.dataset.rangePanel === key) ? '' : 'none';
+  });
+  document.querySelectorAll('.range-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector('.range-btn[data-range="' + key + '"]').classList.add('active');
+}
+</script>
+
+</body>
+</html>

@@ -1548,7 +1548,7 @@
   <div class="header__right">
     <div class="header__nav-row">
       
-      <a class="header__nav-icon-link" href="dashboard_raw.html"><img class="header__nav-icon" src="data/images/raw-icon.png" alt="Raw Cards →" title="Raw Cards →"></a><a class="header__nav-icon-link" href="dashboard_watch.html"><img class="header__nav-icon" src="data/images/watchlist-icon.png" alt="Watchlist →" title="Watchlist →"></a>
+      <a class="header__nav-icon-link" href="dashboard_raw.html"><img class="header__nav-icon" src="data/images/raw-icon.png" alt="Raw Cards →" title="Raw Cards →"></a><a class="header__sold-link" href="dashboard_box.html">Sealed Boxes →</a><a class="header__nav-icon-link" href="dashboard_watch.html"><img class="header__nav-icon" src="data/images/watchlist-icon.png" alt="Watchlist →" title="Watchlist →"></a>
       <a class="header__nav-icon-link" href="sold_portfolio.html" target="_blank" rel="noopener"><img class="header__nav-icon" src="data/images/sold-icon.png" alt="Sold Portfolio →" title="Sold Portfolio →"></a>
       <button type="button" class="header__nav-icon-link header__refresh-icon-btn" id="scrapeNowBtn" onclick="scrapeNow()" title="Scrape SNKRDUNK now for every PSA10 card (needs config_editor.py running)"><img class="header__nav-icon" src="data/images/scrape-icon.png" alt="Scrape now"></button>
 <div id="scrapeBox" style="display:none;position:fixed;left:16px;bottom:16px;z-index:9999;width:min(420px,calc(100vw - 32px));
@@ -1661,7 +1661,7 @@ async function refreshDashboards() {
 }
 </script>
     </div>
-    <div class="updated">Last checked: <span class="updated__time">7:50 PM</span> on 2026-12-04</div>
+    <div class="updated">Last checked: <span class="updated__time">8:15 PM</span> on 2026-12-04</div>
   </div>
 </header>
 
@@ -1677,7 +1677,7 @@ async function refreshDashboards() {
           <span class="portfolio__value">¥1,207,077</span>
           <span class="portfolio__badge profit--down">▼ -¥2,989 (-0.2%)</span>
         </div>
-        <p class="portfolio__sub">Since Dec 03, 7:50 PM: ¥1,210,066 → ¥1,207,077</p>
+        <p class="portfolio__sub">Since Dec 03, 8:15 PM: ¥1,210,066 → ¥1,207,077</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥1,219,720</span><span>¥1,213,106</span><span>¥1,206,493</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -1704,7 +1704,7 @@ async function refreshDashboards() {
           <span class="portfolio__value">¥1,207,077</span>
           <span class="portfolio__badge profit--down">▼ -¥103,093 (-7.9%)</span>
         </div>
-        <p class="portfolio__sub">Since Nov 27, 7:50 PM: ¥1,310,170 → ¥1,207,077</p>
+        <p class="portfolio__sub">Since Nov 27, 8:15 PM: ¥1,310,170 → ¥1,207,077</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥1,310,370</span><span>¥1,257,906</span><span>¥1,205,441</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -1731,7 +1731,7 @@ async function refreshDashboards() {
           <span class="portfolio__value">¥1,207,077</span>
           <span class="portfolio__badge profit--down">▼ -¥94,680 (-7.3%)</span>
         </div>
-        <p class="portfolio__sub">Since Nov 04, 7:50 PM: ¥1,301,757 → ¥1,207,077</p>
+        <p class="portfolio__sub">Since Nov 04, 8:15 PM: ¥1,301,757 → ¥1,207,077</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥1,462,285</span><span>¥1,333,863</span><span>¥1,205,441</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -1758,7 +1758,7 @@ async function refreshDashboards() {
           <span class="portfolio__value">¥1,207,077</span>
           <span class="portfolio__badge profit--up">▲ +¥88,290 (+7.9%)</span>
         </div>
-        <p class="portfolio__sub">Since Sep 05, 7:50 PM: ¥1,118,787 → ¥1,207,077</p>
+        <p class="portfolio__sub">Since Sep 05, 8:15 PM: ¥1,118,787 → ¥1,207,077</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥1,462,285</span><span>¥1,237,776</span><span>¥1,013,266</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -2028,6 +2028,7 @@ async function refreshDashboards() {
       <h2>Pikachu &amp; Zekrom GX HR — Mark as Sold</h2>
       <button class="psa-modal__close" onclick="closeGenericModal('sellModal_Pikachu___Zekrom_GX_HR')" aria-label="Close">&times;</button>
     </div>
+    
     <label class="sell-form__label" for="sellPrice_sellModal_Pikachu___Zekrom_GX_HR">Sold price (¥)</label>
     <input type="number" min="1" step="1" id="sellPrice_sellModal_Pikachu___Zekrom_GX_HR" class="sell-form__input" placeholder="e.g. 37900">
     <p class="sell-form__hint">SNKRDUNK's 8.5% fee is applied automatically to compute your realized profit.</p>
@@ -2170,6 +2171,7 @@ async function refreshDashboards() {
       <h2>MEGA Dragonite ex MUR — Mark as Sold</h2>
       <button class="psa-modal__close" onclick="closeGenericModal('sellModal_MEGA_Dragonite_ex_MUR')" aria-label="Close">&times;</button>
     </div>
+    
     <label class="sell-form__label" for="sellPrice_sellModal_MEGA_Dragonite_ex_MUR">Sold price (¥)</label>
     <input type="number" min="1" step="1" id="sellPrice_sellModal_MEGA_Dragonite_ex_MUR" class="sell-form__input" placeholder="e.g. 37900">
     <p class="sell-form__hint">SNKRDUNK's 8.5% fee is applied automatically to compute your realized profit.</p>
@@ -2312,6 +2314,7 @@ async function refreshDashboards() {
       <h2>Mewtwo EX: 25th Promo — Mark as Sold</h2>
       <button class="psa-modal__close" onclick="closeGenericModal('sellModal_Mewtwo_EX__25th_Promo')" aria-label="Close">&times;</button>
     </div>
+    
     <label class="sell-form__label" for="sellPrice_sellModal_Mewtwo_EX__25th_Promo">Sold price (¥)</label>
     <input type="number" min="1" step="1" id="sellPrice_sellModal_Mewtwo_EX__25th_Promo" class="sell-form__input" placeholder="e.g. 37900">
     <p class="sell-form__hint">SNKRDUNK's 8.5% fee is applied automatically to compute your realized profit.</p>
@@ -2454,6 +2457,7 @@ async function refreshDashboards() {
       <h2>Rayquaza VMAX HR — Mark as Sold</h2>
       <button class="psa-modal__close" onclick="closeGenericModal('sellModal_Rayquaza_VMAX_HR')" aria-label="Close">&times;</button>
     </div>
+    
     <label class="sell-form__label" for="sellPrice_sellModal_Rayquaza_VMAX_HR">Sold price (¥)</label>
     <input type="number" min="1" step="1" id="sellPrice_sellModal_Rayquaza_VMAX_HR" class="sell-form__input" placeholder="e.g. 37900">
     <p class="sell-form__hint">SNKRDUNK's 8.5% fee is applied automatically to compute your realized profit.</p>
@@ -2596,6 +2600,7 @@ async function refreshDashboards() {
       <h2>Mega Gengar ex SAR — Mark as Sold</h2>
       <button class="psa-modal__close" onclick="closeGenericModal('sellModal_Mega_Gengar_ex_SAR')" aria-label="Close">&times;</button>
     </div>
+    
     <label class="sell-form__label" for="sellPrice_sellModal_Mega_Gengar_ex_SAR">Sold price (¥)</label>
     <input type="number" min="1" step="1" id="sellPrice_sellModal_Mega_Gengar_ex_SAR" class="sell-form__input" placeholder="e.g. 37900">
     <p class="sell-form__hint">SNKRDUNK's 8.5% fee is applied automatically to compute your realized profit.</p>
@@ -2738,6 +2743,7 @@ async function refreshDashboards() {
       <h2>Rayquaza VMAX CSR — Mark as Sold</h2>
       <button class="psa-modal__close" onclick="closeGenericModal('sellModal_Rayquaza_VMAX_CSR')" aria-label="Close">&times;</button>
     </div>
+    
     <label class="sell-form__label" for="sellPrice_sellModal_Rayquaza_VMAX_CSR">Sold price (¥)</label>
     <input type="number" min="1" step="1" id="sellPrice_sellModal_Rayquaza_VMAX_CSR" class="sell-form__input" placeholder="e.g. 37900">
     <p class="sell-form__hint">SNKRDUNK's 8.5% fee is applied automatically to compute your realized profit.</p>
@@ -2880,6 +2886,7 @@ async function refreshDashboards() {
       <h2>Mew ex UR — Mark as Sold</h2>
       <button class="psa-modal__close" onclick="closeGenericModal('sellModal_Mew_ex_UR')" aria-label="Close">&times;</button>
     </div>
+    
     <label class="sell-form__label" for="sellPrice_sellModal_Mew_ex_UR">Sold price (¥)</label>
     <input type="number" min="1" step="1" id="sellPrice_sellModal_Mew_ex_UR" class="sell-form__input" placeholder="e.g. 37900">
     <p class="sell-form__hint">SNKRDUNK's 8.5% fee is applied automatically to compute your realized profit.</p>
@@ -3022,6 +3029,7 @@ async function refreshDashboards() {
       <h2>Espeon VMAX: SA Promo — Mark as Sold</h2>
       <button class="psa-modal__close" onclick="closeGenericModal('sellModal_Espeon_VMAX__SA_Promo')" aria-label="Close">&times;</button>
     </div>
+    
     <label class="sell-form__label" for="sellPrice_sellModal_Espeon_VMAX__SA_Promo">Sold price (¥)</label>
     <input type="number" min="1" step="1" id="sellPrice_sellModal_Espeon_VMAX__SA_Promo" class="sell-form__input" placeholder="e.g. 37900">
     <p class="sell-form__hint">SNKRDUNK's 8.5% fee is applied automatically to compute your realized profit.</p>
@@ -3164,6 +3172,7 @@ async function refreshDashboards() {
       <h2>Umbreon ex SAR — Mark as Sold</h2>
       <button class="psa-modal__close" onclick="closeGenericModal('sellModal_Umbreon_ex_SAR')" aria-label="Close">&times;</button>
     </div>
+    
     <label class="sell-form__label" for="sellPrice_sellModal_Umbreon_ex_SAR">Sold price (¥)</label>
     <input type="number" min="1" step="1" id="sellPrice_sellModal_Umbreon_ex_SAR" class="sell-form__input" placeholder="e.g. 37900">
     <p class="sell-form__hint">SNKRDUNK's 8.5% fee is applied automatically to compute your realized profit.</p>
@@ -3306,6 +3315,7 @@ async function refreshDashboards() {
       <h2>Charizard ex UR — Mark as Sold</h2>
       <button class="psa-modal__close" onclick="closeGenericModal('sellModal_Charizard_ex_UR')" aria-label="Close">&times;</button>
     </div>
+    
     <label class="sell-form__label" for="sellPrice_sellModal_Charizard_ex_UR">Sold price (¥)</label>
     <input type="number" min="1" step="1" id="sellPrice_sellModal_Charizard_ex_UR" class="sell-form__input" placeholder="e.g. 37900">
     <p class="sell-form__hint">SNKRDUNK's 8.5% fee is applied automatically to compute your realized profit.</p>
@@ -3448,6 +3458,7 @@ async function refreshDashboards() {
       <h2>Gengar ex SR — Mark as Sold</h2>
       <button class="psa-modal__close" onclick="closeGenericModal('sellModal_Gengar_ex_SR')" aria-label="Close">&times;</button>
     </div>
+    
     <label class="sell-form__label" for="sellPrice_sellModal_Gengar_ex_SR">Sold price (¥)</label>
     <input type="number" min="1" step="1" id="sellPrice_sellModal_Gengar_ex_SR" class="sell-form__input" placeholder="e.g. 37900">
     <p class="sell-form__hint">SNKRDUNK's 8.5% fee is applied automatically to compute your realized profit.</p>
@@ -3590,6 +3601,7 @@ async function refreshDashboards() {
       <h2>Mega Charizard Xex MA — Mark as Sold</h2>
       <button class="psa-modal__close" onclick="closeGenericModal('sellModal_Mega_Charizard_Xex_MA')" aria-label="Close">&times;</button>
     </div>
+    
     <label class="sell-form__label" for="sellPrice_sellModal_Mega_Charizard_Xex_MA">Sold price (¥)</label>
     <input type="number" min="1" step="1" id="sellPrice_sellModal_Mega_Charizard_Xex_MA" class="sell-form__input" placeholder="e.g. 37900">
     <p class="sell-form__hint">SNKRDUNK's 8.5% fee is applied automatically to compute your realized profit.</p>
@@ -3732,6 +3744,7 @@ async function refreshDashboards() {
       <h2>Mewtwo VSTAR SAR — Mark as Sold</h2>
       <button class="psa-modal__close" onclick="closeGenericModal('sellModal_Mewtwo_VSTAR_SAR')" aria-label="Close">&times;</button>
     </div>
+    
     <label class="sell-form__label" for="sellPrice_sellModal_Mewtwo_VSTAR_SAR">Sold price (¥)</label>
     <input type="number" min="1" step="1" id="sellPrice_sellModal_Mewtwo_VSTAR_SAR" class="sell-form__input" placeholder="e.g. 37900">
     <p class="sell-form__hint">SNKRDUNK's 8.5% fee is applied automatically to compute your realized profit.</p>
@@ -3874,6 +3887,7 @@ async function refreshDashboards() {
       <h2>Charizard VSTAR SAR — Mark as Sold</h2>
       <button class="psa-modal__close" onclick="closeGenericModal('sellModal_Charizard_VSTAR_SAR')" aria-label="Close">&times;</button>
     </div>
+    
     <label class="sell-form__label" for="sellPrice_sellModal_Charizard_VSTAR_SAR">Sold price (¥)</label>
     <input type="number" min="1" step="1" id="sellPrice_sellModal_Charizard_VSTAR_SAR" class="sell-form__input" placeholder="e.g. 37900">
     <p class="sell-form__hint">SNKRDUNK's 8.5% fee is applied automatically to compute your realized profit.</p>
@@ -4016,6 +4030,7 @@ async function refreshDashboards() {
       <h2>Mewtwo ex UR — Mark as Sold</h2>
       <button class="psa-modal__close" onclick="closeGenericModal('sellModal_Mewtwo_ex_UR')" aria-label="Close">&times;</button>
     </div>
+    
     <label class="sell-form__label" for="sellPrice_sellModal_Mewtwo_ex_UR">Sold price (¥)</label>
     <input type="number" min="1" step="1" id="sellPrice_sellModal_Mewtwo_ex_UR" class="sell-form__input" placeholder="e.g. 37900">
     <p class="sell-form__hint">SNKRDUNK's 8.5% fee is applied automatically to compute your realized profit.</p>
@@ -4158,6 +4173,7 @@ async function refreshDashboards() {
       <h2>Pikachu CHR — Mark as Sold</h2>
       <button class="psa-modal__close" onclick="closeGenericModal('sellModal_Pikachu_CHR')" aria-label="Close">&times;</button>
     </div>
+    
     <label class="sell-form__label" for="sellPrice_sellModal_Pikachu_CHR">Sold price (¥)</label>
     <input type="number" min="1" step="1" id="sellPrice_sellModal_Pikachu_CHR" class="sell-form__input" placeholder="e.g. 37900">
     <p class="sell-form__hint">SNKRDUNK's 8.5% fee is applied automatically to compute your realized profit.</p>
@@ -4300,6 +4316,7 @@ async function refreshDashboards() {
       <h2>Charizard V SAR — Mark as Sold</h2>
       <button class="psa-modal__close" onclick="closeGenericModal('sellModal_Charizard_V_SAR')" aria-label="Close">&times;</button>
     </div>
+    
     <label class="sell-form__label" for="sellPrice_sellModal_Charizard_V_SAR">Sold price (¥)</label>
     <input type="number" min="1" step="1" id="sellPrice_sellModal_Charizard_V_SAR" class="sell-form__input" placeholder="e.g. 37900">
     <p class="sell-form__hint">SNKRDUNK's 8.5% fee is applied automatically to compute your realized profit.</p>
@@ -4442,6 +4459,7 @@ async function refreshDashboards() {
       <h2>Espeon ex SAR — Mark as Sold</h2>
       <button class="psa-modal__close" onclick="closeGenericModal('sellModal_Espeon_ex_SAR')" aria-label="Close">&times;</button>
     </div>
+    
     <label class="sell-form__label" for="sellPrice_sellModal_Espeon_ex_SAR">Sold price (¥)</label>
     <input type="number" min="1" step="1" id="sellPrice_sellModal_Espeon_ex_SAR" class="sell-form__input" placeholder="e.g. 37900">
     <p class="sell-form__hint">SNKRDUNK's 8.5% fee is applied automatically to compute your realized profit.</p>
@@ -4584,6 +4602,7 @@ async function refreshDashboards() {
       <h2>Espeon V SR: SA — Mark as Sold</h2>
       <button class="psa-modal__close" onclick="closeGenericModal('sellModal_Espeon_V_SR__SA')" aria-label="Close">&times;</button>
     </div>
+    
     <label class="sell-form__label" for="sellPrice_sellModal_Espeon_V_SR__SA">Sold price (¥)</label>
     <input type="number" min="1" step="1" id="sellPrice_sellModal_Espeon_V_SR__SA" class="sell-form__input" placeholder="e.g. 37900">
     <p class="sell-form__hint">SNKRDUNK's 8.5% fee is applied automatically to compute your realized profit.</p>
@@ -4726,6 +4745,7 @@ async function refreshDashboards() {
       <h2>Pikachu ex UR — Mark as Sold</h2>
       <button class="psa-modal__close" onclick="closeGenericModal('sellModal_Pikachu_ex_UR')" aria-label="Close">&times;</button>
     </div>
+    
     <label class="sell-form__label" for="sellPrice_sellModal_Pikachu_ex_UR">Sold price (¥)</label>
     <input type="number" min="1" step="1" id="sellPrice_sellModal_Pikachu_ex_UR" class="sell-form__input" placeholder="e.g. 37900">
     <p class="sell-form__hint">SNKRDUNK's 8.5% fee is applied automatically to compute your realized profit.</p>
@@ -4868,6 +4888,7 @@ async function refreshDashboards() {
       <h2>Oricorio ex SAR — Mark as Sold</h2>
       <button class="psa-modal__close" onclick="closeGenericModal('sellModal_Oricorio_ex_SAR')" aria-label="Close">&times;</button>
     </div>
+    
     <label class="sell-form__label" for="sellPrice_sellModal_Oricorio_ex_SAR">Sold price (¥)</label>
     <input type="number" min="1" step="1" id="sellPrice_sellModal_Oricorio_ex_SAR" class="sell-form__input" placeholder="e.g. 37900">
     <p class="sell-form__hint">SNKRDUNK's 8.5% fee is applied automatically to compute your realized profit.</p>
@@ -5010,6 +5031,7 @@ async function refreshDashboards() {
       <h2>Espeon: Master Ball — Mark as Sold</h2>
       <button class="psa-modal__close" onclick="closeGenericModal('sellModal_Espeon__Master_Ball')" aria-label="Close">&times;</button>
     </div>
+    
     <label class="sell-form__label" for="sellPrice_sellModal_Espeon__Master_Ball">Sold price (¥)</label>
     <input type="number" min="1" step="1" id="sellPrice_sellModal_Espeon__Master_Ball" class="sell-form__input" placeholder="e.g. 37900">
     <p class="sell-form__hint">SNKRDUNK's 8.5% fee is applied automatically to compute your realized profit.</p>
@@ -5152,6 +5174,7 @@ async function refreshDashboards() {
       <h2>Mewtwo R: Master Ball — Mark as Sold</h2>
       <button class="psa-modal__close" onclick="closeGenericModal('sellModal_Mewtwo_R__Master_Ball')" aria-label="Close">&times;</button>
     </div>
+    
     <label class="sell-form__label" for="sellPrice_sellModal_Mewtwo_R__Master_Ball">Sold price (¥)</label>
     <input type="number" min="1" step="1" id="sellPrice_sellModal_Mewtwo_R__Master_Ball" class="sell-form__input" placeholder="e.g. 37900">
     <p class="sell-form__hint">SNKRDUNK's 8.5% fee is applied automatically to compute your realized profit.</p>
@@ -5294,6 +5317,7 @@ async function refreshDashboards() {
       <h2>Gengar CHR — Mark as Sold</h2>
       <button class="psa-modal__close" onclick="closeGenericModal('sellModal_Gengar_CHR')" aria-label="Close">&times;</button>
     </div>
+    
     <label class="sell-form__label" for="sellPrice_sellModal_Gengar_CHR">Sold price (¥)</label>
     <input type="number" min="1" step="1" id="sellPrice_sellModal_Gengar_CHR" class="sell-form__input" placeholder="e.g. 37900">
     <p class="sell-form__hint">SNKRDUNK's 8.5% fee is applied automatically to compute your realized profit.</p>
@@ -5436,6 +5460,7 @@ async function refreshDashboards() {
       <h2>Pikachu AR — Mark as Sold</h2>
       <button class="psa-modal__close" onclick="closeGenericModal('sellModal_Pikachu_AR')" aria-label="Close">&times;</button>
     </div>
+    
     <label class="sell-form__label" for="sellPrice_sellModal_Pikachu_AR">Sold price (¥)</label>
     <input type="number" min="1" step="1" id="sellPrice_sellModal_Pikachu_AR" class="sell-form__input" placeholder="e.g. 37900">
     <p class="sell-form__hint">SNKRDUNK's 8.5% fee is applied automatically to compute your realized profit.</p>
@@ -5578,6 +5603,7 @@ async function refreshDashboards() {
       <h2>Umbreon VMAX HR — Mark as Sold</h2>
       <button class="psa-modal__close" onclick="closeGenericModal('sellModal_Umbreon_VMAX_HR')" aria-label="Close">&times;</button>
     </div>
+    
     <label class="sell-form__label" for="sellPrice_sellModal_Umbreon_VMAX_HR">Sold price (¥)</label>
     <input type="number" min="1" step="1" id="sellPrice_sellModal_Umbreon_VMAX_HR" class="sell-form__input" placeholder="e.g. 37900">
     <p class="sell-form__hint">SNKRDUNK's 8.5% fee is applied automatically to compute your realized profit.</p>
@@ -5720,6 +5746,7 @@ async function refreshDashboards() {
       <h2>Burgerchu — Mark as Sold</h2>
       <button class="psa-modal__close" onclick="closeGenericModal('sellModal_Burgerchu')" aria-label="Close">&times;</button>
     </div>
+    
     <label class="sell-form__label" for="sellPrice_sellModal_Burgerchu">Sold price (¥)</label>
     <input type="number" min="1" step="1" id="sellPrice_sellModal_Burgerchu" class="sell-form__input" placeholder="e.g. 37900">
     <p class="sell-form__hint">SNKRDUNK's 8.5% fee is applied automatically to compute your realized profit.</p>
@@ -5862,6 +5889,7 @@ async function refreshDashboards() {
       <h2>N's Zekrom AR — Mark as Sold</h2>
       <button class="psa-modal__close" onclick="closeGenericModal('sellModal_N_s_Zekrom_AR')" aria-label="Close">&times;</button>
     </div>
+    
     <label class="sell-form__label" for="sellPrice_sellModal_N_s_Zekrom_AR">Sold price (¥)</label>
     <input type="number" min="1" step="1" id="sellPrice_sellModal_N_s_Zekrom_AR" class="sell-form__input" placeholder="e.g. 37900">
     <p class="sell-form__hint">SNKRDUNK's 8.5% fee is applied automatically to compute your realized profit.</p>
@@ -6004,6 +6032,7 @@ async function refreshDashboards() {
       <h2>Mega Charizard Xex SR #1 — Mark as Sold</h2>
       <button class="psa-modal__close" onclick="closeGenericModal('sellModal_Mega_Charizard_Xex_SR__1')" aria-label="Close">&times;</button>
     </div>
+    
     <label class="sell-form__label" for="sellPrice_sellModal_Mega_Charizard_Xex_SR__1">Sold price (¥)</label>
     <input type="number" min="1" step="1" id="sellPrice_sellModal_Mega_Charizard_Xex_SR__1" class="sell-form__input" placeholder="e.g. 37900">
     <p class="sell-form__hint">SNKRDUNK's 8.5% fee is applied automatically to compute your realized profit.</p>
@@ -6146,6 +6175,7 @@ async function refreshDashboards() {
       <h2>Mega Charizard Xex SR #2 — Mark as Sold</h2>
       <button class="psa-modal__close" onclick="closeGenericModal('sellModal_Mega_Charizard_Xex_SR__2')" aria-label="Close">&times;</button>
     </div>
+    
     <label class="sell-form__label" for="sellPrice_sellModal_Mega_Charizard_Xex_SR__2">Sold price (¥)</label>
     <input type="number" min="1" step="1" id="sellPrice_sellModal_Mega_Charizard_Xex_SR__2" class="sell-form__input" placeholder="e.g. 37900">
     <p class="sell-form__hint">SNKRDUNK's 8.5% fee is applied automatically to compute your realized profit.</p>
@@ -6288,6 +6318,7 @@ async function refreshDashboards() {
       <h2>Charizard CHR #1 — Mark as Sold</h2>
       <button class="psa-modal__close" onclick="closeGenericModal('sellModal_Charizard_CHR__1')" aria-label="Close">&times;</button>
     </div>
+    
     <label class="sell-form__label" for="sellPrice_sellModal_Charizard_CHR__1">Sold price (¥)</label>
     <input type="number" min="1" step="1" id="sellPrice_sellModal_Charizard_CHR__1" class="sell-form__input" placeholder="e.g. 37900">
     <p class="sell-form__hint">SNKRDUNK's 8.5% fee is applied automatically to compute your realized profit.</p>
@@ -6430,6 +6461,7 @@ async function refreshDashboards() {
       <h2>Charizard CHR #2 — Mark as Sold</h2>
       <button class="psa-modal__close" onclick="closeGenericModal('sellModal_Charizard_CHR__2')" aria-label="Close">&times;</button>
     </div>
+    
     <label class="sell-form__label" for="sellPrice_sellModal_Charizard_CHR__2">Sold price (¥)</label>
     <input type="number" min="1" step="1" id="sellPrice_sellModal_Charizard_CHR__2" class="sell-form__input" placeholder="e.g. 37900">
     <p class="sell-form__hint">SNKRDUNK's 8.5% fee is applied automatically to compute your realized profit.</p>
@@ -6572,6 +6604,7 @@ async function refreshDashboards() {
       <h2>Pikachu: Gym Promo #1 — Mark as Sold</h2>
       <button class="psa-modal__close" onclick="closeGenericModal('sellModal_Pikachu__Gym_Promo__1')" aria-label="Close">&times;</button>
     </div>
+    
     <label class="sell-form__label" for="sellPrice_sellModal_Pikachu__Gym_Promo__1">Sold price (¥)</label>
     <input type="number" min="1" step="1" id="sellPrice_sellModal_Pikachu__Gym_Promo__1" class="sell-form__input" placeholder="e.g. 37900">
     <p class="sell-form__hint">SNKRDUNK's 8.5% fee is applied automatically to compute your realized profit.</p>
@@ -6714,6 +6747,7 @@ async function refreshDashboards() {
       <h2>Pikachu: Gym Promo #2 — Mark as Sold</h2>
       <button class="psa-modal__close" onclick="closeGenericModal('sellModal_Pikachu__Gym_Promo__2')" aria-label="Close">&times;</button>
     </div>
+    
     <label class="sell-form__label" for="sellPrice_sellModal_Pikachu__Gym_Promo__2">Sold price (¥)</label>
     <input type="number" min="1" step="1" id="sellPrice_sellModal_Pikachu__Gym_Promo__2" class="sell-form__input" placeholder="e.g. 37900">
     <p class="sell-form__hint">SNKRDUNK's 8.5% fee is applied automatically to compute your realized profit.</p>
@@ -6856,6 +6890,7 @@ async function refreshDashboards() {
       <h2>Darkrai VSTAR SAR #1 — Mark as Sold</h2>
       <button class="psa-modal__close" onclick="closeGenericModal('sellModal_Darkrai_VSTAR_SAR__1')" aria-label="Close">&times;</button>
     </div>
+    
     <label class="sell-form__label" for="sellPrice_sellModal_Darkrai_VSTAR_SAR__1">Sold price (¥)</label>
     <input type="number" min="1" step="1" id="sellPrice_sellModal_Darkrai_VSTAR_SAR__1" class="sell-form__input" placeholder="e.g. 37900">
     <p class="sell-form__hint">SNKRDUNK's 8.5% fee is applied automatically to compute your realized profit.</p>
@@ -6998,6 +7033,7 @@ async function refreshDashboards() {
       <h2>Darkrai VSTAR SAR #2 — Mark as Sold</h2>
       <button class="psa-modal__close" onclick="closeGenericModal('sellModal_Darkrai_VSTAR_SAR__2')" aria-label="Close">&times;</button>
     </div>
+    
     <label class="sell-form__label" for="sellPrice_sellModal_Darkrai_VSTAR_SAR__2">Sold price (¥)</label>
     <input type="number" min="1" step="1" id="sellPrice_sellModal_Darkrai_VSTAR_SAR__2" class="sell-form__input" placeholder="e.g. 37900">
     <p class="sell-form__hint">SNKRDUNK's 8.5% fee is applied automatically to compute your realized profit.</p>
@@ -7140,6 +7176,7 @@ async function refreshDashboards() {
       <h2>Snorlax VMAX HR — Mark as Sold</h2>
       <button class="psa-modal__close" onclick="closeGenericModal('sellModal_Snorlax_VMAX_HR')" aria-label="Close">&times;</button>
     </div>
+    
     <label class="sell-form__label" for="sellPrice_sellModal_Snorlax_VMAX_HR">Sold price (¥)</label>
     <input type="number" min="1" step="1" id="sellPrice_sellModal_Snorlax_VMAX_HR" class="sell-form__input" placeholder="e.g. 37900">
     <p class="sell-form__hint">SNKRDUNK's 8.5% fee is applied automatically to compute your realized profit.</p>
@@ -7282,6 +7319,7 @@ async function refreshDashboards() {
       <h2>Snorlax VMAX RRR — Mark as Sold</h2>
       <button class="psa-modal__close" onclick="closeGenericModal('sellModal_Snorlax_VMAX_RRR')" aria-label="Close">&times;</button>
     </div>
+    
     <label class="sell-form__label" for="sellPrice_sellModal_Snorlax_VMAX_RRR">Sold price (¥)</label>
     <input type="number" min="1" step="1" id="sellPrice_sellModal_Snorlax_VMAX_RRR" class="sell-form__input" placeholder="e.g. 37900">
     <p class="sell-form__hint">SNKRDUNK's 8.5% fee is applied automatically to compute your realized profit.</p>
@@ -7424,6 +7462,7 @@ async function refreshDashboards() {
       <h2>Pikachu VMAX CSR — Mark as Sold</h2>
       <button class="psa-modal__close" onclick="closeGenericModal('sellModal_Pikachu_VMAX_CSR')" aria-label="Close">&times;</button>
     </div>
+    
     <label class="sell-form__label" for="sellPrice_sellModal_Pikachu_VMAX_CSR">Sold price (¥)</label>
     <input type="number" min="1" step="1" id="sellPrice_sellModal_Pikachu_VMAX_CSR" class="sell-form__input" placeholder="e.g. 37900">
     <p class="sell-form__hint">SNKRDUNK's 8.5% fee is applied automatically to compute your realized profit.</p>
@@ -7566,6 +7605,7 @@ async function refreshDashboards() {
       <h2>Lairon AR — Mark as Sold</h2>
       <button class="psa-modal__close" onclick="closeGenericModal('sellModal_Lairon_AR')" aria-label="Close">&times;</button>
     </div>
+    
     <label class="sell-form__label" for="sellPrice_sellModal_Lairon_AR">Sold price (¥)</label>
     <input type="number" min="1" step="1" id="sellPrice_sellModal_Lairon_AR" class="sell-form__input" placeholder="e.g. 37900">
     <p class="sell-form__hint">SNKRDUNK's 8.5% fee is applied automatically to compute your realized profit.</p>
@@ -7708,6 +7748,7 @@ async function refreshDashboards() {
       <h2>Eevee &amp; Snorlax GX: PROMO — Mark as Sold</h2>
       <button class="psa-modal__close" onclick="closeGenericModal('sellModal_Eevee___Snorlax_GX__PROMO')" aria-label="Close">&times;</button>
     </div>
+    
     <label class="sell-form__label" for="sellPrice_sellModal_Eevee___Snorlax_GX__PROMO">Sold price (¥)</label>
     <input type="number" min="1" step="1" id="sellPrice_sellModal_Eevee___Snorlax_GX__PROMO" class="sell-form__input" placeholder="e.g. 37900">
     <p class="sell-form__hint">SNKRDUNK's 8.5% fee is applied automatically to compute your realized profit.</p>
@@ -7850,6 +7891,7 @@ async function refreshDashboards() {
       <h2>Umbreon VMAX CSR (#2) — Mark as Sold</h2>
       <button class="psa-modal__close" onclick="closeGenericModal('sellModal_Umbreon_VMAX_CSR___2_')" aria-label="Close">&times;</button>
     </div>
+    
     <label class="sell-form__label" for="sellPrice_sellModal_Umbreon_VMAX_CSR___2_">Sold price (¥)</label>
     <input type="number" min="1" step="1" id="sellPrice_sellModal_Umbreon_VMAX_CSR___2_" class="sell-form__input" placeholder="e.g. 37900">
     <p class="sell-form__hint">SNKRDUNK's 8.5% fee is applied automatically to compute your realized profit.</p>
@@ -7992,6 +8034,7 @@ async function refreshDashboards() {
       <h2>Mew UR (#2) — Mark as Sold</h2>
       <button class="psa-modal__close" onclick="closeGenericModal('sellModal_Mew_UR___2_')" aria-label="Close">&times;</button>
     </div>
+    
     <label class="sell-form__label" for="sellPrice_sellModal_Mew_UR___2_">Sold price (¥)</label>
     <input type="number" min="1" step="1" id="sellPrice_sellModal_Mew_UR___2_" class="sell-form__input" placeholder="e.g. 37900">
     <p class="sell-form__hint">SNKRDUNK's 8.5% fee is applied automatically to compute your realized profit.</p>
@@ -8134,6 +8177,7 @@ async function refreshDashboards() {
       <h2>Umbreon VMAX CSR (#3) — Mark as Sold</h2>
       <button class="psa-modal__close" onclick="closeGenericModal('sellModal_Umbreon_VMAX_CSR___3_')" aria-label="Close">&times;</button>
     </div>
+    
     <label class="sell-form__label" for="sellPrice_sellModal_Umbreon_VMAX_CSR___3_">Sold price (¥)</label>
     <input type="number" min="1" step="1" id="sellPrice_sellModal_Umbreon_VMAX_CSR___3_" class="sell-form__input" placeholder="e.g. 37900">
     <p class="sell-form__hint">SNKRDUNK's 8.5% fee is applied automatically to compute your realized profit.</p>
@@ -8276,6 +8320,7 @@ async function refreshDashboards() {
       <h2>Rayquaza VMAX CSR (#2) — Mark as Sold</h2>
       <button class="psa-modal__close" onclick="closeGenericModal('sellModal_Rayquaza_VMAX_CSR___2_')" aria-label="Close">&times;</button>
     </div>
+    
     <label class="sell-form__label" for="sellPrice_sellModal_Rayquaza_VMAX_CSR___2_">Sold price (¥)</label>
     <input type="number" min="1" step="1" id="sellPrice_sellModal_Rayquaza_VMAX_CSR___2_" class="sell-form__input" placeholder="e.g. 37900">
     <p class="sell-form__hint">SNKRDUNK's 8.5% fee is applied automatically to compute your realized profit.</p>
@@ -8418,6 +8463,7 @@ async function refreshDashboards() {
       <h2>MEGA Lucario ex MA #1 — Mark as Sold</h2>
       <button class="psa-modal__close" onclick="closeGenericModal('sellModal_MEGA_Lucario_ex_MA__1')" aria-label="Close">&times;</button>
     </div>
+    
     <label class="sell-form__label" for="sellPrice_sellModal_MEGA_Lucario_ex_MA__1">Sold price (¥)</label>
     <input type="number" min="1" step="1" id="sellPrice_sellModal_MEGA_Lucario_ex_MA__1" class="sell-form__input" placeholder="e.g. 37900">
     <p class="sell-form__hint">SNKRDUNK's 8.5% fee is applied automatically to compute your realized profit.</p>
@@ -8560,6 +8606,7 @@ async function refreshDashboards() {
       <h2>MEGA Lucario ex MA #2 — Mark as Sold</h2>
       <button class="psa-modal__close" onclick="closeGenericModal('sellModal_MEGA_Lucario_ex_MA__2')" aria-label="Close">&times;</button>
     </div>
+    
     <label class="sell-form__label" for="sellPrice_sellModal_MEGA_Lucario_ex_MA__2">Sold price (¥)</label>
     <input type="number" min="1" step="1" id="sellPrice_sellModal_MEGA_Lucario_ex_MA__2" class="sell-form__input" placeholder="e.g. 37900">
     <p class="sell-form__hint">SNKRDUNK's 8.5% fee is applied automatically to compute your realized profit.</p>
@@ -8702,6 +8749,7 @@ async function refreshDashboards() {
       <h2>Umbreon VMAX CSR (#4) — Mark as Sold</h2>
       <button class="psa-modal__close" onclick="closeGenericModal('sellModal_Umbreon_VMAX_CSR___4_')" aria-label="Close">&times;</button>
     </div>
+    
     <label class="sell-form__label" for="sellPrice_sellModal_Umbreon_VMAX_CSR___4_">Sold price (¥)</label>
     <input type="number" min="1" step="1" id="sellPrice_sellModal_Umbreon_VMAX_CSR___4_" class="sell-form__input" placeholder="e.g. 37900">
     <p class="sell-form__hint">SNKRDUNK's 8.5% fee is applied automatically to compute your realized profit.</p>
@@ -8844,6 +8892,7 @@ async function refreshDashboards() {
       <h2>Rayquaza VMAX CSR (#3) — Mark as Sold</h2>
       <button class="psa-modal__close" onclick="closeGenericModal('sellModal_Rayquaza_VMAX_CSR___3_')" aria-label="Close">&times;</button>
     </div>
+    
     <label class="sell-form__label" for="sellPrice_sellModal_Rayquaza_VMAX_CSR___3_">Sold price (¥)</label>
     <input type="number" min="1" step="1" id="sellPrice_sellModal_Rayquaza_VMAX_CSR___3_" class="sell-form__input" placeholder="e.g. 37900">
     <p class="sell-form__hint">SNKRDUNK's 8.5% fee is applied automatically to compute your realized profit.</p>
@@ -8986,6 +9035,7 @@ async function refreshDashboards() {
       <h2>Rayquaza VMAX CSR (#4) — Mark as Sold</h2>
       <button class="psa-modal__close" onclick="closeGenericModal('sellModal_Rayquaza_VMAX_CSR___4_')" aria-label="Close">&times;</button>
     </div>
+    
     <label class="sell-form__label" for="sellPrice_sellModal_Rayquaza_VMAX_CSR___4_">Sold price (¥)</label>
     <input type="number" min="1" step="1" id="sellPrice_sellModal_Rayquaza_VMAX_CSR___4_" class="sell-form__input" placeholder="e.g. 37900">
     <p class="sell-form__hint">SNKRDUNK's 8.5% fee is applied automatically to compute your realized profit.</p>
@@ -9128,6 +9178,7 @@ async function refreshDashboards() {
       <h2>Rayquaza VMAX CSR (#5) — Mark as Sold</h2>
       <button class="psa-modal__close" onclick="closeGenericModal('sellModal_Rayquaza_VMAX_CSR___5_')" aria-label="Close">&times;</button>
     </div>
+    
     <label class="sell-form__label" for="sellPrice_sellModal_Rayquaza_VMAX_CSR___5_">Sold price (¥)</label>
     <input type="number" min="1" step="1" id="sellPrice_sellModal_Rayquaza_VMAX_CSR___5_" class="sell-form__input" placeholder="e.g. 37900">
     <p class="sell-form__hint">SNKRDUNK's 8.5% fee is applied automatically to compute your realized profit.</p>
@@ -9270,6 +9321,7 @@ async function refreshDashboards() {
       <h2>Detective Pikachu: PROMO — Mark as Sold</h2>
       <button class="psa-modal__close" onclick="closeGenericModal('sellModal_Detective_Pikachu__PROMO')" aria-label="Close">&times;</button>
     </div>
+    
     <label class="sell-form__label" for="sellPrice_sellModal_Detective_Pikachu__PROMO">Sold price (¥)</label>
     <input type="number" min="1" step="1" id="sellPrice_sellModal_Detective_Pikachu__PROMO" class="sell-form__input" placeholder="e.g. 37900">
     <p class="sell-form__hint">SNKRDUNK's 8.5% fee is applied automatically to compute your realized profit.</p>
@@ -9817,6 +9869,13 @@ async function submitSale(cardName, modalId) {
   const input = document.getElementById('sellPrice_' + modalId);
   const statusEl = document.getElementById('sellStatus_' + modalId);
   const price = parseInt(input.value, 10);
+  const qtyEl = document.getElementById('sellQty_' + modalId);   // only shown when you own several
+  const qty = qtyEl ? parseInt(qtyEl.value, 10) : null;
+  if (qtyEl && (!qty || qty < 1 || qty > parseInt(qtyEl.max, 10))) {
+    statusEl.textContent = 'Enter how many you sold (1–' + qtyEl.max + ').';
+    statusEl.className = 'status status--error';
+    return;
+  }
 
   if (!price || price <= 0) {
     statusEl.textContent = 'Enter a valid sold price.';
@@ -9825,7 +9884,7 @@ async function submitSale(cardName, modalId) {
   }
 
   const confirmed = confirm(
-    'Mark "' + cardName + '" as SOLD for ¥' + price.toLocaleString() + '?\n\n' +
+    'Mark ' + (qty ? qty + ' × ' : '') + '"' + cardName + '" as SOLD for ¥' + price.toLocaleString() + (qty ? ' each' : '') + '?\n\n' +
     'This removes it from your active dashboard and adds it to your Sold Portfolio.\n' +
     '(Requires config_editor.py to be running.)'
   );
@@ -9844,13 +9903,18 @@ async function submitSale(cardName, modalId) {
     const res = await fetch(CONFIG_EDITOR_URL + '/api/sell-card', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: cardName, sold_price: price, portfolio: PORTFOLIO_KEY }),
+      body: JSON.stringify({ name: cardName, sold_price: price, quantity: qty, portfolio: PORTFOLIO_KEY }),
       signal: controller.signal
     });
     clearTimeout(timeoutId);
     const result = await res.json();
     if (!res.ok || !result.ok) throw new Error(result.error || 'Unknown error');
 
+    if (result.remaining > 0) {
+      statusEl.textContent = 'Sold ' + qty + '! You still own ' + result.remaining + ' — click 🔄 Refresh to update the card.';
+      statusEl.className = 'status status--ok';
+      return;
+    }
     statusEl.textContent = 'Sold! Removing from dashboard…';
     statusEl.className = 'status status--ok';
     setTimeout(function () {

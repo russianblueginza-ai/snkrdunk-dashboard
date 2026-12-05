@@ -1661,7 +1661,7 @@ async function refreshDashboards() {
 }
 </script>
     </div>
-    <div class="updated">Last checked: <span class="updated__time">1:51 PM</span> on 2026-12-05</div>
+    <div class="updated">Last checked: <span class="updated__time">2:34 PM</span> on 2026-12-05</div>
   </div>
 </header>
 
@@ -1677,7 +1677,7 @@ async function refreshDashboards() {
           <span class="portfolio__value">¥1,213,416</span>
           <span class="portfolio__badge profit--down">▼ -¥1,218 (-0.1%)</span>
         </div>
-        <p class="portfolio__sub">Since Dec 04, 1:51 PM: ¥1,214,634 → ¥1,213,416</p>
+        <p class="portfolio__sub">Since Dec 04, 2:34 PM: ¥1,214,634 → ¥1,213,416</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥1,219,915</span><span>¥1,213,204</span><span>¥1,206,493</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -1704,7 +1704,7 @@ async function refreshDashboards() {
           <span class="portfolio__value">¥1,213,416</span>
           <span class="portfolio__badge profit--down">▼ -¥87,732 (-6.7%)</span>
         </div>
-        <p class="portfolio__sub">Since Nov 28, 1:51 PM: ¥1,301,148 → ¥1,213,416</p>
+        <p class="portfolio__sub">Since Nov 28, 2:34 PM: ¥1,301,148 → ¥1,213,416</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥1,302,348</span><span>¥1,253,894</span><span>¥1,205,441</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -1731,7 +1731,7 @@ async function refreshDashboards() {
           <span class="portfolio__value">¥1,213,416</span>
           <span class="portfolio__badge profit--down">▼ -¥96,033 (-7.3%)</span>
         </div>
-        <p class="portfolio__sub">Since Nov 05, 1:51 PM: ¥1,309,449 → ¥1,213,416</p>
+        <p class="portfolio__sub">Since Nov 05, 2:34 PM: ¥1,309,449 → ¥1,213,416</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥1,462,285</span><span>¥1,333,863</span><span>¥1,205,441</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -1758,7 +1758,7 @@ async function refreshDashboards() {
           <span class="portfolio__value">¥1,213,416</span>
           <span class="portfolio__badge profit--up">▲ +¥100,327 (+9.0%)</span>
         </div>
-        <p class="portfolio__sub">Since Sep 06, 1:51 PM: ¥1,113,089 → ¥1,213,416</p>
+        <p class="portfolio__sub">Since Sep 06, 2:34 PM: ¥1,113,089 → ¥1,213,416</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥1,462,285</span><span>¥1,237,776</span><span>¥1,013,266</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -1848,7 +1848,7 @@ async function refreshDashboards() {
   var MAIN = box.dataset.main === '1';
   var EDITOR = 'http://127.0.0.1:8971';
   var SRC = { psa: 'PSA10', raw: 'Raw', box: 'Boxes', watch: 'Watchlist' };
-  var KIND = { price: '📊', target: '🎯', hot: '🔥', watch: '👀', sold: '💴', added: '➕' };
+  var KIND = { price: '📊', target: '🎯', hot: '🔥', watch: '👀', sold: '💴', added: '➕', pop: '🔬' };
   var filter = 'all';
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function ago(iso) {
@@ -1876,6 +1876,7 @@ async function refreshDashboards() {
   function colour(i) {
     if (i.kind === 'sold') return '#fbbf24';
     if (i.kind === 'added') return '#93c5fd';
+    if (i.kind === 'pop') return '#c4b5fd';
     if (i.source === 'watch') return /drop|dip|target|buy/i.test(i.title) ? '#34d399' : /rise|up|spike/i.test(i.title) ? '#fb7185' : '#f2efe8';
     if (/ up |profit|target/i.test(i.title)) return '#34d399';
     if (/ down /.test(i.title)) return '#fb7185';
@@ -1941,28 +1942,6 @@ async function refreshDashboards() {
   draw();
 })();
 </script>
-<div class="psa-alert" onclick="openPsaAlertModal()" role="button" tabindex="0"
-     onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openPsaAlertModal();}">
-  <span class="psa-alert__icon">🔔</span>
-  <span class="psa-alert__text"><strong>PSA POP ALERT</strong> — population went up for 1 card <span class="psa-alert__hint">(click for details)</span></span>
-</div>
-
-<div id="psaAlertModal" class="psa-modal-overlay" onclick="closePsaAlertModalOnOverlay(event)">
-  <div class="psa-modal">
-    <div class="psa-modal__header">
-      <h2>PSA Population Increases</h2>
-      <button class="psa-modal__close" onclick="closePsaAlertModal()" aria-label="Close">&times;</button>
-    </div>
-    <ul class="psa-modal__list">
-      <li class="psa-modal__item">
-        <p class="psa-modal__card-name">Pikachu playing in the sea</p>
-        <ul class="psa-modal__bullets">
-          <li>Old population: 8,436</li>
-          <li>New population: 8,454 (+18)</li>
-        </ul>
-      </li></ul>
-  </div>
-</div>
 
 
 

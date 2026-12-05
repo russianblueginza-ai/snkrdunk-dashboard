@@ -1619,7 +1619,7 @@ async function refreshDashboards() {
 }
 </script>
     </div>
-    <div class="updated">Last checked: <span class="updated__time">1:53 PM</span> on 2026-12-05</div>
+    <div class="updated">Last checked: <span class="updated__time">2:35 PM</span> on 2026-12-05</div>
   </div>
 </header>
 
@@ -1635,7 +1635,7 @@ async function refreshDashboards() {
           <span class="portfolio__value">¥171,535</span>
           <span class="portfolio__badge profit--up">▲ +¥2,000 (+1.2%)</span>
         </div>
-        <p class="portfolio__sub">Since Dec 04, 1:53 PM: ¥169,535 → ¥171,535</p>
+        <p class="portfolio__sub">Since Dec 04, 2:35 PM: ¥169,535 → ¥171,535</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥171,535</span><span>¥170,535</span><span>¥169,535</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -1662,7 +1662,7 @@ async function refreshDashboards() {
           <span class="portfolio__value">¥171,535</span>
           <span class="portfolio__badge profit--up">▲ +¥72,298 (+72.9%)</span>
         </div>
-        <p class="portfolio__sub">Since Nov 28, 1:53 PM: ¥99,237 → ¥171,535</p>
+        <p class="portfolio__sub">Since Nov 28, 2:35 PM: ¥99,237 → ¥171,535</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥172,336</span><span>¥135,536</span><span>¥98,737</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -1689,7 +1689,7 @@ async function refreshDashboards() {
           <span class="portfolio__value">¥171,535</span>
           <span class="portfolio__badge profit--up">▲ +¥128,235 (+296.2%)</span>
         </div>
-        <p class="portfolio__sub">Since Nov 05, 1:53 PM: ¥43,300 → ¥171,535</p>
+        <p class="portfolio__sub">Since Nov 05, 2:35 PM: ¥43,300 → ¥171,535</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥172,336</span><span>¥103,343</span><span>¥34,350</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -1716,7 +1716,7 @@ async function refreshDashboards() {
           <span class="portfolio__value">¥171,535</span>
           <span class="portfolio__badge profit--up">▲ +¥125,555 (+273.1%)</span>
         </div>
-        <p class="portfolio__sub">Since Sep 06, 1:53 PM: ¥45,980 → ¥171,535</p>
+        <p class="portfolio__sub">Since Sep 06, 2:35 PM: ¥45,980 → ¥171,535</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥172,336</span><span>¥103,343</span><span>¥34,350</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -1805,7 +1805,7 @@ async function refreshDashboards() {
   var MAIN = box.dataset.main === '1';
   var EDITOR = 'http://127.0.0.1:8971';
   var SRC = { psa: 'PSA10', raw: 'Raw', box: 'Boxes', watch: 'Watchlist' };
-  var KIND = { price: '📊', target: '🎯', hot: '🔥', watch: '👀', sold: '💴', added: '➕' };
+  var KIND = { price: '📊', target: '🎯', hot: '🔥', watch: '👀', sold: '💴', added: '➕', pop: '🔬' };
   var filter = 'all';
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function ago(iso) {
@@ -1833,6 +1833,7 @@ async function refreshDashboards() {
   function colour(i) {
     if (i.kind === 'sold') return '#fbbf24';
     if (i.kind === 'added') return '#93c5fd';
+    if (i.kind === 'pop') return '#c4b5fd';
     if (i.source === 'watch') return /drop|dip|target|buy/i.test(i.title) ? '#34d399' : /rise|up|spike/i.test(i.title) ? '#fb7185' : '#f2efe8';
     if (/ up |profit|target/i.test(i.title)) return '#34d399';
     if (/ down /.test(i.title)) return '#fb7185';

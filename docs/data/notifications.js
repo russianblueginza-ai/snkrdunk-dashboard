@@ -1,1 +1,1 @@
-window.NOTIFICATIONS = {"generated_at": "2026-12-05T07:59:29.813485+00:00", "hours": 24.0, "items": [{"id": "4d704ba17a26", "timestamp": "2026-12-05T07:59:05.653141+00:00", "source": "watch", "kind": "added", "card": "Umbreon V SR", "title": "Added to your watchlist", "text": "", "link": "dashboard_watch.html#w-Umbreon_V_SR"}]};
+window.NOTIFICATIONS = {"generated_at": "2026-12-05T08:50:57.365466+00:00", "hours": 24.0, "items": []};

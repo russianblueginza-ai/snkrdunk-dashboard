@@ -1,1 +1,1 @@
-window.NOTIFICATIONS = {"generated_at": "2026-12-09T23:50:58.781184+00:00", "hours": 24.0, "items": []};
+window.NOTIFICATIONS = {"generated_at": "2026-12-09T23:52:37.791456+00:00", "hours": 24.0, "items": [{"id": "264fe0b86f65", "timestamp": "2026-12-09T23:51:08.776255+00:00", "source": "raw", "kind": "price", "card": "Pikachu SAR", "title": "Price down -¥1,000 (-5.0%)", "text": "¥20,000 → ¥19,000", "link": "dashboard_raw.html#c-Pikachu_SAR"}]};

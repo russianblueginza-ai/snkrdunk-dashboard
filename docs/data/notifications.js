@@ -1,1 +1,1 @@
-window.NOTIFICATIONS = {"generated_at": "2026-12-11T12:53:24.221542+00:00", "hours": 24.0, "items": []};
+window.NOTIFICATIONS = {"generated_at": "2026-12-11T13:14:10.832792+00:00", "hours": 24.0, "items": [{"id": "59a31b2e2c7c", "timestamp": "2026-12-11T13:12:24.249282+00:00", "source": "raw", "kind": "added", "card": "CoroCoro Ivy Pikachu", "title": "Added to your raw cards", "text": "Bought ¥80,000", "link": "dashboard_raw.html#c-CoroCoro_Ivy_Pikachu"}]};

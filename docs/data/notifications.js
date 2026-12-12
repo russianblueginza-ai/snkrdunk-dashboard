@@ -1,1 +1,1 @@
-window.NOTIFICATIONS = {"generated_at": "2026-12-12T04:51:45.532574+00:00", "hours": 24.0, "items": []};
+window.NOTIFICATIONS = {"generated_at": "2026-12-12T04:53:29.564438+00:00", "hours": 24.0, "items": [{"id": "f0044241e50a", "timestamp": "2026-12-12T04:52:02.278596+00:00", "source": "raw", "kind": "price", "card": "MEGA Gengar ex MA", "title": "Price down -¥1,901 (-44.2%)", "text": "¥4,300 → ¥2,399", "link": "dashboard_raw.html#c-MEGA_Gengar_ex_MA"}]};

@@ -1,1 +1,1 @@
-window.NOTIFICATIONS = {"generated_at": "2026-12-12T02:52:55.258023+00:00", "hours": 24.0, "items": []};
+window.NOTIFICATIONS = {"generated_at": "2026-12-12T02:53:38.337935+00:00", "hours": 24.0, "items": [{"id": "81757b6e7ccd", "timestamp": "2026-12-12T02:53:31.707994+00:00", "source": "box", "kind": "price", "card": "30th CELEBRATION BOX", "title": "Price down -¥1,199 (-6.0%)", "text": "¥19,999 → ¥18,800", "link": "dashboard_box.html#c-30th_CELEBRATION_BOX"}]};

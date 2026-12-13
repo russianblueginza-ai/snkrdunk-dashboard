@@ -1,1 +1,1 @@
-window.NOTIFICATIONS = {"generated_at": "2026-12-13T00:52:53.400603+00:00", "hours": 24.0, "items": []};
+window.NOTIFICATIONS = {"generated_at": "2026-12-13T00:53:35.786250+00:00", "hours": 24.0, "items": [{"id": "b99b5ffc7e43", "key": "mover|dashboard_box.html|30th CELEBRATION BOX|18700", "timestamp": "2026-12-13T00:53:35.774352+00:00", "source": "box", "kind": "mover", "card": "30th CELEBRATION BOX", "title": "📉 Moving down", "text": "-6.5% in 24h · now ¥18,700", "link": "dashboard_box.html#c-30th_CELEBRATION_BOX"}]};

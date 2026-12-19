@@ -594,6 +594,10 @@
   .movers-bar__clear { margin-left: auto; cursor: pointer; background: transparent; color: var(--text); border: 1px solid rgba(255,255,255,.25);
     border-radius: 999px; padding: 2px 10px; font-size: 12px; font-family: inherit; }
 
+
+  .card__sell-window { position: absolute; top: 44px; right: 10px; z-index: 3; background: #fbbf24; color: #1a1406; font-size: 11px;
+    font-weight: 800; padding: 3px 9px; border-radius: 999px; box-shadow: 0 0 12px rgba(251,191,36,.5); cursor: help; }
+
   .sort-select {
     font-family: 'Inter', sans-serif;
     font-size: 13px;
@@ -1684,7 +1688,7 @@ async function refreshDashboards() {
 }
 </script>
     </div>
-    <div class="updated">Last checked: <span class="updated__time">2:53 PM</span> on 2026-12-19</div>
+    <div class="updated">Last checked: <span class="updated__time">3:16 PM</span> on 2026-12-19</div>
   </div>
 </header>
 
@@ -1700,7 +1704,7 @@ async function refreshDashboards() {
           <span class="portfolio__value">¥401,493</span>
           <span class="portfolio__badge profit--up">▲ +¥0 (+0.0%)</span>
         </div>
-        <p class="portfolio__sub">Since Dec 18, 2:53 PM: ¥401,493 → ¥401,493</p>
+        <p class="portfolio__sub">Since Dec 18, 3:16 PM: ¥401,493 → ¥401,493</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥401,493</span><span>¥401,493</span><span>¥401,493</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -1727,7 +1731,7 @@ async function refreshDashboards() {
           <span class="portfolio__value">¥401,493</span>
           <span class="portfolio__badge profit--down">▼ -¥3,093 (-0.8%)</span>
         </div>
-        <p class="portfolio__sub">Since Dec 12, 2:53 PM: ¥404,586 → ¥401,493</p>
+        <p class="portfolio__sub">Since Dec 12, 3:16 PM: ¥404,586 → ¥401,493</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥405,136</span><span>¥400,826</span><span>¥396,517</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -1754,7 +1758,7 @@ async function refreshDashboards() {
           <span class="portfolio__value">¥401,493</span>
           <span class="portfolio__badge profit--up">▲ +¥364,614 (+988.7%)</span>
         </div>
-        <p class="portfolio__sub">Since Nov 19, 2:53 PM: ¥36,879 → ¥401,493</p>
+        <p class="portfolio__sub">Since Nov 19, 3:16 PM: ¥36,879 → ¥401,493</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥406,487</span><span>¥220,418</span><span>¥34,350</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -1781,7 +1785,7 @@ async function refreshDashboards() {
           <span class="portfolio__value">¥401,493</span>
           <span class="portfolio__badge profit--up">▲ +¥363,093 (+945.6%)</span>
         </div>
-        <p class="portfolio__sub">Since Sep 20, 2:53 PM: ¥38,400 → ¥401,493</p>
+        <p class="portfolio__sub">Since Sep 20, 3:16 PM: ¥38,400 → ¥401,493</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥406,487</span><span>¥220,418</span><span>¥34,350</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -1869,8 +1873,8 @@ async function refreshDashboards() {
   if (!box) return;
   var MAIN = box.dataset.main === '1';
   var EDITOR = 'http://127.0.0.1:8971';
-  var SRC = { psa: 'PSA10', raw: 'Raw', box: 'Boxes', watch: 'Watchlist', all: 'All' };
-  var KIND = { deal: '🛒', mover: '🌈', spike: '🚫', health: '⚠️', recap: '📋', price: '📊', target: '🎯', hot: '🔥', watch: '👀', sold: '💴', added: '➕', pop: '🔬' };
+  var SRC = { psa: 'PSA10', raw: 'Raw', box: 'Boxes', watch: 'Watchlist', all: 'All', quick: 'Quick list' };
+  var KIND = { sell: '💰', deal: '🛒', mover: '🌈', spike: '🚫', health: '⚠️', recap: '📋', price: '📊', target: '🎯', hot: '🔥', watch: '👀', sold: '💴', added: '➕', pop: '🔬' };
   var filter = 'all';
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function ago(iso) {
@@ -1901,6 +1905,7 @@ async function refreshDashboards() {
     if (i.kind === 'pop') return '#c4b5fd';
     if (i.kind === 'spike') return '#fbbf24';
     if (i.kind === 'deal') return '#93c5fd';
+    if (i.kind === 'sell') return '#fbbf24';
     if (i.kind === 'mover') return /up/.test(i.title) ? '#34d399' : /down/.test(i.title) ? '#fb7185' : '#c4b5fd';
     if (i.kind === 'health') return /again/.test(i.title) ? '#34d399' : '#fbbf24';
     if (i.source === 'watch') return /drop|dip|target|buy/i.test(i.title) ? '#34d399' : /rise|up|spike/i.test(i.title) ? '#fb7185' : '#f2efe8';
@@ -1932,7 +1937,7 @@ async function refreshDashboards() {
         '<span style="color:#8b8d9a;font-size:11px;white-space:nowrap">' + (SRC[m.source] || m.source) + ' · ¥' + Number(m.old).toLocaleString() + ' → ¥' + Number(m.new).toLocaleString() + '</span></a>';
     }).join('');
     return '<div style="border:1px solid rgba(245,197,66,.45);background:rgba(245,197,66,.06);border-radius:10px;padding:8px 12px;margin:8px 0 6px">' +
-      '<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span><b>📋 Daily recap</b> — ' + esc(r.title) +
+      '<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span><b>' + esc(r.card && r.card !== 'Daily recap' ? r.card : '📋 Daily recap') + '</b> — ' + esc(r.title) +
       ' <span style="color:#8b8d9a">· ' + esc(r.text) + ' · ' + ago(r.timestamp) + '</span></span>' +
       '<button type="button" onclick="hubRead(&quot;' + esc(r.id) + '&quot;)" style="cursor:pointer;background:transparent;border:1px solid rgba(255,255,255,.25);' +
       'color:#f2efe8;border-radius:999px;padding:2px 9px;font-size:12px">✓ Read</button></div>' +
@@ -1966,7 +1971,7 @@ async function refreshDashboards() {
       '<b>🔔 Notifications' + (items.length ? ' — ' + items.length + ' unread' : '') + '</b><span>' +
       (items.length ? '<button type="button" id="hubAllRead" style="cursor:pointer;background:transparent;border:1px solid rgba(255,255,255,.25);color:#f2efe8;' +
         'border-radius:999px;padding:3px 10px;font-size:12px">✓ Mark ' + (filter === 'all' ? 'all' : 'these') + ' as read</button>' : '') + '</span></div>';
-    html += recaps.slice(0, 1).map(recapHtml).join('');
+    html += recaps.slice(0, 2).map(recapHtml).join('');
     if (others.length) {
       html += '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 4px">' + chip('all', 'All', others.length) +
         [['psa', 'PSA10'], ['raw', 'Raw'], ['box', 'Boxes'], ['watch', 'Watchlist'], ['deals', 'Sold & added']]

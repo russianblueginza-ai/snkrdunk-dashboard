@@ -1586,6 +1586,8 @@
   </div>
   <div style="height:6px;background:#2b2e3b;border-radius:3px;margin:8px 0;overflow:hidden"><div id="scrapeBar" style="height:100%;width:0;background:linear-gradient(90deg,#4fd1c5,#e879f9);transition:width .4s"></div></div>
   <div id="scrapeText" style="color:#8b8d9a"></div>
+  <button type="button" id="scrapeCancelBtn" onclick="scrapeCancel()" style="display:none;margin-top:8px;cursor:pointer;background:transparent;
+    color:#f87171;border:1px solid rgba(248,113,113,.5);border-radius:999px;padding:3px 12px;font:inherit;font-size:12px">✕ Cancel scrape</button>
   <pre id="scrapeTail" style="display:none;white-space:pre-wrap;font-size:11px;color:#8b8d9a;max-height:140px;overflow:auto;margin:8px 0 0"></pre>
 </div>
 <script>
@@ -1594,11 +1596,13 @@
   if (!local) document.getElementById('scrapeNowBtn').style.display = 'none';
 })();
 const SCRAPE_TARGET = 'raw';
+const EXPECTED_EDITOR_VERSION = 7;
 function scrapeEditor() { try { return CONFIG_EDITOR_URL; } catch (e) { return 'http://127.0.0.1:8971'; } }
 let scrapeTimer = null;
 let scrapeSawOther = false;   // an outside scrape (e.g. scheduled) was running while this page was open
-function scrapeShow(title, text, pct, tail) {
+function scrapeShow(title, text, pct, tail, cancellable) {
   document.getElementById('scrapeBox').style.display = 'block';
+  document.getElementById('scrapeCancelBtn').style.display = cancellable ? 'inline-block' : 'none';
   document.getElementById('scrapeTitle').textContent = title;
   document.getElementById('scrapeText').textContent = text || '';
   document.getElementById('scrapeBar').style.width = (pct == null ? 0 : pct) + '%';
@@ -1613,6 +1617,35 @@ function scrapeBusy(on) {
   const b = document.getElementById('scrapeNowBtn');
   b.disabled = on; b.classList.toggle('is-refreshing', on);
 }
+async function scrapeCancel() {
+  if (!confirm('Cancel the scrape? It stops after the card it is on; everything scraped so far is kept.')) return;
+  try {
+    const d = await scrapePost('/api/scrape-cancel');
+    document.getElementById('scrapeText').textContent = d.ok ? d.message : ('Could not cancel: ' + (d.error || '?'));
+    document.getElementById('scrapeCancelBtn').style.display = 'none';
+  } catch (e) {
+    document.getElementById('scrapeText').textContent = 'Could not reach config_editor.py to cancel (it may be an older version — restart it).';
+  }
+}
+// Spot an old config_editor.py that's still running after an update (its new buttons wouldn't work yet)
+(function () {
+  var local = location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  if (!local) return;
+  fetch(scrapeEditor() + '/api/version').then(function (r) {
+    if (r.status === 404) return { version: 0 };
+    return r.json();
+  }).then(function (d) {
+    if ((d.version || 0) >= EXPECTED_EDITOR_VERSION) return;
+    var bar = document.createElement('div');
+    bar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:10000;background:#7c2d12;color:#fff7ed;padding:8px 14px;font-size:13px;text-align:center';
+    bar.innerHTML = '⚠ config_editor.py is still running the <b>old version</b>, so new buttons (tags, search names, Bought, Cancel…) won’t work yet. ' +
+      (d.version ? '<button id="edRestart" style="margin-left:8px;cursor:pointer">🔄 Restart it now</button>'
+                 : 'Close its window (or end “python” in Task Manager) and start config_editor.py again.');
+    document.body.appendChild(bar);
+    var b = document.getElementById('edRestart');
+    if (b) b.onclick = function () { fetch(scrapeEditor() + '/api/restart', { method: 'POST' }).finally(function () { setTimeout(function () { location.reload(); }, 3000); }); };
+  }).catch(function () { /* not running: nothing to say until you use a button */ });
+})();
 async function scrapeNow() {
   if (!confirm('Scrape SNKRDUNK now for every card on this dashboard? It takes a few minutes; the page reloads itself when it is done.')) return;
   scrapeBusy(true);
@@ -1633,14 +1666,14 @@ async function scrapePoll(quietIfIdle) {
   if (d.running && !d.ours) {
     scrapeSawOther = true;
     scrapeBusy(true);
-    scrapeShow('Another scrape is running', (d.other || '') + ' is running (probably your scheduled run). This page will reload when it finishes.', 50);
+    scrapeShow('Another scrape is running', (d.other || '') + ' is running (probably your scheduled run). This page will reload when it finishes.', 50, null, true);
     scrapeTimer = setTimeout(function () { scrapePoll(); }, 5000);
     return;
   }
   if (d.running) {
     scrapeBusy(true);
     const pct = d.total ? Math.min(98, Math.round(d.done / d.total * 100)) : 5;
-    scrapeShow('Scraping… ' + (d.total ? d.done + ' of ' + d.total : ''), d.current ? 'Now: ' + d.current : 'Starting…', pct);
+    scrapeShow('Scraping… ' + (d.total ? d.done + ' of ' + d.total : ''), d.current ? 'Now: ' + d.current : 'Starting…', pct, null, true);
     scrapeTimer = setTimeout(function () { scrapePoll(); }, 2000);
     return;
   }
@@ -1688,7 +1721,7 @@ async function refreshDashboards() {
 }
 </script>
     </div>
-    <div class="updated">Last checked: <span class="updated__time">3:16 PM</span> on 2026-12-19</div>
+    <div class="updated">Last checked: <span class="updated__time">3:34 PM</span> on 2026-12-19</div>
   </div>
 </header>
 
@@ -1704,7 +1737,7 @@ async function refreshDashboards() {
           <span class="portfolio__value">¥401,493</span>
           <span class="portfolio__badge profit--up">▲ +¥0 (+0.0%)</span>
         </div>
-        <p class="portfolio__sub">Since Dec 18, 3:16 PM: ¥401,493 → ¥401,493</p>
+        <p class="portfolio__sub">Since Dec 18, 3:34 PM: ¥401,493 → ¥401,493</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥401,493</span><span>¥401,493</span><span>¥401,493</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -1731,7 +1764,7 @@ async function refreshDashboards() {
           <span class="portfolio__value">¥401,493</span>
           <span class="portfolio__badge profit--down">▼ -¥3,093 (-0.8%)</span>
         </div>
-        <p class="portfolio__sub">Since Dec 12, 3:16 PM: ¥404,586 → ¥401,493</p>
+        <p class="portfolio__sub">Since Dec 12, 3:34 PM: ¥404,586 → ¥401,493</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥405,136</span><span>¥400,826</span><span>¥396,517</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -1758,7 +1791,7 @@ async function refreshDashboards() {
           <span class="portfolio__value">¥401,493</span>
           <span class="portfolio__badge profit--up">▲ +¥364,614 (+988.7%)</span>
         </div>
-        <p class="portfolio__sub">Since Nov 19, 3:16 PM: ¥36,879 → ¥401,493</p>
+        <p class="portfolio__sub">Since Nov 19, 3:34 PM: ¥36,879 → ¥401,493</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥406,487</span><span>¥220,418</span><span>¥34,350</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -1785,7 +1818,7 @@ async function refreshDashboards() {
           <span class="portfolio__value">¥401,493</span>
           <span class="portfolio__badge profit--up">▲ +¥363,093 (+945.6%)</span>
         </div>
-        <p class="portfolio__sub">Since Sep 20, 3:16 PM: ¥38,400 → ¥401,493</p>
+        <p class="portfolio__sub">Since Sep 20, 3:34 PM: ¥38,400 → ¥401,493</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥406,487</span><span>¥220,418</span><span>¥34,350</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">

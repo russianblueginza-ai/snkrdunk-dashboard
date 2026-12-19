@@ -1,1 +1,1 @@
-window.NOTIFICATIONS = {"generated_at": "2026-12-19T12:51:40.439252+00:00", "hours": 24.0, "items": []};
+window.NOTIFICATIONS = {"generated_at": "2026-12-19T12:53:27.710337+00:00", "hours": 24.0, "items": [{"id": "dc1f1a06085a", "timestamp": "2026-12-19T12:53:08.980828+00:00", "source": "raw", "kind": "spike", "card": "Luffy Weekly Shonen Jump", "title": "Spike not confirmed by current listings", "text": "Sold for ¥6,000 but the cheapest listing is ¥1,000 — kept at ¥1,000", "link": "dashboard_raw.html#c-Luffy_Weekly_Shonen_Jump"}]};

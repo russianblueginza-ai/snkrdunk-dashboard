@@ -1,1 +1,1 @@
-window.NOTIFICATIONS = {"generated_at": "2026-12-22T12:43:18.574893+00:00", "hours": 24.0, "items": [{"id": "33c2b436899d", "timestamp": "2026-12-22T12:41:07.366380+00:00", "source": "raw", "kind": "added", "card": "MEGA Greninja ex MUR", "title": "Added to your raw cards", "text": "", "link": "dashboard_raw.html#c-MEGA_Greninja_ex_MUR"}]};
+window.NOTIFICATIONS = {"generated_at": "2026-12-22T12:51:35.689102+00:00", "hours": 24.0, "items": []};

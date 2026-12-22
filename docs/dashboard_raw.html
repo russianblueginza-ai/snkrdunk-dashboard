@@ -1596,7 +1596,7 @@
   if (!local) document.getElementById('scrapeNowBtn').style.display = 'none';
 })();
 const SCRAPE_TARGET = 'raw';
-const EXPECTED_EDITOR_VERSION = 15;
+const EXPECTED_EDITOR_VERSION = 16;
 function scrapeEditor() { try { return CONFIG_EDITOR_URL; } catch (e) { return 'http://127.0.0.1:8971'; } }
 let scrapeTimer = null;
 let scrapeSawOther = false;   // an outside scrape (e.g. scheduled) was running while this page was open
@@ -1682,7 +1682,7 @@ async function scrapePoll(quietIfIdle) {
   if (d.running) {
     scrapeBusy(true);
     const pct = d.total ? Math.min(98, Math.round(d.done / d.total * 100)) : 5;
-    scrapeShow('Scraping… ' + (d.total ? d.done + ' of ' + d.total : ''), (d.current ? 'Now: ' + d.current : 'Starting…') + scrapeQueueText(d), pct, null, true);
+    scrapeShow('Scraping' + (d.holder ? ' ' + d.holder : '') + '… ' + (d.total ? d.done + ' of ' + d.total : ''), (d.current ? 'Now: ' + d.current : 'Starting…') + scrapeQueueText(d), pct, null, true);
     scrapeTimer = setTimeout(function () { scrapePoll(); }, 2000);
     return;
   }
@@ -1730,7 +1730,7 @@ async function refreshDashboards() {
 }
 </script>
     </div>
-    <div class="updated">Last checked: <span class="updated__time">1:53 AM</span> on 2026-12-23</div>
+    <div class="updated">Last checked: <span class="updated__time">2:08 AM</span> on 2026-12-23</div>
   </div>
 </header>
 
@@ -1746,7 +1746,7 @@ async function refreshDashboards() {
           <span class="portfolio__value">¥415,142</span>
           <span class="portfolio__badge profit--up">▲ +¥45,980 (+12.5%)</span>
         </div>
-        <p class="portfolio__sub">Since Dec 22, 1:53 AM: ¥369,162 → ¥415,142</p>
+        <p class="portfolio__sub">Since Dec 22, 2:08 AM: ¥369,162 → ¥415,142</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥415,142</span><span>¥392,152</span><span>¥369,162</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -1773,7 +1773,7 @@ async function refreshDashboards() {
           <span class="portfolio__value">¥415,142</span>
           <span class="portfolio__badge profit--up">▲ +¥317,526 (+325.3%)</span>
         </div>
-        <p class="portfolio__sub">Since Dec 16, 1:53 AM: ¥97,616 → ¥415,142</p>
+        <p class="portfolio__sub">Since Dec 16, 2:08 AM: ¥97,616 → ¥415,142</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥415,142</span><span>¥255,830</span><span>¥96,517</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -1800,7 +1800,7 @@ async function refreshDashboards() {
           <span class="portfolio__value">¥415,142</span>
           <span class="portfolio__badge profit--up">▲ +¥312,050 (+302.7%)</span>
         </div>
-        <p class="portfolio__sub">Since Nov 23, 1:53 AM: ¥103,092 → ¥415,142</p>
+        <p class="portfolio__sub">Since Nov 23, 2:08 AM: ¥103,092 → ¥415,142</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥415,142</span><span>¥255,830</span><span>¥96,517</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -1827,7 +1827,7 @@ async function refreshDashboards() {
           <span class="portfolio__value">¥415,142</span>
           <span class="portfolio__badge profit--up">▲ +¥374,842 (+930.1%)</span>
         </div>
-        <p class="portfolio__sub">Since Sep 24, 1:53 AM: ¥40,300 → ¥415,142</p>
+        <p class="portfolio__sub">Since Sep 24, 2:08 AM: ¥40,300 → ¥415,142</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥415,142</span><span>¥224,746</span><span>¥34,350</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">

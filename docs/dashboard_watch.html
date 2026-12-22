@@ -319,7 +319,7 @@
   if (!local) document.getElementById('scrapeNowBtn').style.display = 'none';
 })();
 const SCRAPE_TARGET = 'watch';
-const EXPECTED_EDITOR_VERSION = 14;
+const EXPECTED_EDITOR_VERSION = 15;
 function scrapeEditor() { try { return CONFIG_EDITOR_URL; } catch (e) { return 'http://127.0.0.1:8971'; } }
 let scrapeTimer = null;
 let scrapeSawOther = false;   // an outside scrape (e.g. scheduled) was running while this page was open
@@ -453,7 +453,7 @@ async function refreshDashboards() {
 }
 </script>
     </div>
-    <div class="updated">Last checked: <span class="updated__time">1:08 AM</span> on 2026-12-23</div>
+    <div class="updated">Last checked: <span class="updated__time">1:42 AM</span> on 2026-12-23</div>
     <a class="edit-link local-only" href="http://127.0.0.1:8971/watch" target="_blank" rel="noopener">✎ Edit watchlist cards &amp; settings</a>
   </div>
 </header>

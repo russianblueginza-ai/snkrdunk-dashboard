@@ -1,1 +1,1 @@
-window.NOTIFICATIONS = {"generated_at": "2026-12-23T01:53:24.434158+00:00", "hours": 24.0, "items": []};
+window.NOTIFICATIONS = {"generated_at": "2026-12-23T01:54:13.478731+00:00", "hours": 24.0, "items": [{"id": "004fb9ad7a7b", "timestamp": "2026-12-23T01:54:00.788465+00:00", "source": "box", "kind": "price", "card": "30th CELEBRATION BOX", "title": "Price up +¥1,500 (+9.1%)", "text": "¥16,500 → ¥18,000", "link": "dashboard_box.html#c-30th_CELEBRATION_BOX"}]};

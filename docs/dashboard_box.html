@@ -1730,7 +1730,7 @@ async function refreshDashboards() {
 }
 </script>
     </div>
-    <div class="updated">Last checked: <span class="updated__time">10:00 PM</span> on 2026-12-23</div>
+    <div class="updated">Last checked: <span class="updated__time">10:49 PM</span> on 2026-12-23</div>
   </div>
 </header>
 
@@ -1738,15 +1738,15 @@ async function refreshDashboards() {
     <section class="portfolio">
       <div class="portfolio__header-row">
         <p class="portfolio__eyebrow">Portfolio value</p>
-        <div class="range-bar"><button class="range-btn" data-range="1D" onclick="selectRange('1D')">1D</button><button class="range-btn" data-range="1W" onclick="selectRange('1W')">1W</button><button class="range-btn" data-range="1M" onclick="selectRange('1M')">1M</button><button class="range-btn" data-range="3M" onclick="selectRange('3M')">3M</button><button class="range-btn" data-range="1Y" onclick="selectRange('1Y')">1Y</button><button class="range-btn active" data-range="All" onclick="selectRange('All')">All</button></div>
+        <div class="range-bar"><button class="range-btn active" data-range="1D" onclick="selectRange('1D')">1D</button><button class="range-btn" data-range="1W" onclick="selectRange('1W')">1W</button><button class="range-btn" data-range="1M" onclick="selectRange('1M')">1M</button><button class="range-btn" data-range="3M" onclick="selectRange('3M')">3M</button><button class="range-btn" data-range="1Y" onclick="selectRange('1Y')">1Y</button><button class="range-btn" data-range="All" onclick="selectRange('All')">All</button></div>
       </div>
       
-      <div class="portfolio__panel" data-range-panel="1D" style="display:none;">
+      <div class="portfolio__panel" data-range-panel="1D">
         <div class="portfolio__totals">
           <span class="portfolio__value">¥95,346</span>
           <span class="portfolio__badge profit--down">▼ -¥2,007 (-2.1%)</span>
         </div>
-        <p class="portfolio__sub">Since Dec 22, 10:00 PM: ¥97,353 → ¥95,346</p>
+        <p class="portfolio__sub">Since Dec 22, 10:49 PM: ¥97,353 → ¥95,346</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥98,044</span><span>¥95,416</span><span>¥92,789</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -1773,7 +1773,7 @@ async function refreshDashboards() {
           <span class="portfolio__value">¥95,346</span>
           <span class="portfolio__badge profit--up">▲ +¥39,993 (+72.3%)</span>
         </div>
-        <p class="portfolio__sub">Since Dec 16, 10:00 PM: ¥55,353 → ¥95,346</p>
+        <p class="portfolio__sub">Since Dec 16, 10:49 PM: ¥55,353 → ¥95,346</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥100,142</span><span>¥76,918</span><span>¥53,694</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -1876,7 +1876,7 @@ async function refreshDashboards() {
       </div>
       <div class="portfolio__chart-xlabels"><span>12/4</span><span>12/9</span><span>12/14</span><span>12/19</span><span>12/23</span></div></div>
       </div>
-      <div class="portfolio__panel" data-range-panel="All">
+      <div class="portfolio__panel" data-range-panel="All" style="display:none;">
         <div class="portfolio__totals">
           <span class="portfolio__value">¥95,346</span>
           <span class="portfolio__badge profit--up">▲ +¥32,446 (+51.6%)</span>
@@ -3348,13 +3348,20 @@ function sortCards(key) {
   sortCards(ok ? saved : 'profitAmount');
 })();
 
-function selectRange(key) {
+function selectRange(key, noSave) {
+  if (!document.querySelector('.range-btn[data-range="' + key + '"]')) return;
   document.querySelectorAll('.portfolio__panel').forEach(p => {
     p.style.display = (p.dataset.rangePanel === key) ? '' : 'none';
   });
   document.querySelectorAll('.range-btn').forEach(b => b.classList.remove('active'));
   document.querySelector('.range-btn[data-range="' + key + '"]').classList.add('active');
+  // remember the Portfolio value range you were on (each dashboard separately)
+  if (!noSave) try { localStorage.setItem('portfolioRange:' + location.pathname.split('/').pop(), key); } catch (e) {}
 }
+try {
+  var _savedRange = localStorage.getItem('portfolioRange:' + location.pathname.split('/').pop());
+  if (_savedRange) selectRange(_savedRange, true);
+} catch (e) {}
 </script>
 
 

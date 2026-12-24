@@ -1779,21 +1779,21 @@ async function refreshDashboards() {
 }
 </script>
     </div>
-    <div class="updated">Last checked: <span class="updated__time">12:55 AM</span> on 2026-12-25</div>
+    <div class="updated">Last checked: <span class="updated__time">1:06 AM</span> on 2026-12-25</div>
   </div>
 </header>
 
 <div class="raw-add" id="rawAdd">
-  <textarea id="rawAddText" placeholder="＋ Add raw cards: paste SNKRDUNK links (one or many) — names, pictures and prices are filled in for you. Grade A unless you add one after the link, e.g. …/apparels/92160 C"></textarea>
+  <textarea id="rawAddText" placeholder="＋ Paste SNKRDUNK links · add a grade after a link if not A (e.g. …/92160 C)" title="Paste one or many SNKRDUNK card links. Names, pictures and prices are filled in for you. Cards are grade A unless you write a grade after the link, e.g. https://snkrdunk.com/apparels/92160 C"></textarea>
   <button type="button" class="raw-add__btn" id="rawAddBtn" onclick="rawAdd()">＋ Add</button>
 </div>
 <p class="raw-add__msg" id="rawAddMsg"></p>
 <style>
   .raw-add, .raw-add__msg { max-width: 1100px; margin-left: auto !important; margin-right: auto !important; box-sizing: border-box; }
   .raw-add { display: flex; gap: 8px; align-items: flex-start; margin: 4px 0 4px; }
-  .raw-add textarea { flex: 1; min-height: 38px; height: 38px; resize: vertical; background: var(--surface, #15171f); color: var(--text, #e8e8ee);
+  .raw-add textarea { flex: 1; min-height: 38px; height: 38px; resize: vertical; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; background: var(--surface, #15171f); color: var(--text, #e8e8ee);
     border: 1px solid rgba(255,255,255,.1); border-radius: 8px; padding: 9px 10px; font: inherit; font-size: 13px; }
-  .raw-add textarea:focus { outline: none; border-color: #4fd1c5; height: 90px; }
+  .raw-add textarea:focus { outline: none; border-color: #4fd1c5; height: 90px; overflow: auto; white-space: pre-wrap; }
   .raw-add__btn { cursor: pointer; background: #4fd1c5; color: #0b1a19; border: 0; border-radius: 8px; padding: 10px 16px; font: inherit; font-weight: 700; }
   .raw-add__btn:disabled { opacity: .6; cursor: progress; }
   .raw-add__msg { color: var(--text-muted, #9aa0ac); font-size: 13px; min-height: 0; margin: 0 0 10px; }
@@ -1843,7 +1843,7 @@ async function refreshDashboards() {
           <span class="portfolio__value">¥521,741</span>
           <span class="portfolio__badge profit--up">▲ +¥92,103 (+21.4%)</span>
         </div>
-        <p class="portfolio__sub">Since Dec 24, 12:55 AM: ¥429,638 → ¥521,741</p>
+        <p class="portfolio__sub">Since Dec 24, 1:06 AM: ¥429,638 → ¥521,741</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥521,741</span><span>¥438,519</span><span>¥355,297</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -1870,7 +1870,7 @@ async function refreshDashboards() {
           <span class="portfolio__value">¥521,741</span>
           <span class="portfolio__badge profit--up">▲ +¥407,086 (+355.1%)</span>
         </div>
-        <p class="portfolio__sub">Since Dec 18, 12:55 AM: ¥114,655 → ¥521,741</p>
+        <p class="portfolio__sub">Since Dec 18, 1:06 AM: ¥114,655 → ¥521,741</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥521,741</span><span>¥318,198</span><span>¥114,655</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -1897,7 +1897,7 @@ async function refreshDashboards() {
           <span class="portfolio__value">¥521,741</span>
           <span class="portfolio__badge profit--up">▲ +¥405,605 (+349.3%)</span>
         </div>
-        <p class="portfolio__sub">Since Nov 25, 12:55 AM: ¥116,136 → ¥521,741</p>
+        <p class="portfolio__sub">Since Nov 25, 1:06 AM: ¥116,136 → ¥521,741</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥521,741</span><span>¥316,549</span><span>¥111,357</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -1924,7 +1924,7 @@ async function refreshDashboards() {
           <span class="portfolio__value">¥521,741</span>
           <span class="portfolio__badge profit--up">▲ +¥477,441 (+1077.7%)</span>
         </div>
-        <p class="portfolio__sub">Since Sep 26, 12:55 AM: ¥44,300 → ¥521,741</p>
+        <p class="portfolio__sub">Since Sep 26, 1:06 AM: ¥44,300 → ¥521,741</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥521,741</span><span>¥278,546</span><span>¥35,350</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">

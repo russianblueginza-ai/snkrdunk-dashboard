@@ -1,1 +1,1 @@
-window.NOTIFICATIONS = {"generated_at": "2026-12-24T13:44:01.754258+00:00", "hours": 24.0, "items": []};
+window.NOTIFICATIONS = {"generated_at": "2026-12-24T13:50:41.765065+00:00", "hours": 24.0, "items": [{"id": "a8daff31b821", "key": "sell|dashboard.html|Charizard V SAR|20980", "timestamp": "2026-12-24T13:50:41.013710+00:00", "source": "psa", "kind": "sell", "card": "Charizard V SAR", "title": "💰 Sell window: +32% vs its usual price", "text": "now ¥20,980 · usual ¥15,900 (30 days)", "link": "dashboard.html#c-Charizard_V_SAR"}]};

@@ -1070,6 +1070,43 @@
 
   .card__qty-total { margin: 2px 0 0; font-size: 15px; font-weight: 700; color: var(--text); }
   .card__qty-total .card__fee-note { font-size: 11px; font-weight: 400; }
+  /* ＋ copy / ×N copies list (raw cards, boxes) */
+  .card__qty-pill--btn { border: 0; cursor: pointer; font-family: inherit; }
+  .card__copy-add { display: inline-flex; align-items: center; justify-content: center; vertical-align: 2px; margin-left: 4px;
+    width: 22px; height: 22px; padding: 0; border-radius: 999px; cursor: pointer; font-size: 14px; font-weight: 700; line-height: 1;
+    background: transparent; color: var(--foil-teal, #4fd1c5); border: 1px solid rgba(79,209,197,.55); }
+  .card__copy-add:hover { background: rgba(79,209,197,.15); }
+  body.is-published .card__copy-add { display: none; } body.is-published .card__qty-pill--btn { pointer-events: none; }
+  .copy-pop { position: fixed; z-index: 3000; width: 270px; background: var(--surface, #15171f); color: var(--text, #e8e8ee);
+    border: 1px solid rgba(255,255,255,.12); border-radius: 12px; box-shadow: 0 12px 32px rgba(0,0,0,.5); padding: 12px; font-size: 13px; }
+  .copy-pop h4 { margin: 0 0 8px; font-size: 13px; }
+  .copy-pop .copy-row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+  .copy-pop .copy-row span { width: 54px; color: var(--text-muted, #9aa0ac); font-size: 12px; }
+  .copy-pop input { flex: 1; min-width: 0; background: rgba(255,255,255,.05); color: inherit; border: 1px solid rgba(255,255,255,.14);
+    border-radius: 7px; padding: 6px 8px; font: inherit; }
+  .copy-pop input:focus { outline: none; border-color: #4fd1c5; }
+  .copy-pop .copy-x { cursor: pointer; background: transparent; border: 1px solid rgba(248,113,113,.45); color: #f87171; border-radius: 999px; width: 24px; height: 24px; padding: 0; }
+  .copy-pop .copy-actions { display: flex; gap: 8px; margin-top: 8px; align-items: center; }
+  .copy-pop .copy-go { cursor: pointer; background: #4fd1c5; color: #0b1a19; border: 0; border-radius: 8px; padding: 7px 14px; font: inherit; font-weight: 700; }
+  .copy-pop .copy-more { cursor: pointer; background: transparent; color: #4fd1c5; border: 1px solid rgba(79,209,197,.5); border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 12px; }
+  .copy-pop .copy-hint { color: var(--text-muted, #9aa0ac); font-size: 11.5px; margin: 6px 0 0; }
+  .copy-pop .copy-msg { color: #f87171; font-size: 12px; }
+  .sell-copies { display: flex; flex-direction: column; gap: 4px; margin: 4px 0 10px; }
+  .sell-copy { display: flex; gap: 8px; align-items: center; font-size: 13px; cursor: pointer; }
+  /* several copies: breakdown window */
+  .card__copies-click { cursor: pointer; border-radius: 8px; margin: 0 -6px; padding: 2px 6px; transition: background .15s; }
+  .card__copies-click:hover, .card__copies-click:focus { background: rgba(255,255,255,.05); outline: none; }
+  .card__copies-more { margin: 2px 0 0; font-size: 11.5px; color: var(--foil-teal, #4fd1c5); }
+  .copies-table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; margin-top: 6px; }
+  .copies-table th, .copies-table td { padding: 7px 8px; text-align: right; border-bottom: 1px solid rgba(255,255,255,.07); white-space: nowrap; }
+  .copies-table th:first-child, .copies-table td:first-child { text-align: left; color: var(--text-muted, #9aa0ac); }
+  .copies-table th { font-size: 11.5px; font-weight: 600; color: var(--text-muted, #9aa0ac); }
+  .copies-table tfoot td { font-weight: 700; border-top: 1px solid rgba(255,255,255,.18); border-bottom: 0; }
+  .copies-table tfoot td:not(.copies-table__pl) { color: var(--text, #e8e8ee); }
+  .copies-table tfoot td:first-child { color: var(--text, #e8e8ee); }
+  .copies-table__muted { color: var(--text-muted, #9aa0ac); font-weight: 400; }
+  .copies-note { font-size: 12px; color: var(--text-muted, #9aa0ac); margin: 10px 0 0; }
+  @media (max-width: 600px) { .copies-table th, .copies-table td { padding: 6px 4px; font-size: 12px; } }
   .card__name-link {
     color: inherit;
     text-decoration: none;
@@ -1608,7 +1645,7 @@
   if (!local) document.getElementById('scrapeNowBtn').style.display = 'none';
 })();
 const SCRAPE_TARGET = 'box';
-const EXPECTED_EDITOR_VERSION = 22;
+const EXPECTED_EDITOR_VERSION = 23;
 function scrapeEditor() { try { return CONFIG_EDITOR_URL; } catch (e) { return 'http://127.0.0.1:8971'; } }
 let scrapeTimer = null;
 let scrapeSawOther = false;   // an outside scrape (e.g. scheduled) was running while this page was open
@@ -1742,7 +1779,7 @@ async function refreshDashboards() {
 }
 </script>
     </div>
-    <div class="updated">Last checked: <span class="updated__time">9:54 PM</span> on 2026-12-24</div>
+    <div class="updated">Last checked: <span class="updated__time">10:07 PM</span> on 2026-12-24</div>
   </div>
 </header>
 
@@ -1758,7 +1795,7 @@ async function refreshDashboards() {
           <span class="portfolio__value">¥95,890</span>
           <span class="portfolio__badge profit--up">▲ +¥544 (+0.6%)</span>
         </div>
-        <p class="portfolio__sub">Since Dec 23, 9:54 PM: ¥95,346 → ¥95,890</p>
+        <p class="portfolio__sub">Since Dec 23, 10:07 PM: ¥95,346 → ¥95,890</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥96,500</span><span>¥95,848</span><span>¥95,197</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -1785,7 +1822,7 @@ async function refreshDashboards() {
           <span class="portfolio__value">¥95,890</span>
           <span class="portfolio__badge profit--down">▼ -¥1,058 (-1.1%)</span>
         </div>
-        <p class="portfolio__sub">Since Dec 17, 9:54 PM: ¥96,948 → ¥95,890</p>
+        <p class="portfolio__sub">Since Dec 17, 10:07 PM: ¥96,948 → ¥95,890</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥100,142</span><span>¥96,466</span><span>¥92,789</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -2073,7 +2110,7 @@ async function refreshDashboards() {
 
         <article class="card card--loss" id="c-Eevee_ex_MEGA_Starter_Set" data-order="0" data-price="1300" data-profit-pct="-33.8889" data-profit-amount="-610" data-has-profit="1" data-psa-population="-1" data-has-psa="0" data-release-date="-1" data-has-release="0" data-sales-volume="-1" data-has-volume="0" data-change24h="0" data-has-change24h="1" data-change7d="-390" data-has-change7d="1" data-hot-mover="0" data-mover-name="Eevee ex MEGA Starter Set" data-mover-price="1300" data-card-key="sellModal_Eevee_ex_MEGA_Starter_Set">
           
-          <div class="card__header"><h2 class="card__name"><a class="card__name-link" href="https://snkrdunk.com/apparels/853200" target="_blank" rel="noopener">Eevee ex MEGA Starter Set</a></h2><div class="card__header-right card__header-right--thumb"><img class="card__thumb" src="data/images/Eevee_ex_MEGA_Starter_Set.webp" alt="Eevee ex MEGA Starter Set" loading="lazy"></div></div>
+          <div class="card__header"><h2 class="card__name"><a class="card__name-link" href="https://snkrdunk.com/apparels/853200" target="_blank" rel="noopener">Eevee ex MEGA Starter Set</a> <button type="button" class="card__copy-add" data-card="Eevee ex MEGA Starter Set" onclick="copyAdd(this)" title="Add another copy of this card">＋</button></h2><div class="card__header-right card__header-right--thumb"><img class="card__thumb" src="data/images/Eevee_ex_MEGA_Starter_Set.webp" alt="Eevee ex MEGA Starter Set" loading="lazy"></div></div>
           <div class="card__price-row">
             <button type="button" class="card__price" onclick="openGenericModal('feeModal_Eevee_ex_MEGA_Starter_Set')">¥1,300</button>
             <span class="badge badge--flat" title="vs price ~24 hours ago">— no change</span>
@@ -2154,7 +2191,7 @@ async function refreshDashboards() {
 
         <article class="card card--loss" id="c-Aura_Seeker" data-order="1" data-price="5900" data-profit-pct="-10.0333" data-profit-amount="-602" data-has-profit="1" data-psa-population="-1" data-has-psa="0" data-release-date="-1" data-has-release="0" data-sales-volume="-1" data-has-volume="0" data-change24h="0" data-has-change24h="1" data-change7d="-90" data-has-change7d="1" data-hot-mover="0" data-mover-name="Aura Seeker" data-mover-price="5900" data-card-key="sellModal_Aura_Seeker">
           
-          <div class="card__header"><h2 class="card__name"><a class="card__name-link" href="https://snkrdunk.com/apparels/931524" target="_blank" rel="noopener">Aura Seeker</a></h2><div class="card__header-right card__header-right--thumb"><img class="card__thumb" src="data/images/Aura_Seeker.webp" alt="Aura Seeker" loading="lazy"></div></div>
+          <div class="card__header"><h2 class="card__name"><a class="card__name-link" href="https://snkrdunk.com/apparels/931524" target="_blank" rel="noopener">Aura Seeker</a> <button type="button" class="card__copy-add" data-card="Aura Seeker" onclick="copyAdd(this)" title="Add another copy of this card">＋</button></h2><div class="card__header-right card__header-right--thumb"><img class="card__thumb" src="data/images/Aura_Seeker.webp" alt="Aura Seeker" loading="lazy"></div></div>
           <div class="card__price-row">
             <button type="button" class="card__price" onclick="openGenericModal('feeModal_Aura_Seeker')">¥5,900</button>
             <span class="badge badge--flat" title="vs price ~24 hours ago">— no change</span>
@@ -2233,16 +2270,16 @@ async function refreshDashboards() {
   </div>
 </div>
 
-        <article class="card card--loss" id="c-MEGA_Gengar_ex_Starter_Set" data-order="2" data-price="1400" data-profit-pct="-28.8333" data-profit-amount="-2595" data-has-profit="1" data-psa-population="-1" data-has-psa="0" data-release-date="-1" data-has-release="0" data-sales-volume="-1" data-has-volume="0" data-change24h="0" data-has-change24h="1" data-change7d="-155" data-has-change7d="1" data-hot-mover="0" data-mover-name="MEGA Gengar ex Starter Set" data-mover-price="1400" data-card-key="sellModal_MEGA_Gengar_ex_Starter_Set">
+        <article class="card card--loss" id="c-MEGA_Gengar_ex_Starter_Set" data-order="4" data-price="1400" data-profit-pct="-28.8333" data-profit-amount="-2595" data-has-profit="1" data-psa-population="-1" data-has-psa="0" data-release-date="-1" data-has-release="0" data-sales-volume="-1" data-has-volume="0" data-change24h="0" data-has-change24h="1" data-change7d="-155" data-has-change7d="1" data-hot-mover="0" data-mover-name="MEGA Gengar ex Starter Set" data-mover-price="1400" data-card-key="sellModal_MEGA_Gengar_ex_Starter_Set">
           
-          <div class="card__header"><h2 class="card__name"><a class="card__name-link" href="https://snkrdunk.com/apparels/674432" target="_blank" rel="noopener">MEGA Gengar ex Starter Set</a> <span class="card__qty-pill" title="You own 5 copies">×5</span></h2><div class="card__header-right card__header-right--thumb"><span class="card__thumb-wrap"><img class="card__thumb" src="data/images/MEGA_Gengar_ex_Starter_Set.webp" alt="MEGA Gengar ex Starter Set" loading="lazy"><span class="card__qty-badge" title="You own 5 copies">×5</span></span></div></div>
+          <div class="card__header"><h2 class="card__name"><a class="card__name-link" href="https://snkrdunk.com/apparels/674432" target="_blank" rel="noopener">MEGA Gengar ex Starter Set</a> <button type="button" class="card__qty-pill card__qty-pill--btn" data-card="MEGA Gengar ex Starter Set" data-copies="[1800, 1800, 1800, 1800, 1800]" onclick="copyEdit(this)" title="You own 5 copies — click to see or change each one's price">×5</button> <button type="button" class="card__copy-add" data-card="MEGA Gengar ex Starter Set" onclick="copyAdd(this)" title="Add another copy of this card">＋</button></h2><div class="card__header-right card__header-right--thumb"><span class="card__thumb-wrap"><img class="card__thumb" src="data/images/MEGA_Gengar_ex_Starter_Set.webp" alt="MEGA Gengar ex Starter Set" loading="lazy"><span class="card__qty-badge" title="You own 5 copies">×5</span></span></div></div>
           <div class="card__price-row">
             <button type="button" class="card__price" onclick="openGenericModal('feeModal_MEGA_Gengar_ex_Starter_Set')">¥1,400</button>
             <span class="badge badge--flat" title="vs price ~24 hours ago">— no change</span>
-          </div>
-          <p class="card__bought-cost">Bought ¥1,800 × 5 = ¥9,000</p>
+          </div><div class="card__copies-click" role="button" tabindex="0" title="See every copy and what you paid for each" onclick="openGenericModal('copiesModal_MEGA_Gengar_ex_Starter_Set')" onkeydown="if(event.key==='Enter')openGenericModal('copiesModal_MEGA_Gengar_ex_Starter_Set')">
+          <p class="card__bought-cost">Bought ¥1,800 × 5 = ¥9,000</p><p class="card__qty-total">¥7,000 for 5 <span class="card__fee-note">(¥6,405 after the 8.5% fee)</span></p>
           <p class="card__profit-line profit--down">▼ -¥2,595 - (-28.8%)</p>
-          <p class="card__fee-note">After 8.5% fee, net profit</p>
+          <p class="card__fee-note">After 8.5% fee, net profit</p><p class="card__copies-more">See each copy ›</p></div>
           <p class="card__trend-label trend--down">▼ -¥155 (-10.0%) vs 7d ago</p>
           <div class="card__spark"><svg class="spark" viewBox="0 0 220 48" preserveAspectRatio="none">
       <defs>
@@ -2313,10 +2350,25 @@ async function refreshDashboards() {
     <p class="psa-modal__view-link"><a href="box_sold_portfolio.html" target="_blank" rel="noopener">View Sold Portfolio →</a></p>
   </div>
 </div>
+<div id="copiesModal_MEGA_Gengar_ex_Starter_Set" class="psa-modal-overlay" onclick="closeGenericModalOnOverlay(event, 'copiesModal_MEGA_Gengar_ex_Starter_Set')">
+  <div class="psa-modal">
+    <div class="psa-modal__header">
+      <h2>MEGA Gengar ex Starter Set — your 5 copies</h2>
+      <button class="psa-modal__close" onclick="closeGenericModal('copiesModal_MEGA_Gengar_ex_Starter_Set')" aria-label="Close">&times;</button>
+    </div>
+    <table class="copies-table">
+      <thead><tr><th></th><th>Paid</th><th>Worth now</th><th>After 8.5% fee</th><th>Profit / loss</th></tr></thead>
+      <tbody><tr><td>Copy 1</td><td>¥1,800</td><td>¥1,400</td><td>¥1,281</td><td class="copies-table__pl profit--down">-¥519 (-28.8%)</td></tr><tr><td>Copy 2</td><td>¥1,800</td><td>¥1,400</td><td>¥1,281</td><td class="copies-table__pl profit--down">-¥519 (-28.8%)</td></tr><tr><td>Copy 3</td><td>¥1,800</td><td>¥1,400</td><td>¥1,281</td><td class="copies-table__pl profit--down">-¥519 (-28.8%)</td></tr><tr><td>Copy 4</td><td>¥1,800</td><td>¥1,400</td><td>¥1,281</td><td class="copies-table__pl profit--down">-¥519 (-28.8%)</td></tr><tr><td>Copy 5</td><td>¥1,800</td><td>¥1,400</td><td>¥1,281</td><td class="copies-table__pl profit--down">-¥519 (-28.8%)</td></tr></tbody>
+      <tfoot><tr><td>Total</td><td>¥9,000</td><td>¥7,000</td><td>¥6,405</td><td class="copies-table__pl profit--down">-¥2,595 (-28.8%)</td></tr></tfoot>
+    </table>
+    
+    <p class="copies-note">"Worth now" is the latest SNKRDUNK price for one copy. To change what each copy cost, click the ×5 pill on the card.</p>
+  </div>
+</div>
 
         <article class="card card--profit" id="c-Storm_Emeralda" data-order="3" data-price="6590" data-profit-pct="0.5000" data-profit-amount="30" data-has-profit="1" data-psa-population="-1" data-has-psa="0" data-release-date="-1" data-has-release="0" data-sales-volume="-1" data-has-volume="0" data-change24h="-60" data-has-change24h="1" data-change7d="-59" data-has-change7d="1" data-hot-mover="0" data-mover-name="Storm Emeralda" data-mover-price="6590" data-card-key="sellModal_Storm_Emeralda">
           
-          <div class="card__header"><h2 class="card__name"><a class="card__name-link" href="https://snkrdunk.com/apparels/846048" target="_blank" rel="noopener">Storm Emeralda</a></h2><div class="card__header-right card__header-right--thumb"><img class="card__thumb" src="data/images/Storm_Emeralda.webp" alt="Storm Emeralda" loading="lazy"></div></div>
+          <div class="card__header"><h2 class="card__name"><a class="card__name-link" href="https://snkrdunk.com/apparels/846048" target="_blank" rel="noopener">Storm Emeralda</a> <button type="button" class="card__copy-add" data-card="Storm Emeralda" onclick="copyAdd(this)" title="Add another copy of this card">＋</button></h2><div class="card__header-right card__header-right--thumb"><img class="card__thumb" src="data/images/Storm_Emeralda.webp" alt="Storm Emeralda" loading="lazy"></div></div>
           <div class="card__price-row">
             <button type="button" class="card__price" onclick="openGenericModal('feeModal_Storm_Emeralda')">¥6,590</button>
             <span class="badge badge--down" title="vs price ~24 hours ago">▼ -¥60</span>
@@ -2397,7 +2449,7 @@ async function refreshDashboards() {
 
         <article class="card card--profit" id="c-30th_CELEBRATION_BOX" data-order="4" data-price="17900" data-profit-pct="127.4722" data-profit-amount="9178" data-has-profit="1" data-psa-population="-1" data-has-psa="0" data-release-date="-1" data-has-release="0" data-sales-volume="-1" data-has-volume="0" data-change24h="-99" data-has-change24h="1" data-change7d="-300" data-has-change7d="1" data-hot-mover="0" data-mover-name="30th CELEBRATION BOX" data-mover-price="17900" data-card-key="sellModal_30th_CELEBRATION_BOX">
           
-          <div class="card__header"><h2 class="card__name"><a class="card__name-link" href="https://snkrdunk.com/apparels/881421" target="_blank" rel="noopener">30th CELEBRATION BOX</a></h2><div class="card__header-right card__header-right--thumb"><img class="card__thumb" src="data/images/30th_CELEBRATION_BOX.webp" alt="30th CELEBRATION BOX" loading="lazy"></div></div>
+          <div class="card__header"><h2 class="card__name"><a class="card__name-link" href="https://snkrdunk.com/apparels/881421" target="_blank" rel="noopener">30th CELEBRATION BOX</a> <button type="button" class="card__copy-add" data-card="30th CELEBRATION BOX" onclick="copyAdd(this)" title="Add another copy of this card">＋</button></h2><div class="card__header-right card__header-right--thumb"><img class="card__thumb" src="data/images/30th_CELEBRATION_BOX.webp" alt="30th CELEBRATION BOX" loading="lazy"></div></div>
           <div class="card__price-row">
             <button type="button" class="card__price" onclick="openGenericModal('feeModal_30th_CELEBRATION_BOX')">¥17,900</button>
             <span class="badge badge--down" title="vs price ~24 hours ago">▼ -¥99</span>
@@ -2478,7 +2530,7 @@ async function refreshDashboards() {
 
         <article class="card card--profit" id="c-Inferno_X" data-order="5" data-price="15000" data-profit-pct="154.1667" data-profit-amount="8325" data-has-profit="1" data-psa-population="-1" data-has-psa="0" data-release-date="-1" data-has-release="0" data-sales-volume="-1" data-has-volume="0" data-change24h="503" data-has-change24h="1" data-change7d="556" data-has-change7d="1" data-hot-mover="0" data-mover-name="Inferno X" data-mover-price="15000" data-card-key="sellModal_Inferno_X">
           
-          <div class="card__header"><h2 class="card__name"><a class="card__name-link" href="https://snkrdunk.com/apparels/687430" target="_blank" rel="noopener">Inferno X</a></h2><div class="card__header-right card__header-right--thumb"><img class="card__thumb" src="data/images/Inferno_X.webp" alt="Inferno X" loading="lazy"></div></div>
+          <div class="card__header"><h2 class="card__name"><a class="card__name-link" href="https://snkrdunk.com/apparels/687430" target="_blank" rel="noopener">Inferno X</a> <button type="button" class="card__copy-add" data-card="Inferno X" onclick="copyAdd(this)" title="Add another copy of this card">＋</button></h2><div class="card__header-right card__header-right--thumb"><img class="card__thumb" src="data/images/Inferno_X.webp" alt="Inferno X" loading="lazy"></div></div>
           <div class="card__price-row">
             <button type="button" class="card__price" onclick="openGenericModal('feeModal_Inferno_X')">¥15,000</button>
             <span class="badge badge--up" title="vs price ~24 hours ago">▲ +¥503</span>
@@ -2559,7 +2611,7 @@ async function refreshDashboards() {
 
         <article class="card card--profit" id="c-30th_FUTURISTIC_BOX__ships_Sep_" data-order="6" data-price="42200" data-profit-pct="40.4109" data-profit-amount="11113" data-has-profit="1" data-psa-population="-1" data-has-psa="0" data-release-date="-1" data-has-release="0" data-sales-volume="-1" data-has-volume="0" data-change24h="200" data-has-change24h="1" data-change7d="-800" data-has-change7d="1" data-hot-mover="0" data-mover-name="30th FUTURISTIC BOX (ships Sep)" data-mover-price="42200" data-card-key="sellModal_30th_FUTURISTIC_BOX__ships_Sep_">
           
-          <div class="card__header"><h2 class="card__name"><a class="card__name-link" href="https://snkrdunk.com/apparels/881424" target="_blank" rel="noopener">30th FUTURISTIC BOX (ships Sep)</a></h2><div class="card__header-right card__header-right--thumb"><img class="card__thumb" src="data/images/30th_FUTURISTIC_BOX__ships_Sep_.webp" alt="30th FUTURISTIC BOX (ships Sep)" loading="lazy"></div></div>
+          <div class="card__header"><h2 class="card__name"><a class="card__name-link" href="https://snkrdunk.com/apparels/881424" target="_blank" rel="noopener">30th FUTURISTIC BOX (ships Sep)</a> <button type="button" class="card__copy-add" data-card="30th FUTURISTIC BOX (ships Sep)" onclick="copyAdd(this)" title="Add another copy of this card">＋</button></h2><div class="card__header-right card__header-right--thumb"><img class="card__thumb" src="data/images/30th_FUTURISTIC_BOX__ships_Sep_.webp" alt="30th FUTURISTIC BOX (ships Sep)" loading="lazy"></div></div>
           <div class="card__price-row">
             <button type="button" class="card__price" onclick="openGenericModal('feeModal_30th_FUTURISTIC_BOX__ships_Sep_')">¥42,200</button>
             <span class="badge badge--up" title="vs price ~24 hours ago">▲ +¥200</span>
@@ -3107,7 +3159,19 @@ async function submitSale(cardName, modalId) {
   const statusEl = document.getElementById('sellStatus_' + modalId);
   const price = parseInt(input.value, 10);
   const qtyEl = document.getElementById('sellQty_' + modalId);   // only shown when you own several
-  const qty = qtyEl ? parseInt(qtyEl.value, 10) : null;
+  let qty = qtyEl ? parseInt(qtyEl.value, 10) : null;
+  // copies that cost different amounts: which ones were sold
+  const copyBoxes = document.querySelectorAll('.sell-copy-' + modalId);
+  let copyIndexes = null;
+  if (copyBoxes.length) {
+    copyIndexes = Array.prototype.filter.call(copyBoxes, function (b) { return b.checked; }).map(function (b) { return parseInt(b.value, 10); });
+    if (!copyIndexes.length) {
+      statusEl.textContent = 'Tick the copies you sold.';
+      statusEl.className = 'status status--error';
+      return;
+    }
+    qty = copyIndexes.length;
+  }
   if (qtyEl && (!qty || qty < 1 || qty > parseInt(qtyEl.max, 10))) {
     statusEl.textContent = 'Enter how many you sold (1–' + qtyEl.max + ').';
     statusEl.className = 'status status--error';
@@ -3140,7 +3204,7 @@ async function submitSale(cardName, modalId) {
     const res = await fetch(CONFIG_EDITOR_URL + '/api/sell-card', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: cardName, sold_price: price, quantity: qty, portfolio: PORTFOLIO_KEY }),
+      body: JSON.stringify({ name: cardName, sold_price: price, quantity: qty, copy_indexes: copyIndexes, portfolio: PORTFOLIO_KEY }),
       signal: controller.signal
     });
     clearTimeout(timeoutId);
@@ -3376,6 +3440,87 @@ try {
 } catch (e) {}
 </script>
 
+
+<script>
+// ＋ on a card: add a copy (bought price optional) · ×N pill: see / change / remove each copy's price
+(function () {
+  if (location.protocol === 'https:' || (location.hostname && location.hostname !== '127.0.0.1' && location.hostname !== 'localhost')) {
+    document.body.classList.add('is-published');
+  }
+  try {   // after a change the page reloads: come back to the same spot
+    var y = sessionStorage.getItem('copyKeepY');
+    if (y !== null) { sessionStorage.removeItem('copyKeepY'); history.scrollRestoration = 'manual';
+      var go = function () { window.scrollTo(0, parseInt(y, 10) || 0); };
+      go(); window.addEventListener('load', function () { go(); setTimeout(function () { go(); history.scrollRestoration = 'auto'; }, 300); }); }
+  } catch (e) {}
+})();
+function copyClose() { var p = document.getElementById('copyPop'); if (p) p.remove(); }
+function copyOpen(btn, html) {
+  copyClose();
+  var p = document.createElement('div'); p.id = 'copyPop'; p.className = 'copy-pop'; p.innerHTML = html;
+  document.body.appendChild(p);
+  var r = btn.getBoundingClientRect();
+  p.style.left = Math.max(8, Math.min(r.left, window.innerWidth - p.offsetWidth - 8)) + 'px';
+  var top = r.bottom + 6; if (top + p.offsetHeight > window.innerHeight - 8) top = Math.max(8, r.top - p.offsetHeight - 6);
+  p.style.top = top + 'px';
+  var f = p.querySelector('input'); if (f) f.focus();
+  return p;
+}
+document.addEventListener('mousedown', function (e) {
+  var p = document.getElementById('copyPop');
+  if (p && !p.contains(e.target) && !e.target.closest('.card__copy-add, .card__qty-pill--btn')) copyClose();
+});
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') copyClose(); });
+function copySend(path, body, p) {
+  var msg = p.querySelector('.copy-msg'), go = p.querySelector('.copy-go');
+  if (go) go.disabled = true;
+  body.portfolio = PORTFOLIO_KEY;
+  fetch(CONFIG_EDITOR_URL + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (!d.ok) throw new Error(d.error || 'error');
+      if (d.did !== 'copies') throw new Error('config_editor.py is an old version — restart it');
+      try { sessionStorage.setItem('copyKeepY', String(window.scrollY)); } catch (e) {}
+      location.reload();
+    })
+    .catch(function (e) { if (go) go.disabled = false; msg.textContent = /fetch/i.test(e.message) ? 'Needs config_editor.py running.' : e.message; });
+}
+function copyEsc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function copyAdd(btn) {
+  var name = btn.dataset.card;
+  var p = copyOpen(btn, '<h4>＋ Another copy</h4><div class="copy-row"><span>Bought ¥</span><input type="number" min="1" step="1" placeholder="blank = pulled / free"></div>' +
+    '<div class="copy-actions"><button type="button" class="copy-go">Add copy</button><span class="copy-msg"></span></div>' +
+    '<p class="copy-hint">Leave the price empty for a pack pull. Enter adds it.</p>');
+  var inp = p.querySelector('input');
+  function send() { copySend('/api/copy-add', { name: name, bought_price: inp.value ? Number(inp.value) : null }, p); }
+  p.querySelector('.copy-go').onclick = send;
+  inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') send(); });
+}
+function copyEdit(btn) {
+  var name = btn.dataset.card, prices = [];
+  try { prices = JSON.parse(btn.dataset.copies || '[]'); } catch (e) {}
+  function row(v, i) {
+    return '<div class="copy-row"><span>Copy ' + (i + 1) + '</span><input type="number" min="1" step="1" placeholder="pulled / free" value="' + (v ? copyEsc(v) : '') + '">' +
+      '<button type="button" class="copy-x" title="Remove this copy (not sold — use SOLD for that)">✕</button></div>';
+  }
+  var p = copyOpen(btn, '<h4>Your copies — bought price each</h4><div class="copy-list">' + prices.map(row).join('') + '</div>' +
+    '<div class="copy-actions"><button type="button" class="copy-go">Save</button><button type="button" class="copy-more">＋ copy</button><span class="copy-msg"></span></div>' +
+    '<p class="copy-hint">Empty = no cost (pulled). ✕ removes a copy you never had; to record a sale use SOLD.</p>');
+  var list = p.querySelector('.copy-list');
+  function renumber() { list.querySelectorAll('.copy-row span').forEach(function (s, i) { s.textContent = 'Copy ' + (i + 1); }); }
+  p.addEventListener('click', function (e) {
+    if (e.target.classList.contains('copy-x')) {
+      if (list.children.length <= 1) { p.querySelector('.copy-msg').textContent = 'Keep at least one — use SOLD to remove the card.'; return; }
+      e.target.closest('.copy-row').remove(); renumber();
+    } else if (e.target.classList.contains('copy-more')) {
+      list.insertAdjacentHTML('beforeend', row(null, list.children.length)); list.lastElementChild.querySelector('input').focus();
+    } else if (e.target.classList.contains('copy-go')) {
+      var vals = Array.prototype.map.call(list.querySelectorAll('input'), function (i) { return i.value ? Number(i.value) : null; });
+      copySend('/api/copies-set', { name: name, prices: vals }, p);
+    }
+  });
+}
+</script>
 
 <script>
 // 🌈 MOVER badges: click one to mark every mover on this page as seen. They come back only when the price moves again.

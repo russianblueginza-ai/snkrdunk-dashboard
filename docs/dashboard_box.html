@@ -1779,7 +1779,7 @@ async function refreshDashboards() {
 }
 </script>
     </div>
-    <div class="updated">Last checked: <span class="updated__time">9:56 PM</span> on 2026-12-25</div>
+    <div class="updated">Last checked: <span class="updated__time">10:25 PM</span> on 2026-12-25</div>
   </div>
 </header>
 
@@ -1795,7 +1795,7 @@ async function refreshDashboards() {
           <span class="portfolio__value">¥97,829</span>
           <span class="portfolio__badge profit--up">▲ +¥1,939 (+2.0%)</span>
         </div>
-        <p class="portfolio__sub">Since Dec 24, 9:56 PM: ¥95,890 → ¥97,829</p>
+        <p class="portfolio__sub">Since Dec 24, 10:25 PM: ¥95,890 → ¥97,829</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥97,829</span><span>¥96,259</span><span>¥94,689</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -1822,7 +1822,7 @@ async function refreshDashboards() {
           <span class="portfolio__value">¥97,829</span>
           <span class="portfolio__badge profit--down">▼ -¥1,342 (-1.4%)</span>
         </div>
-        <p class="portfolio__sub">Since Dec 18, 9:56 PM: ¥99,171 → ¥97,829</p>
+        <p class="portfolio__sub">Since Dec 18, 10:25 PM: ¥99,171 → ¥97,829</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥100,142</span><span>¥96,466</span><span>¥92,789</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -2906,6 +2906,11 @@ function formatChartDate(ts) {
   return String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getDate()).padStart(2, '0');
 }
 
+function formatChartTime(ts) {
+  const d = new Date(ts);
+  return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+}
+
 function formatChartDateFull(ts) {
   const d = new Date(ts);
   return d.getFullYear() + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getDate()).padStart(2, '0');
@@ -2918,33 +2923,48 @@ function renderOfficialChart(modalId, rangeKey) {
 
   const allPoints = JSON.parse(dataEl.textContent);
   const filtered = filterPointsByRange(allPoints, rangeKey);
-  const labels = filtered.map(function (p) { return formatChartDate(p[0]); });
-  const values = filtered.map(function (p) { return p[1]; });
-  const fullDates = filtered.map(function (p) { return formatChartDateFull(p[0]); });
+  // x = the real time of each point (not its position in the list), so a month of daily sales and a day of hourly
+  // checks take the width their time deserves — no stretched-out flat stretches
+  const values = filtered.map(function (p) { return { x: p[0], y: p[1] }; });
+  const spanDays = filtered.length > 1 ? (filtered[filtered.length - 1][0] - filtered[0][0]) / 86400000 : 0;
 
   if (officialChartInstances[modalId]) {
     officialChartInstances[modalId].destroy();
   }
 
   const ctx = canvas.getContext('2d');
-  const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height || 340);
-  gradient.addColorStop(0, 'rgba(79, 209, 197, 0.35)');
-  gradient.addColorStop(1, 'rgba(79, 209, 197, 0)');
+  // the fill fades from the line's colour down to the bottom of the plot, whatever size the chart is
+  const gradient = function (c) {
+    const area = c.chart.chartArea; if (!area) return 'rgba(79, 209, 197, 0.2)';
+    const g = c.chart.ctx.createLinearGradient(0, area.top, 0, area.bottom);
+    g.addColorStop(0, 'rgba(79, 209, 197, 0.45)');
+    g.addColorStop(1, 'rgba(79, 209, 197, 0.02)');
+    return g;
+  };
 
-  // A dense dataset (like "all" on a card with years of history) packs
-  // hundreds of points into the same width as a sparse one (like a
-  // 1-week view with under 10) — at a fixed 2px, every individual
-  // up/down move blurs into its neighbors and spikes look like a solid
-  // blob. Thinner, unsmoothed (tension: 0) lines keep each move crisp
-  // and distinguishable as the point count grows.
+  // Drawn like SNKRDUNK's own chart: plain lines from day to day with rounded corners (curves invent bulges between the
+  // real prices). Thinner as the points get denser, so years of history don't turn into a solid blob.
   const pointCount = values.length;
-  const lineWidth = pointCount > 150 ? 1 : (pointCount > 50 ? 1.5 : 2);
-  const lineTension = pointCount > 50 ? 0 : 0.15;
+  const lineWidth = pointCount > 400 ? 1.25 : (pointCount > 120 ? 1.6 : 2.25);
+
+  // Room above and below the prices, so an ordinary move doesn't look like a cliff
+  const prices = values.map(function (v) { return v.y; });
+  const lo = Math.min.apply(null, prices), hi = Math.max.apply(null, prices);
+  const pad = Math.max(hi - lo, hi * 0.04);
+
+  // Evenly spaced dates, always on a midnight
+  function dayTicks(axis) {
+    if (spanDays <= 2) return;
+    const first = new Date(axis.min); first.setHours(0, 0, 0, 0);
+    if (first.getTime() < axis.min) first.setDate(first.getDate() + 1);
+    const step = Math.max(1, Math.ceil(spanDays / (axis.width < 420 ? 4 : 7))), out = [];
+    for (const d = first; d.getTime() <= axis.max; d.setDate(d.getDate() + step)) out.push({ value: d.getTime() });
+    if (out.length) axis.ticks = out;
+  }
 
   officialChartInstances[modalId] = new Chart(ctx, {
     type: 'line',
     data: {
-      labels: labels,
       datasets: [{
         data: values,
         borderColor: '#4fd1c5',
@@ -2956,21 +2976,31 @@ function renderOfficialChart(modalId, rangeKey) {
         pointHoverBackgroundColor: '#4fd1c5',
         pointHoverBorderColor: '#0a0e14',
         pointHoverBorderWidth: 2,
-        tension: lineTension
+        borderJoinStyle: 'round',
+        borderCapStyle: 'round',
+        tension: 0
       }]
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
       layout: { padding: { left: 15, right: 15, top: 15, bottom: 15 } },
-      interaction: { mode: 'index', intersect: false },
+      interaction: { mode: 'nearest', axis: 'x', intersect: false },
       scales: {
         x: {
-          ticks: { color: '#8b8d9a', maxTicksLimit: 8, font: { family: 'Inter', size: 11 } },
+          type: 'linear',
+          afterBuildTicks: dayTicks,
+          min: filtered.length ? filtered[0][0] : undefined,
+          max: filtered.length ? filtered[filtered.length - 1][0] : undefined,
+          ticks: { color: '#8b8d9a', maxTicksLimit: 8, maxRotation: 0, font: { family: 'Inter', size: 11 },
+                   callback: function (v) { return spanDays <= 2 ? formatChartTime(v) : formatChartDate(v); } },
           grid: { color: 'rgba(255,255,255,0.05)' }
         },
         y: {
+          suggestedMin: Math.max(0, lo - pad * 0.6),
+          suggestedMax: hi + pad * 0.12,
           ticks: {
+            maxTicksLimit: 8,
             color: '#8b8d9a',
             font: { family: 'Inter', size: 11 },
             callback: function (value) { return '¥' + value.toLocaleString(); }
@@ -2995,7 +3025,7 @@ function renderOfficialChart(modalId, rangeKey) {
           // clipped even though it rendered completely fine underneath.
           caretPadding: 20,
           callbacks: {
-            title: function (items) { return fullDates[items[0].dataIndex]; },
+            title: function (items) { return formatChartDateFull(items[0].parsed.x) + (spanDays <= 2 ? ' ' + formatChartTime(items[0].parsed.x) : ''); },
             label: function (item) { return '¥' + item.parsed.y.toLocaleString(); }
           }
         }

@@ -1,1 +1,1 @@
-window.NOTIFICATIONS = {"generated_at": "2026-12-25T05:55:43.120949+00:00", "hours": 24.0, "items": []};
+window.NOTIFICATIONS = {"generated_at": "2026-12-25T05:56:32.549919+00:00", "hours": 24.0, "items": [{"id": "f3688bacec1a", "key": "mover|dashboard_box.html|Inferno X|16000", "timestamp": "2026-12-25T05:56:32.513945+00:00", "source": "box", "kind": "mover", "card": "Inferno X", "title": "🚀 Moving up", "text": "+6.7% in 24h · now ¥16,000", "link": "dashboard_box.html#c-Inferno_X"}]};

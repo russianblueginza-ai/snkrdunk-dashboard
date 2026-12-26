@@ -320,6 +320,7 @@
   :is(.tx1, .tx8) :is(tr.q-lit td, .th-s) { -webkit-text-stroke: 3px var(--halo); paint-order: stroke fill; }
   .tx2 :is(tr.q-lit td, .th-s) { -webkit-text-stroke: 4.5px var(--halo); paint-order: stroke fill; }
   .tx4 :is(tr.q-lit td, .th-s) { -webkit-text-stroke: 2.5px var(--halo); paint-order: stroke fill; }
+  :is(.tx1, .tx2, .tx4, .tx8) tr.q-lit td a { -webkit-text-stroke-color: var(--halo); }   /* set on the link itself: Chrome doesn't pass the colour on to links you've opened (white glow) */
   .tx3 :is(tr.q-lit td, .th-s) { text-shadow: 0 0 2px var(--halo), 0 0 4px var(--halo), 0 0 7px var(--halo), 0 1px 2px var(--halo); }
   .tx4 :is(tr.q-lit td, .th-s) { text-shadow: 0 0 6px var(--halo), 0 0 10px var(--halo); }
   tr.q-lit { --halo: rgb(var(--t-pill-rgb, 12,13,20)); }
@@ -815,7 +816,7 @@ async function refreshDashboards() {
 }
 </script>
     </div>
-    <div class="updated">Last checked: <span class="updated__time">1:05 PM</span> on 2026-12-26</div>
+    <div class="updated">Last checked: <span class="updated__time">1:20 PM</span> on 2026-12-26</div>
     <a class="edit-link local-only" href="http://127.0.0.1:8971/watch" target="_blank" rel="noopener">✎ Edit watchlist cards &amp; settings</a>
   </div>
 </header>

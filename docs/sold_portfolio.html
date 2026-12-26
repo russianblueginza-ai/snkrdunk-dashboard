@@ -25,8 +25,8 @@
     margin: 0;
     background: var(--bg);
     background-image:
-      radial-gradient(circle at 15% 0%, rgba(79,209,197,0.06), transparent 40%),
-      radial-gradient(circle at 85% 100%, rgba(232,121,249,0.05), transparent 40%);
+      radial-gradient(circle at 15% 0%, rgba(var(--t-accent-rgb,79,209,197),0.06), transparent 40%),
+      radial-gradient(circle at 85% 100%, rgba(var(--t-accent2-rgb,232,121,249),0.05), transparent 40%);
     color: var(--text);
     font-family: 'Inter', system-ui, sans-serif;
     min-height: 100vh;
@@ -133,8 +133,8 @@
     border-radius: 20px;
   }
 
-  .portfolio__badge.profit--up { color: var(--up); background: rgba(52,211,153,0.12); }
-  .portfolio__badge.profit--down { color: var(--down); background: rgba(248,113,113,0.12); }
+  .portfolio__badge.profit--up { color: var(--up); background: rgba(var(--t-up-rgb,52,211,153),0.12); }
+  .portfolio__badge.profit--down { color: var(--down); background: rgba(var(--t-down-rgb,248,113,113),0.12); }
 
   .portfolio__sub {
     font-size: 13px;
@@ -193,7 +193,7 @@
      easier to visually track each figure across a row at a glance —
      not meant to imply good/bad, just three distinct "price" columns. */
   .sold-table__col-sold {
-    background: rgba(248, 113, 113, 0.07);
+    background: rgba(var(--t-down-rgb,248,113,113),0.07);
   }
 
   th.sold-table__col-sold {
@@ -201,7 +201,7 @@
   }
 
   .sold-table__col-net {
-    background: rgba(52, 211, 153, 0.07);
+    background: rgba(var(--t-up-rgb,52,211,153),0.07);
   }
 
   th.sold-table__col-net {
@@ -209,11 +209,11 @@
   }
 
   .sold-table__col-current {
-    background: rgba(251, 191, 36, 0.07);
+    background: rgba(var(--t-gold-rgb,251,191,36),0.07);
   }
 
   th.sold-table__col-current {
-    box-shadow: inset 0 -2px 0 0 #fbbf24;
+    box-shadow: inset 0 -2px 0 0 var(--t-gold,#fbbf24);
   }
 
   .sold-row__na { color: var(--text-muted); }
@@ -457,14 +457,14 @@
 
   .sold-row__rebuy {
     display: inline-block;
-    color: #fbbf24;
+    color: var(--t-gold,#fbbf24);
     font-weight: 700;
     animation: rebuyRowPulse 1.6s ease-in-out infinite;
   }
 
   @keyframes rebuyRowPulse {
     0%, 100% { opacity: 0.8; }
-    50% { opacity: 1; text-shadow: 0 0 8px rgba(251, 191, 36, 0.6); }
+    50% { opacity: 1; text-shadow: 0 0 8px rgba(var(--t-gold-rgb,251,191,36),0.6); }
   }
 
   .sold-row__track {
@@ -488,7 +488,7 @@
 
   .sold-row__delete {
     background: transparent;
-    border: 1px solid rgba(248, 113, 113, 0.35);
+    border: 1px solid rgba(var(--t-down-rgb,248,113,113),0.35);
     color: var(--down);
     font-family: 'Inter', sans-serif;
     font-size: 12px;
@@ -500,7 +500,7 @@
   }
 
   .sold-row__delete:hover {
-    background: rgba(248, 113, 113, 0.1);
+    background: rgba(var(--t-down-rgb,248,113,113),0.1);
     border-color: var(--down);
   }
 
@@ -519,10 +519,289 @@
 </style>
 </head>
 <body>
+<style>
+  /* 🎨 Theme menu. Its own colours are fixed, so it stays readable whatever you pick */
+  .th-btn { cursor: pointer; background: transparent; color: var(--text-muted); border: 1px solid var(--surface-border); border-radius: 999px; padding: 3px 10px; font: inherit; font-size: 12px; white-space: nowrap; }
+  .th-btn:hover { color: var(--text); border-color: var(--foil-teal); }
+  #thPanel { position: fixed; z-index: 10001; top: 0; right: 0; bottom: 0; width: 330px; overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; padding: 0 14px 20px; color-scheme: dark;
+    background: #171922; border-left: 1px solid #343848; box-shadow: -12px 0 32px rgba(0,0,0,.4); color: #eceef5; font: 13px/1.4 Inter, system-ui, sans-serif; text-align: left; }
+  #thPanel * { box-sizing: border-box; }
+  #thPanel .th-top { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 6px; margin: 0 -14px; padding: 10px 14px; background: #171922; border-bottom: 1px solid #2a2d3b; }
+  #thPanel .th-top b { flex: 1; font-size: 14px; }
+  #thPanel button { cursor: pointer; font: inherit; font-size: 12px; color: #eceef5; background: #232633; border: 1px solid #3a3e50; border-radius: 8px; padding: 4px 9px; }
+  #thPanel button:hover:not(:disabled) { border-color: #7d84a3; } #thPanel button:disabled { opacity: .4; cursor: default; }
+  #thPanel :focus-visible { outline: 2px solid #8ab4ff; outline-offset: 1px; }
+  #thPanel details { border-bottom: 1px solid #2a2d3b; padding: 9px 0; } #thPanel summary { cursor: pointer; font-weight: 600; padding: 2px 0; }
+  #thPanel .th-row { display: flex; align-items: center; gap: 8px; min-height: 32px; } #thPanel .th-row > span:first-child { flex: 1; min-width: 0; }
+  #thPanel input[type=color] { width: 34px; height: 24px; padding: 0; border: 1px solid #4a4f64; border-radius: 6px; background: none; cursor: pointer; }
+  #thPanel input[type=color]::-webkit-color-swatch-wrapper { padding: 0; } #thPanel input[type=color]::-webkit-color-swatch { border: 0; border-radius: 5px; }
+  #thPanel input[type=text], #thPanel select { font: inherit; font-size: 12px; color: #eceef5; background: #0f1118; border: 1px solid #343848; border-radius: 6px; padding: 3px 6px; }
+  #thPanel .th-hex { width: 74px; } #thPanel .th-un { padding: 1px 6px; } #thPanel .th-un.off { visibility: hidden; }
+  #thPanel input[type=range] { width: 130px; accent-color: #8ab4ff; } #thPanel output { width: 38px; text-align: right; color: #a4a9bd; font-size: 12px; }
+  #thPanel .th-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+  #thPanel .th-tile { position: relative; overflow: hidden; height: 40px; text-align: left; border-radius: 8px; padding: 0 8px; font-size: 11.5px; line-height: 1.2; }
+  #thPanel .th-tile.on { border-color: #8ab4ff; box-shadow: 0 0 0 1px #8ab4ff; }
+  #thPanel .th-tile > span { position: relative; z-index: 1; } #thPanel .th-tile .th-dots { position: absolute; right: 7px; top: 12px; display: flex; gap: 3px; }
+  #thPanel .th-dots i { width: 9px; height: 15px; border-radius: 3px; border: 1px solid rgba(128,128,128,.4); }
+  #thPanel .th-cols { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; } #thPanel .th-note { color: #a4a9bd; font-size: 11.5px; margin: 6px 0; }
+  #thPanel .th-warn { display: flex; gap: 8px; align-items: center; margin-top: 10px; padding: 7px 9px; border-radius: 8px; background: #3a2b10; color: #ffd98a; font-size: 12px; }
+  #thPanel textarea { width: 100%; height: 54px; margin: 6px 0; font: 11px/1.3 ui-monospace, monospace; color: #eceef5; background: #0f1118; border: 1px solid #343848; border-radius: 6px; }
+  @media (max-width: 760px) { #thPanel { top: auto; left: 0; width: auto; height: 62vh; border-left: 0; border-top: 1px solid #343848; border-radius: 14px 14px 0 0; }
+    #thPanel input[type=text], #thPanel select, #thPanel textarea { font-size: 16px; } #thPanel .th-hex { width: 92px; } }
+  /* hover effects (drawn by themeFx into the quick list's row foil and the menu's samples) */
+  .fx, .fx i { position: absolute; inset: 0; pointer-events: none; border-radius: inherit; } .fx { overflow: hidden; }
+  .fx svg { position: absolute; animation: fxStar calc(2s / var(--v)) ease-in-out infinite; }
+  @keyframes fxFoil { to { background-position: -200% 0; } }
+  @keyframes fxShine { from { background-position: 130% 0; } to { background-position: -60% 0; } }
+  @keyframes fxPulse { 50% { opacity: .45; } }
+  @keyframes fxStar { 0%, 100% { opacity: 0; transform: scale(.2); } 50% { opacity: .95; transform: scale(1) rotate(45deg); } }
+  .fx-still i, .fx-still svg { animation: none !important; } .fx-still svg { opacity: .6; } .fx-still .fx-shine { display: none; }
+  @media (prefers-reduced-motion: reduce) { .fx i, .fx svg { animation: none !important; } .fx svg { opacity: .6; } .fx .fx-shine { display: none; } }
+</style>
+<script>
+(function () {
+  // [key, label, original colour, page variables it drives]
+  var COLORS = {
+    Text: [['text', 'Main text', '#f2efe8', ['--text']], ['muted', 'Small grey text', '#8b8d9a', ['--text-muted', '--flat']],
+      ['names', 'Card names', '', []], ['prices', 'Prices', '', []]],
+    'Panels and lines': [['surface', 'Boxes and panels', '#1c1e28', ['--surface', '--surface-2']], ['head', 'Table heading', '#1a1c25', []],
+      ['table', 'Table background', '', []], ['border', 'Lines and borders', '#2b2e3b', ['--surface-border']]],
+    'Prices up and down': [['up', 'Up / cheaper', '#34d399', ['--up']], ['down', 'Down / remove', '#f87171', ['--down']]],
+    Highlights: [['accent', 'Buttons and links', '#4fd1c5', ['--foil-teal']], ['accent2', 'Second accent', '#e879f9', ['--foil-magenta']],
+      ['gold', 'Gold (targets, alerts)', '#fbbf24', ['--buy']], ['orange', 'Orange (deals)', '#fb923c', []], ['blue', 'Blue (tags)', '#93c5fd', []], ['purple', 'Purple (long-term, PSA pop)', '#c4b5fd', ['--inv']]],
+    Movers: [['fire', 'Rising fast (fire)', '#c2260f', []], ['ice', 'Falling fast (ice)', '#1667c9', []], ['calm', 'Quiet (water)', '#8fb8c4', []], ['sleep', 'Asleep', '#6b78b8', []]]
+  };
+  var BG = [['', 'As it was'], ['solid', 'One colour'], ['fade', 'Fade, top to bottom'], ['diag', 'Fade, diagonal'], ['glow', 'Glow in the corners']];
+  function T(name, c, bs) { return { name: name, c: c, bs: bs || 'solid' }; }
+  function P(bg, surface, border, text, muted, accent, accent2, more) {
+    var c = { bg: bg, surface: surface, head: surface, border: border, text: text, muted: muted, accent: accent, accent2: accent2 };
+    for (var k in more || {}) c[k] = more[k]; return c;
+  }
+  var DARKINK = { up: '#047857', down: '#c81e1e', gold: '#92600a', orange: '#b4500b', blue: '#1d4ed8', purple: '#6d28d9' };
+  var READY = [{ name: 'Original', c: {}, bs: '' },
+    T('True black', P('#000000', '#0e0f13', '#26282f', '#f5f5f5', '#8f929d', '#4fd1c5', '#e879f9')),
+    T('Navy', P('#0b1430', '#131f45', '#263667', '#eaf0ff', '#92a1c9', '#60a5fa', '#a78bfa', { bg2: '#16265c' }), 'fade'),
+    T('Forest', P('#0d1a14', '#14261d', '#254236', '#ecf5ee', '#8dab9a', '#5ee0a0', '#d9f99d', { bg2: '#173527' }), 'fade'),
+    T('Plum', P('#1a1024', '#261835', '#43305a', '#f6eefc', '#a894b8', '#e879f9', '#fb7185', { bg2: '#4a1d5c' }), 'glow'),
+    T('Coffee', P('#1d1613', '#2a201b', '#463730', '#f7ede2', '#b09c8d', '#f0b27a', '#e8998d')),
+    T('Midnight neon', P('#0a0a18', '#14142a', '#2c2c55', '#f1f1ff', '#9090b8', '#22d3ee', '#f472b6', { bg2: '#3b1a6b' }), 'glow'),
+    T('Paper', P('#f6f2ea', '#fffdf8', '#d9d1c2', '#2a2620', '#6a6255', '#0f766e', '#a21caf', DARKINK)),
+    T('Clean white', P('#ffffff', '#f4f5f8', '#d5d8e0', '#191b22', '#5d6270', '#0f766e', '#a21caf', DARKINK)),
+    T('Soft pink', P('#fdf1f5', '#ffffff', '#efcfdb', '#3a1f2b', '#7f5a69', '#be185d', '#7e22ce', DARKINK))];
+  // every hover sample shown in the chat: kind, colours and extras
+  function F(id, name, kind, col, more) { var f = { id: id, name: name, kind: kind, col: col.split(' '), s: 100, v: 100, stars: false, shine: false, tex: '' }; for (var k in more || {}) f[k] = more[k]; return f; }
+  var FX = [F('0', 'None', 'none', '#facc15'), F('1', 'Soft yellow', 'solid', '#facc15'), F('2', 'Gradient fade', 'fade', '#facc15'),
+    F('3', 'Glow at the mover', 'glow', '#facc15'), F('4', 'Gold shine', 'sweep', '#facc15 #ffec96'), F('5', 'Yellow edge', 'edge', '#facc15'),
+    F('6', 'Holo foil', 'foil', '#4fd1c5 #facc15 #e879f9'), F('7', 'Glowing outline', 'outline', '#facc15'), F('8', 'Gradient, sparkles', 'fade', '#facc15', { stars: true, s: 65 }),
+    F('6A', 'Gold holo', 'foil', '#facc15 #fb923c #fef08a #d97706', { stars: true, shine: true, s: 130 }),
+    F('6B', 'Full rainbow', 'foil', '#f87171 #facc15 #4ade80 #38bdf8 #a78bfa #f472b6', { stars: true, tex: 'line', s: 130 }),
+    F('6C', 'Pastel rainbow', 'foil', '#fbcfe8 #fde68a #bbf7d0 #bae6fd #ddd6fe', { stars: true, shine: true }),
+    F('6D', 'Gold to rainbow', 'foil', '#facc15 #fde68a #f472b6 #a78bfa #38bdf8', { stars: true, tex: 'line', s: 130 }),
+    F('6E', 'Cosmos', 'foil', '#38bdf8 #6366f1 #c084fc #312e81', { stars: true, tex: 'dots', s: 155 }),
+    F('6F', 'Rose gold', 'foil', '#fda4af #fcd34d #fb7185 #fdba74', { stars: true, shine: true, s: 130 }),
+    F('6G', 'Aurora', 'foil', '#34d399 #22d3ee #a3e635 #818cf8', { stars: true, tex: 'line', s: 130 }),
+    F('6H', 'Silver foil', 'foil', '#e5e7eb #94a3b8 #f8fafc #a5b4fc', { stars: true, shine: true, s: 95 })];
+  var KINDS = FX.map(function (f) { return f.kind; }), ALL = [['bg', 'Background', '#14151c', ['--bg']], ['bg2', 'Second colour', '#2b1f4d', []]];
+  Object.keys(COLORS).forEach(function (g) { ALL = ALL.concat(COLORS[g]); });
+  var root = document.documentElement, KEY = 'trackerTheme', MINE = 'trackerThemes', th, undo = [], openBox = { ready: 1 };
+
+  function hexOk(h) { return typeof h === 'string' && /^#[0-9a-f]{6}$/i.test(h); }
+  function rgb(h) { return [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16); }); }
+  function A(h, a) { return 'rgba(' + rgb(h).join(',') + ',' + Math.max(0, Math.min(1, a)).toFixed(3) + ')'; }
+  function lum(h) { var c = rgb(h).map(function (v) { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; }
+  function ratio(a, b) { a = lum(a); b = lum(b); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05); }
+  function num(v, lo, hi, d) { v = Number(v); return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; }
+  function clean(t) {   // only known settings get through (a pasted code ends up in the page's CSS)
+    var o = { c: {}, bs: '', fx: null }; t = t && typeof t === 'object' ? t : {};
+    ALL.forEach(function (d) { if (t.c && hexOk(t.c[d[0]])) o.c[d[0]] = t.c[d[0]].toLowerCase(); });
+    if (BG.some(function (b) { return b[0] === t.bs; })) o.bs = t.bs;
+    var f = t.fx;
+    if (f && KINDS.indexOf(f.kind) >= 0 && Array.isArray(f.col)) {
+      var col = f.col.filter(hexOk).slice(0, 8);
+      if (col.length) o.fx = { id: /^\w{1,3}$/.test(f.id) ? f.id : '', kind: f.kind, col: col, s: num(f.s, 20, 300, 100), v: num(f.v, 0, 300, 100), stars: !!f.stars, shine: !!f.shine, tex: f.tex === 'line' || f.tex === 'dots' ? f.tex : '' };
+    }
+    return o;
+  }
+  function read(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+  function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function fxNow() {
+    if (th.fx) return th.fx;
+    return clean({ fx: FX[(read('quickCols') || {}).holoOff ? 0 : 6] }).fx;   // the old ⚙ Columns switch still counts until you pick one here
+  }
+  function get(k) { if (k === 'bg2' && !th.c.bg2 && lum(get('bg')) > .4) return '#dcd3f5'; return th.c[k] || (ALL.filter(function (d) { return d[0] === k; })[0] || [])[2] || (k === 'table' ? get('bg') : get('text')); }
+
+  window.themeColor = function (s) {   // chart colours: canvases can't read CSS variables, so they ask here when drawn
+    if (!s) return s;
+    var v = root.style, k = { '#14151c': 'bg', '#1c1e28': 'surface', '#2b2e3b': 'border', '#f2efe8': 'text', '#8b8d9a': 'muted', '#6b6e7d': 'muted', '#4fd1c5': 'accent', '#e879f9': 'accent2', '#34d399': 'up', '#f87171': 'down', '#fb7185': 'down', '#fbbf24': 'gold', '#93c5fd': 'blue', '#c4b5fd': 'purple' }[s.toLowerCase()];
+    if (k) return th.c[k] || s;
+    var m = s.match(/[\d.]+/g) || [], n = { '255,255,255': 'ink', '79,209,197': 'accent', '232,121,249': 'accent2', '52,211,153': 'up', '248,113,113': 'down', '251,191,36': 'gold' }[m.slice(0, 3).join()];
+    var got = n && v.getPropertyValue('--t-' + n + '-rgb');
+    return got ? 'rgba(' + got + ',' + m[3] + ')' : s;
+  };
+  var STAR = '<path d="M5 0Q5.5 4.5 10 5 5.5 5.5 5 10 4.5 5.5 0 5 4.5 4.5 5 0z"/>';
+  window.themeFx = function (el, f) {   // draws a hover effect into el
+    f = f || fxNow();
+    var s = f.s / 100, c = f.col, a = c[0], v = f.v / 100, dur = function (n) { return (n / (v || 1)).toFixed(2) + 's'; }, h = '';
+    function layer(css, cls) { h += '<i class="' + (cls || '') + '" style="' + css + '"></i>'; }
+    var many = c.length > 1 ? c : [a, a];
+    if (f.kind === 'solid') layer('background:' + (c.length > 1 ? 'linear-gradient(90deg,' + c.map(function (x) { return A(x, .15 * s); }).join() + ')' : A(a, .13 * s)));
+    if (f.kind === 'fade') layer('background:linear-gradient(180deg,' + many.map(function (x, i) { return A(x, i === many.length - 1 ? 0 : .32 * s); }).join() + ')');
+    if (f.kind === 'glow') layer('background:radial-gradient(ellipse 18% 130% at var(--hx,50%) var(--hy,50%),' + many.map(function (x, i) { return A(x, i === many.length - 1 ? 0 : .42 * s); }).join() + ')');
+    if (f.kind === 'edge') { layer('background:linear-gradient(90deg,' + many.map(function (x, i) { return A(x, i === many.length - 1 ? .03 * s : .22 * s); }).join() + ')'); layer('right:auto;width:3px;border-radius:0;background:' + a); }
+    if (f.kind === 'outline') { layer('background:' + A(a, .06 * s)); layer('box-shadow:inset 0 0 0 1.5px ' + a + ',inset 0 0 14px ' + A(c[1] || a, .3 * s) + ';animation:fxPulse ' + dur(1.8) + ' ease-in-out infinite'); }
+    if (f.kind === 'foil') layer('background:linear-gradient(95deg,' + c.concat(a).map(function (x) { return A(x, .21 * s); }).join() + ') 0 0/200% 100%;animation:fxFoil ' + dur(5.5) + ' linear infinite');
+    if (f.kind === 'sweep') { layer('background:' + A(a, .09 * s)); layer('background:linear-gradient(100deg,transparent 35%,' + A(c[1] || a, .42 * s) + ' 50%,transparent 65%) 0 0/250% 100%;animation:fxShine ' + dur(2.6) + ' linear infinite', 'fx-shine'); }
+    if (f.kind !== 'none') {
+      if (f.tex === 'line') layer('background:repeating-linear-gradient(115deg,rgba(255,255,255,.09) 0 1px,transparent 1px 7px)');
+      if (f.tex === 'dots') layer('background:radial-gradient(circle,rgba(255,255,255,.2) 1px,transparent 1.6px) 0 0/13px 13px,radial-gradient(circle,rgba(255,255,255,.13) 2px,transparent 2.8px) 5px 7px/31px 26px');
+      if (f.shine) layer('background:linear-gradient(110deg,transparent 40%,rgba(255,255,255,.27) 50%,transparent 60%) 0 0/250% 100%;animation:fxShine ' + dur(3.2) + ' linear infinite', 'fx-shine');
+      if (f.stars) { var mix = 'color-mix(in srgb,' + a + ' 35%,' + (lum(get('bg')) > .4 ? a : '#fff') + ')';
+        for (var n = 0; n < 18; n++) { var z = [9, 13, 7][n % 3]; h += '<svg viewBox="0 0 10 10" width="' + z + '" height="' + z + '" style="fill:' + mix + ';left:' + (2 + n * 5.4) + '%;top:' + [62, 10, 40, 72, 18][n % 5] + '%;animation-delay:-' + (n * .43 % 2).toFixed(2) + 's">' + STAR + '</svg>'; } }
+    }
+    el.classList.add('fx'); el.classList.toggle('fx-still', !f.v); el.style.setProperty('--v', v || 1); el.style.background = 'none'; el.innerHTML = h;
+  };
+  function apply() {
+    var c = th.c, light = lum(get('bg')) > .4, css = '';
+    ALL.forEach(function (d) {
+      var v = c[d[0]] || (d[0] === 'head' ? c.surface : '');
+      d[3].concat('--t-' + d[0]).forEach(function (p) { if (v) root.style.setProperty(p, v); else root.style.removeProperty(p); });
+      if (v) root.style.setProperty('--t-' + d[0] + '-rgb', rgb(v).join()); else root.style.removeProperty('--t-' + d[0] + '-rgb');
+    });
+    function set(p, v) { if (v) root.style.setProperty(p, v); else root.style.removeProperty(p); }
+    set('--t-ink-rgb', light ? '20,22,30' : ''); set('--t-pill-rgb', light ? '255,255,255' : ''); set('--t-lit', light ? get('text') : '');
+    set('--t-onaccent', lum(get('accent')) < .2 ? '#ffffff' : ''); set('--t-ongold', lum(get('gold')) < .2 ? '#ffffff' : '');   // text on filled buttons and badges
+    root.style.colorScheme = light ? 'light' : c.bg ? 'dark' : '';
+    var b = get('bg'), b2 = get('bg2'), bgs = { solid: b, fade: 'linear-gradient(180deg,' + b2 + ',' + b + ')', diag: 'linear-gradient(135deg,' + b2 + ',' + b + ')',
+      glow: 'radial-gradient(circle at 12% 0%,' + A(b2, .75) + ',transparent 48%),radial-gradient(circle at 88% 100%,' + A(b2, .6) + ',transparent 48%),' + b };
+    if (th.bs) css += 'html{background:' + b + '}body{background:none!important}body::before{content:"";position:fixed;inset:0;z-index:-1;background:' + bgs[th.bs] + '}';
+    if (light) css += '.updated{color:var(--text-muted)!important}' + (c.names ? '' : '.card__name{color:var(--text)!important}');   // custom.css has light-on-dark colours for these
+    if (c.names) css += '.q-name a,.card__name,.card__name-link{color:' + c.names + '!important}';
+    if (c.prices) css += 'table.q td:is([data-col=sold],[data-col=ask],[data-col=any]) :is(a,b):not(.q-up),table.q td:is([data-col=sold],[data-col=ask]),.card__price{color:' + c.prices + '!important}table.q td .q-sub{color:var(--text-muted)}';
+    if (c.table) css += '.q-tablewrap{background:' + c.table + '}';
+    if (c.calm) css += '.q-calm.q-calm{color:' + c.calm + ';background:' + A(c.calm, .16) + '}';
+    if (c.sleep) css += '.q-asleep.q-asleep{background:' + A(c.sleep, .32) + '}';
+    [['fire', '.q-fire'], ['ice', '.q-cold']].forEach(function (m) {
+      var v = c[m[0]]; if (!v) return;
+      [28, 60, 100].forEach(function (p, i) { css += 'body .q-vs' + m[1] + '.q-lv' + (i + 1) + '{--g:color-mix(in srgb,' + v + ' ' + p + '%,#101118);--b:' + v + ';--a:' + (p === 100 && lum(v) > .4 ? '#14151c' : '#fff') + '}'; });
+    });
+    var tag = document.getElementById('thCss'); if (!tag) { tag = document.createElement('style'); tag.id = 'thCss'; document.head.appendChild(tag); } tag.textContent = css;
+    document.body.classList.toggle('q-noholo', fxNow().kind === 'none');
+    if (window.qHolo) window.themeFx(window.qHolo);
+  }
+  function change(fn) { undo.push(JSON.stringify(th)); if (undo.length > 50) undo.shift(); fn(); th = clean(th); store(KEY, th); apply(); draw(); }
+
+  var panel = null;
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  function row(d) {
+    var on = !!th.c[d[0]];
+    return '<div class="th-row"><span>' + d[1] + '</span><input type="color" data-c="' + d[0] + '" value="' + get(d[0]) + '" aria-label="' + d[1] + '"><input type="text" class="th-hex" data-hex="' + d[0] + '" value="' + get(d[0]) + '" maxlength="7" spellcheck="false" aria-label="' + d[1] + ', colour code">' +
+      '<button type="button" class="th-un' + (on ? '' : ' off') + '" data-un="' + d[0] + '" title="Back to the original" aria-label="Back to the original">↺</button></div>';
+  }
+  function box(id, title, inner) { return '<details data-box="' + id + '"' + (openBox[id] ? ' open' : '') + '><summary>' + title + '</summary>' + inner + '</details>'; }
+  function tile(t, attr, on) {
+    var c = t.c, g = function (k, d) { return c[k] || d; }, bg = g('bg', '#14151c');
+    return '<button type="button" class="th-tile' + (on ? ' on' : '') + '" ' + attr + ' style="color:' + g('text', '#f2efe8') + ';background:' + (t.bs === 'fade' || t.bs === 'diag' || t.bs === 'glow' ? 'linear-gradient(135deg,' + g('bg2', bg) + ',' + bg + ')' : bg) + '"><span>' + esc(t.name) + '</span><span class="th-dots">' +
+      [g('surface', '#1c1e28'), g('accent', '#4fd1c5'), g('accent2', '#e879f9')].map(function (x) { return '<i style="background:' + x + '"></i>'; }).join('') + '</span></button>';
+  }
+  function same(t) { var a = clean(t); return JSON.stringify([a.c, a.bs]) === JSON.stringify([th.c, th.bs]); }
+  function mine() { var m = read(MINE), o = {}; Object.keys(m && typeof m === 'object' ? m : {}).forEach(function (k) { o[k] = clean(m[k]); }); return o; }
+  function draw() {
+    if (!panel) return;
+    var top = panel.scrollTop, f = fxNow(), hover = !!window.qHolo, m = mine(), bad = ratio(get('text'), get('bg')) < 4.5 || (/fade|diag|glow/.test(th.bs) && ratio(get('text'), get('bg2')) < 4.5) || ratio(get('text'), get('surface')) < 4.5, dim = ratio(get('muted'), get('bg')) < 3;
+    var h = '<div class="th-top"><b>🎨 Theme</b><button type="button" data-do="undo"' + (undo.length ? '' : ' disabled') + '>↶ Undo</button><button type="button" data-do="close" aria-label="Close">✕</button></div>';
+    if (bad || dim) h += '<div class="th-warn"><span style="flex:1">The text is hard to read on this background.</span><button type="button" data-do="fix">Fix it</button></div>';
+    h += box('ready', 'Ready-made themes', '<div class="th-grid">' + READY.map(function (t, i) { return tile(t, 'data-ready="' + i + '"', same(t)); }).join('') + '</div>');
+    h += box('bg', 'Background', '<div class="th-row"><span>Style</span><select data-bs aria-label="Background style">' + BG.map(function (b) { return '<option value="' + b[0] + '"' + (b[0] === th.bs ? ' selected' : '') + '>' + b[1] + '</option>'; }).join('') + '</select></div>' + row(ALL[0]) + (/fade|diag|glow/.test(th.bs) ? row(ALL[1]) : ''));
+    if (hover) {
+      h += box('fx', 'Card hover effect', '<div class="th-grid">' + FX.map(function (x, i) { return '<button type="button" class="th-tile' + (f.id === x.id ? ' on' : '') + '" data-fx="' + i + '" style="background:#14151c"><div data-demo="' + i + '"></div><span>' + x.name + '</span></button>'; }).join('') + '</div>' +
+        (f.kind === 'none' ? '' : '<p class="th-note">Make it your own:</p><div class="th-row"><span>Colours</span><span class="th-cols">' + f.col.map(function (x, i) { return '<input type="color" data-fc="' + i + '" value="' + x + '" aria-label="Effect colour ' + (i + 1) + '">'; }).join('') +
+          (f.col.length < 8 ? '<button type="button" class="th-un" data-do="fcadd" title="Add a colour" aria-label="Add a colour">＋</button>' : '') + (f.col.length > 1 ? '<button type="button" class="th-un" data-do="fcdel" title="Remove the last colour" aria-label="Remove the last colour">−</button>' : '') + '</span></div>' +
+          '<div class="th-row"><span>Strength</span><input type="range" data-fr="s" min="20" max="300" step="5" value="' + f.s + '" aria-label="Strength"><output>' + f.s + '%</output></div>' +
+          '<div class="th-row"><span>Speed</span><input type="range" data-fr="v" min="0" max="300" step="10" value="' + f.v + '" aria-label="Speed"><output>' + (f.v ? f.v + '%' : 'still') + '</output></div>' +
+          '<div class="th-row"><label><input type="checkbox" data-fb="stars"' + (f.stars ? ' checked' : '') + '> Sparkles</label><label><input type="checkbox" data-fb="shine"' + (f.shine ? ' checked' : '') + '> White shine</label></div>' +
+          '<div class="th-row"><span>Pattern</span><select data-tex aria-label="Pattern">' + [['', 'None'], ['line', 'Fine lines'], ['dots', 'Dots']].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === f.tex ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div>'));
+    }
+    Object.keys(COLORS).forEach(function (g) { if (g !== 'Movers' || hover) h += box(g, g, COLORS[g].filter(function (d) { return hover || d[0] !== 'table'; }).map(row).join('')); });
+    h += box('mine', 'My saved themes', (Object.keys(m).length ? '<div class="th-grid">' + Object.keys(m).map(function (n) { var t = m[n]; t.name = n; return tile(t, 'data-mine="' + esc(n) + '"', false); }).join('') + '</div>' : '<p class="th-note">None yet. Save the look you have now:</p>') +
+      '<div class="th-row" style="margin-top:6px"><input type="text" id="thName" placeholder="Name" maxlength="24" style="flex:1;min-width:0" aria-label="Theme name"><button type="button" data-do="save">Save</button><button type="button" data-do="del">Delete</button></div>');
+    h += box('code', 'Move to another device', '<p class="th-note">Your phone keeps its own theme. Copy this code, open this menu there and paste it.</p><textarea id="thCode" spellcheck="false" aria-label="Theme code">' + esc(JSON.stringify(th)) + '</textarea><button type="button" data-do="copy">Copy</button> <button type="button" data-do="use">Use pasted code</button> <span class="th-note" id="thMsg" role="status"></span>');
+    h += '<p class="th-note">Colours apply to every dashboard in this browser. Charts and notifications already on screen change after a reload.</p><button type="button" data-do="reset">Reset everything to the original</button>';
+    panel.innerHTML = h; panel.scrollTop = top;
+    panel.querySelectorAll('[data-demo]').forEach(function (e) { window.themeFx(e, FX[e.dataset.demo]); });
+    panel.querySelectorAll('details').forEach(function (d) { d.addEventListener('toggle', function () { openBox[d.dataset.box] = d.open ? 1 : 0; }); });
+  }
+  function editFx(fn) { var f = clean({ fx: fxNow() }).fx; fn(f); f.id = ''; th.fx = f; }
+  function live(e) {   // while you drag in the colour picker or a slider: show it, save when you let go
+    var d = e.target.dataset, was = JSON.stringify(th);
+    if (d.c) th.c[d.c] = e.target.value;
+    else if (d.fc) editFx(function (f) { f.col[d.fc] = e.target.value; });
+    else if (d.fr) { editFx(function (f) { f[d.fr] = Number(e.target.value); }); e.target.nextElementSibling.textContent = d.fr === 'v' && !Number(e.target.value) ? 'still' : e.target.value + '%'; }
+    else return;
+    if (d.c && d.c.indexOf('bg') === 0 && !th.bs) th.bs = 'solid';
+    if (!live.from) live.from = was;
+    apply();
+  }
+  function commit(e) {
+    var d = e.target.dataset, v = e.target.value, from = live.from; live.from = null;
+    if (d.c || d.fc || d.fr) { if (!from) return; undo.push(from); th = clean(th); store(KEY, th); apply(); draw(); return; }
+    if (d.hex) { v = v.trim().replace(/^#?/, '#'); if (/^#[0-9a-f]{3}$/i.test(v)) v = v.replace(/[0-9a-f]/gi, '$&$&'); if (!hexOk(v)) { draw(); return; } change(function () { th.c[d.hex] = v; if (d.hex.indexOf('bg') === 0 && !th.bs) th.bs = 'solid'; }); }
+    else if (d.bs !== undefined) change(function () { th.bs = v; });
+    else if (d.fb) change(function () { editFx(function (f) { f[d.fb] = e.target.checked; }); });
+    else if (d.tex !== undefined) change(function () { editFx(function (f) { f.tex = v; }); });
+  }
+  function click(e) {
+    var b = e.target.closest('button'); if (!b) return; var d = b.dataset, m;
+    if (d.ready) change(function () { var t = clean(READY[d.ready]); th.c = t.c; th.bs = t.bs; });   // keeps your hover effect
+    else if (d.fx) change(function () { th.fx = clean({ fx: FX[d.fx] }).fx; });
+    else if (d.mine) { m = mine(); change(function () { th = clean(m[d.mine]); }); document.getElementById('thName').value = d.mine; }
+    else if (d.un) change(function () { delete th.c[d.un]; });
+    else if (d.do === 'close') toggle();
+    else if (d.do === 'undo') { th = clean(JSON.parse(undo.pop())); store(KEY, th); apply(); draw(); }
+    else if (d.do === 'reset') change(function () { th = clean({}); th.fx = clean({ fx: FX[6] }).fx; });
+    else if (d.do === 'fcadd') change(function () { editFx(function (f) { f.col.push('#ffffff'); }); });
+    else if (d.do === 'fcdel') change(function () { editFx(function (f) { f.col.pop(); }); });
+    else if (d.do === 'fix') change(function () {
+      var light = lum(get('bg')) > .4, s = lum(get('surface')) > .4;
+      if (light !== s) { th.c.surface = light ? '#ffffff' : '#1c1e28'; th.c.head = th.c.surface; th.c.border = light ? '#d0d3dc' : '#3a3e50'; }
+      if (th.c.bg2 && lum(th.c.bg2) > .4 !== light) delete th.c.bg2;   // the two background colours clash
+      th.c.text = light ? '#191b22' : '#f5f4ef'; th.c.muted = light ? '#555a68' : '#a9acba';
+      if (light) for (var k in DARKINK) if (!th.c[k]) th.c[k] = DARKINK[k];
+    });
+    else if (d.do === 'save' || d.do === 'del') {
+      var n = document.getElementById('thName').value.trim(); if (!n) { document.getElementById('thName').focus(); return; }
+      m = mine(); if (d.do === 'del') { if (!m[n] || !confirm('Delete your theme "' + n + '"?')) return; delete m[n]; } else { if (m[n] && !confirm('Replace your theme "' + n + '"?')) return; m[n] = th; m[n].fx = fxNow(); }
+      store(MINE, m); draw();
+    } else if (d.do === 'copy') {
+      var t = document.getElementById('thCode'); t.value = JSON.stringify(Object.assign({}, th, { fx: fxNow() })); t.select();
+      var ok = function () { document.getElementById('thMsg').textContent = 'Copied'; };
+      if (navigator.clipboard) navigator.clipboard.writeText(t.value).then(ok, function () { document.execCommand('copy'); ok(); }); else { document.execCommand('copy'); ok(); }
+    } else if (d.do === 'use') {
+      try { var p = JSON.parse(document.getElementById('thCode').value); if (!p || !p.c) throw 0; change(function () { th = clean(p); }); document.getElementById('thMsg').textContent = 'Done'; }
+      catch (x) { document.getElementById('thMsg').textContent = "That isn't a theme code."; }
+    }
+  }
+  function toggle() {
+    if (panel) { panel.remove(); panel = null; return; }
+    panel = document.createElement('div'); panel.id = 'thPanel'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Theme');
+    panel.addEventListener('input', live); panel.addEventListener('change', commit); panel.addEventListener('click', function (e) { e.stopPropagation(); click(e); });
+    document.body.appendChild(panel); draw();
+  }
+  th = clean(read(KEY)); apply();
+  window.addEventListener('storage', function (e) { if (e.key === KEY) { th = clean(read(KEY)); apply(); draw(); } });   // another dashboard tab changed it
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && panel) toggle(); });
+  document.addEventListener('DOMContentLoaded', function () {
+    var b = document.createElement('button'), col = document.getElementById('qColBtn'); b.type = 'button'; b.id = 'thBtn'; b.className = 'th-btn'; b.textContent = '🎨 Theme'; b.title = 'Change the colours, background and hover effect'; b.onclick = toggle;
+    var spot = document.querySelector('.header__nav-row') || document.querySelector('.header__right') || document.querySelector('header');
+    if (col) col.after(b); else if (spot) spot.appendChild(b);
+    apply();
+  });
+})();
+</script>
+
 
 <header>
   <h1>SOLD <span>PORTFOLIO</span></h1>
-  <div class="updated">Last checked: <span class="updated__time">11:52 AM</span> on 2026-12-26</div>
+  <div class="updated">Last checked: <span class="updated__time">12:52 PM</span> on 2026-12-26</div>
 </header>
 
 <p style="max-width:1100px;margin:0 auto 20px;"><a class="back-link" href="dashboard.html">← Back to Dashboard</a></p>
@@ -576,7 +855,7 @@
           <td>-¥12,997</td>
           <td class="sold-table__col-net">¥139,903</td>
           <td><span class="profit--down">▼ -¥25,097</span></td>
-          <td class="sold-table__col-current"><span class="sold-row__rebuy" title="Back at or below your bought price">¥118,000 🔔</span><br><label class="sold-row__track"><input type="checkbox" checked onchange="toggleSoldTracking('77f72b5e577e48c4ad00b35c2b53c7ec', this)"> Track</label></td>
+          <td class="sold-table__col-current"><span class="sold-row__rebuy" title="Back at or below your bought price">¥119,999 🔔</span><br><label class="sold-row__track"><input type="checkbox" checked onchange="toggleSoldTracking('77f72b5e577e48c4ad00b35c2b53c7ec', this)"> Track</label></td>
           <td><button type="button" class="sold-row__delete" onclick="deleteSoldRecord('77f72b5e577e48c4ad00b35c2b53c7ec', this)">Delete</button></td>
         </tr>
         <tr>
@@ -587,7 +866,7 @@
           <td>-¥4,930</td>
           <td class="sold-table__col-net">¥53,069</td>
           <td><span class="profit--up">▲ +¥6,569</span></td>
-          <td class="sold-table__col-current">¥52,780<br><label class="sold-row__track"><input type="checkbox" checked onchange="toggleSoldTracking('d8575c5bf3f44643ac24a93b050d93a4', this)"> Track</label></td>
+          <td class="sold-table__col-current">¥52,800<br><label class="sold-row__track"><input type="checkbox" checked onchange="toggleSoldTracking('d8575c5bf3f44643ac24a93b050d93a4', this)"> Track</label></td>
           <td><button type="button" class="sold-row__delete" onclick="deleteSoldRecord('d8575c5bf3f44643ac24a93b050d93a4', this)">Delete</button></td>
         </tr>
         <tr>

@@ -550,7 +550,24 @@
     #thPanel input[type=text], #thPanel select, #thPanel textarea { font-size: 16px; } #thPanel .th-hex { width: 92px; } }
   /* hover effects (drawn by themeFx into the quick list's row foil and the menu's samples) */
   .fx, .fx i { position: absolute; inset: 0; pointer-events: none; border-radius: inherit; } .fx { overflow: hidden; }
+  .fx .fx-in { position: absolute; inset: 0; border-radius: inherit; }
   .fx svg { position: absolute; animation: fxStar calc(2s / var(--v)) ease-in-out infinite; }
+  /* text on the highlighted card (th.tx, body.tx1 … tx8). The outline goes under the letters, so they keep their shape */
+  :is(.tx1, .tx8) :is(tr.q-lit td, .th-s) { -webkit-text-stroke: 3px var(--halo); paint-order: stroke fill; }
+  .tx2 :is(tr.q-lit td, .th-s) { -webkit-text-stroke: 4.5px var(--halo); paint-order: stroke fill; }
+  .tx4 :is(tr.q-lit td, .th-s) { -webkit-text-stroke: 2.5px var(--halo); paint-order: stroke fill; }
+  :is(.tx1, .tx2, .tx4, .tx8) tr.q-lit td a { -webkit-text-stroke-color: var(--halo); }   /* set on the link itself: Chrome doesn't pass the colour on to links you've opened (white glow) */
+  .tx3 :is(tr.q-lit td, .th-s) { text-shadow: 0 0 2px var(--halo), 0 0 4px var(--halo), 0 0 7px var(--halo), 0 1px 2px var(--halo); }
+  .tx4 :is(tr.q-lit td, .th-s) { text-shadow: 0 0 6px var(--halo), 0 0 10px var(--halo); }
+  tr.q-lit { --halo: rgb(var(--t-pill-rgb, 12,13,20)); }
+  tr.q-lit :is(.q-tag, .q-badge, .q-recb, .q-vs, .q-salespace, .q-mini, .q-dir, .q-target, .q-pin, .q-hov) { -webkit-text-stroke: 0; text-shadow: none; }
+  :is(.tx1, .tx2, .tx3, .tx4, .tx5, .tx6, .tx7, .tx8) tr.q-lit :is(.q-mini, .q-dir, .q-target) { border-color: color-mix(in srgb, currentColor 55%, transparent); }
+  :is(.tx1, .tx2, .tx3, .tx4, .tx5, .tx6, .tx7, .tx8) tr.q-lit .q-target::placeholder { opacity: .8; }
+  :is(body.tx7 .q-holo, #thPanel .tx7) .fx-in { --m: linear-gradient(180deg, #000 0, rgba(0,0,0,.12) 11px, rgba(0,0,0,.12) calc(100% - 11px), #000 100%); -webkit-mask: var(--m); mask: var(--m); }
+  :is(body.tx8 .q-holo, #thPanel .tx8) :is(svg, .fx-tex) { display: none; }
+  .fx b { position: absolute; background: rgba(var(--t-pill-rgb, 12,13,20), .88); } .fx b.soft { filter: blur(6px); }
+  #thPanel .th-s { --halo: #0c0d14; font-weight: 600; } #thPanel .tx5 .th-s { background: rgba(12,13,20,.88); border-radius: 5px; padding: 1px 5px; }
+  #thPanel .tx6 .th-s::before { content: ""; position: absolute; z-index: -1; inset: -5px -4px; border-radius: 12px; background: rgba(12,13,20,.88); filter: blur(5px); }
   @keyframes fxFoil { to { background-position: -200% 0; } }
   @keyframes fxShine { from { background-position: 130% 0; } to { background-position: -60% 0; } }
   @keyframes fxPulse { 50% { opacity: .45; } }
@@ -612,9 +629,10 @@
   function ratio(a, b) { a = lum(a); b = lum(b); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05); }
   function num(v, lo, hi, d) { v = Number(v); return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; }
   function clean(t) {   // only known settings get through (a pasted code ends up in the page's CSS)
-    var o = { c: {}, bs: '', fx: null }; t = t && typeof t === 'object' ? t : {};
+    var o = { c: {}, bs: '', fx: null, tx: '' }; t = t && typeof t === 'object' ? t : {};
     ALL.forEach(function (d) { if (t.c && hexOk(t.c[d[0]])) o.c[d[0]] = t.c[d[0]].toLowerCase(); });
     if (BG.some(function (b) { return b[0] === t.bs; })) o.bs = t.bs;
+    if (/^[0-8]$/.test(t.tx)) o.tx = String(t.tx);
     var f = t.fx;
     if (f && KINDS.indexOf(f.kind) >= 0 && Array.isArray(f.col)) {
       var col = f.col.filter(hexOk).slice(0, 8);
@@ -652,13 +670,38 @@
     if (f.kind === 'foil') layer('background:linear-gradient(95deg,' + c.concat(a).map(function (x) { return A(x, .21 * s); }).join() + ') 0 0/200% 100%;animation:fxFoil ' + dur(5.5) + ' linear infinite');
     if (f.kind === 'sweep') { layer('background:' + A(a, .09 * s)); layer('background:linear-gradient(100deg,transparent 35%,' + A(c[1] || a, .42 * s) + ' 50%,transparent 65%) 0 0/250% 100%;animation:fxShine ' + dur(2.6) + ' linear infinite', 'fx-shine'); }
     if (f.kind !== 'none') {
-      if (f.tex === 'line') layer('background:repeating-linear-gradient(115deg,rgba(255,255,255,.09) 0 1px,transparent 1px 7px)');
-      if (f.tex === 'dots') layer('background:radial-gradient(circle,rgba(255,255,255,.2) 1px,transparent 1.6px) 0 0/13px 13px,radial-gradient(circle,rgba(255,255,255,.13) 2px,transparent 2.8px) 5px 7px/31px 26px');
+      if (f.tex === 'line') layer('background:repeating-linear-gradient(115deg,rgba(255,255,255,.09) 0 1px,transparent 1px 7px)', 'fx-tex');
+      if (f.tex === 'dots') layer('background:radial-gradient(circle,rgba(255,255,255,.2) 1px,transparent 1.6px) 0 0/13px 13px,radial-gradient(circle,rgba(255,255,255,.13) 2px,transparent 2.8px) 5px 7px/31px 26px', 'fx-tex');
       if (f.shine) layer('background:linear-gradient(110deg,transparent 40%,rgba(255,255,255,.27) 50%,transparent 60%) 0 0/250% 100%;animation:fxShine ' + dur(3.2) + ' linear infinite', 'fx-shine');
       if (f.stars) { var mix = 'color-mix(in srgb,' + a + ' 35%,' + (lum(get('bg')) > .4 ? a : '#fff') + ')';
         for (var n = 0; n < 18; n++) { var z = [9, 13, 7][n % 3]; h += '<svg viewBox="0 0 10 10" width="' + z + '" height="' + z + '" style="fill:' + mix + ';left:' + (2 + n * 5.4) + '%;top:' + [62, 10, 40, 72, 18][n % 5] + '%;animation-delay:-' + (n * .43 % 2).toFixed(2) + 's">' + STAR + '</svg>'; } }
     }
-    el.classList.add('fx'); el.classList.toggle('fx-still', !f.v); el.style.setProperty('--v', v || 1); el.style.background = 'none'; el.innerHTML = h;
+    el.classList.add('fx'); el.classList.toggle('fx-still', !f.v); el.style.setProperty('--v', v || 1); el.style.background = 'none'; el.innerHTML = '<div class="fx-in">' + h + '</div>';
+  };
+  var TX = ['Off', 'Thin outline', 'Thick outline, sticker', 'Soft shadow', 'Outline and shadow', 'Solid labels', 'Soft patches', 'Effect at the edges', 'Colours only, outline'];
+  function tx() { return th.tx || '4'; }
+  window.themeText = function (tr) {   // dark backing between the effect and the row's buttons, tags and (styles 5 and 6) text
+    var foil = window.qHolo; if (!foil || foil.parentNode !== tr) return;
+    foil.querySelectorAll('b').forEach(function (b) { b.remove(); });
+    var t = tx(), at = foil.getBoundingClientRect(), PILLS = '.q-tag,.q-badge,.q-recb,.q-vs,.q-salespace,.q-mini,.q-dir,.q-target,.q-pin', h = '';
+    if (t === '0') return;
+    function patch(l, top, r, b, pad, rad, cls) { if (r - l > 1 && b - top > 1) h += '<b class="' + cls + '" style="left:' + (l - at.left - pad).toFixed(1) + 'px;top:' + (top - at.top - pad / 3).toFixed(1) + 'px;width:' + (r - l + pad * 2).toFixed(1) + 'px;height:' + (b - top + pad / 1.5).toFixed(1) + 'px;border-radius:' + rad + '"></b>'; }
+    tr.querySelectorAll(PILLS).forEach(function (e) { var s = getComputedStyle(e), r = e.getBoundingClientRect(), c = e.closest('td').getBoundingClientRect();
+      if (!e.closest('.q-hov') && s.opacity > .7 && r.left < c.right - 4) patch(r.left, r.top, Math.min(r.right, c.right), r.bottom, 0, s.borderRadius, ''); });   // not the faint ones, nor buttons cut off by a narrow column
+    if (t === '5' || t === '6') Array.prototype.forEach.call(tr.cells, function (td) {
+      var box = td.getBoundingClientRect(), w = document.createTreeWalker(td, NodeFilter.SHOW_TEXT), n, lines = [];
+      while ((n = w.nextNode())) {
+        if (!n.nodeValue.trim() || n.parentNode.closest(PILLS + ',.q-hov,script,template,svg')) continue;
+        var g = document.createRange(); g.selectNodeContents(n);
+        Array.prototype.forEach.call(g.getClientRects(), function (r) {
+          var l = Math.max(r.left, box.left), e = Math.min(r.right, box.right), last = lines[lines.length - 1]; if (e - l < 2) return;
+          if (last && Math.abs((last.t + last.b) / 2 - (r.top + r.bottom) / 2) < 5 && l - last.r < 14 && l >= last.l) { last.r = Math.max(last.r, e); last.t = Math.min(last.t, r.top); last.b = Math.max(last.b, r.bottom); }   // same line: one label
+          else lines.push({ l: l, r: e, t: r.top, b: r.bottom });
+        });
+      }
+      lines.forEach(function (r) { patch(r.l, r.t, r.r, r.b, t === '5' ? 5 : 8, t === '5' ? '5px' : '12px', t === '6' ? 'soft' : ''); });
+    });
+    foil.insertAdjacentHTML('beforeend', h);
   };
   function apply() {
     var c = th.c, light = lum(get('bg')) > .4, css = '';
@@ -686,7 +729,8 @@
     });
     var tag = document.getElementById('thCss'); if (!tag) { tag = document.createElement('style'); tag.id = 'thCss'; document.head.appendChild(tag); } tag.textContent = css;
     document.body.classList.toggle('q-noholo', fxNow().kind === 'none');
-    if (window.qHolo) window.themeFx(window.qHolo);
+    for (var i = 0; i < 9; i++) document.body.classList.toggle('tx' + i, tx() === String(i));
+    if (window.qHolo) { window.themeFx(window.qHolo); if (window.qHolo.parentNode) window.themeText(window.qHolo.parentNode); }
   }
   function change(fn) { undo.push(JSON.stringify(th)); if (undo.length > 50) undo.shift(); fn(); th = clean(th); store(KEY, th); apply(); draw(); }
 
@@ -721,6 +765,7 @@
           '<div class="th-row"><label><input type="checkbox" data-fb="stars"' + (f.stars ? ' checked' : '') + '> Sparkles</label><label><input type="checkbox" data-fb="shine"' + (f.shine ? ' checked' : '') + '> White shine</label></div>' +
           '<div class="th-row"><span>Pattern</span><select data-tex aria-label="Pattern">' + [['', 'None'], ['line', 'Fine lines'], ['dots', 'Dots']].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === f.tex ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div>'));
     }
+    if (hover && f.kind !== 'none') h += box('tx', 'Text on the highlighted card', '<div class="th-grid">' + TX.map(function (n, i) { return '<button type="button" class="th-tile tx' + i + (tx() === String(i) ? ' on' : '') + '" data-tx="' + i + '" style="background:#14151c"><div data-now></div><span class="th-s">' + n + '</span></button>'; }).join('') + '</div>');
     Object.keys(COLORS).forEach(function (g) { if (g !== 'Movers' || hover) h += box(g, g, COLORS[g].filter(function (d) { return hover || d[0] !== 'table'; }).map(row).join('')); });
     h += box('mine', 'My saved themes', (Object.keys(m).length ? '<div class="th-grid">' + Object.keys(m).map(function (n) { var t = m[n]; t.name = n; return tile(t, 'data-mine="' + esc(n) + '"', false); }).join('') + '</div>' : '<p class="th-note">None yet. Save the look you have now:</p>') +
       '<div class="th-row" style="margin-top:6px"><input type="text" id="thName" placeholder="Name" maxlength="24" style="flex:1;min-width:0" aria-label="Theme name"><button type="button" data-do="save">Save</button><button type="button" data-do="del">Delete</button></div>');
@@ -728,6 +773,7 @@
     h += '<p class="th-note">Colours apply to every dashboard in this browser. Charts and notifications already on screen change after a reload.</p><button type="button" data-do="reset">Reset everything to the original</button>';
     panel.innerHTML = h; panel.scrollTop = top;
     panel.querySelectorAll('[data-demo]').forEach(function (e) { window.themeFx(e, FX[e.dataset.demo]); });
+    panel.querySelectorAll('[data-now]').forEach(function (e) { window.themeFx(e, f); });
     panel.querySelectorAll('details').forEach(function (d) { d.addEventListener('toggle', function () { openBox[d.dataset.box] = d.open ? 1 : 0; }); });
   }
   function editFx(fn) { var f = clean({ fx: fxNow() }).fx; fn(f); f.id = ''; th.fx = f; }
@@ -753,6 +799,7 @@
     var b = e.target.closest('button'); if (!b) return; var d = b.dataset, m;
     if (d.ready) change(function () { var t = clean(READY[d.ready]); th.c = t.c; th.bs = t.bs; });   // keeps your hover effect
     else if (d.fx) change(function () { th.fx = clean({ fx: FX[d.fx] }).fx; });
+    else if (d.tx) change(function () { th.tx = d.tx; });
     else if (d.mine) { m = mine(); change(function () { th = clean(m[d.mine]); }); document.getElementById('thName').value = d.mine; }
     else if (d.un) change(function () { delete th.c[d.un]; });
     else if (d.do === 'close') toggle();
@@ -801,7 +848,7 @@
 
 <header>
   <h1>SOLD <span>PORTFOLIO</span></h1>
-  <div class="updated">Last checked: <span class="updated__time">12:56 PM</span> on 2026-12-26</div>
+  <div class="updated">Last checked: <span class="updated__time">1:56 PM</span> on 2026-12-26</div>
 </header>
 
 <p style="max-width:1100px;margin:0 auto 20px;"><a class="back-link" href="dashboard_raw.html">← Back to Dashboard</a></p>

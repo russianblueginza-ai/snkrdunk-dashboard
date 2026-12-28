@@ -3,21 +3,60 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>About Me — ギンチャンテック (Gin-Chan Tech)</title>
+<title>About Me — ギンチャンテック Gin-Chan Tech v1.0</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
   :root { --bg: var(--t-bg, var(--t-bg,#14151c)); --border: var(--t-border, var(--t-border,#2b2e3b)); --text: var(--t-text, var(--t-text,#f2efe8));
     --muted: var(--t-muted, var(--t-muted,#8b8d9a)); --accent: var(--t-accent, var(--t-accent,#4fd1c5)); }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--text); font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
-  .about { max-width: 640px; margin: 0 auto; padding: 24px 20px 72px; }
-  .about__back { display: inline-block; padding: 6px 0; color: var(--accent); font-size: 14px; font-weight: 600; text-decoration: none; }
-  .about__back:hover { text-decoration: underline; }
-  .about__logo { display: block; width: min(360px, 80vw); height: auto; margin: 16px auto 28px; }
+  body { overflow-x: hidden; }
+  .arena { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+  .about { position: relative; max-width: 640px; margin: 0 auto; padding: 24px 20px 72px; }
+  .about__back { display: inline-block; padding: 7px 18px; border: 1px solid var(--border); border-radius: 999px; background: var(--bg); color: var(--accent); font-size: 14px; font-weight: 600; text-decoration: none; }
+  .about__back:hover { border-color: var(--accent); }
+  .about__top, .about__foot { margin: 0; text-align: center; }
+  .about__foot { margin-top: 28px; }
+  .about__fx { padding: 6px 12px; border: 1px solid var(--border); border-radius: 999px; background: transparent; color: var(--muted); font: inherit; font-size: 12px; cursor: pointer; }
+  .about__fx:hover { color: var(--text); }
+  .about__hero { display: block; width: min(360px, 80vw); margin: 20px auto 16px; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .about__hero:focus-visible { outline: 2px solid var(--accent); outline-offset: 8px; border-radius: 12px; }
+  .about__logo { display: block; width: 100%; height: auto; }
+  .gin-on .about__hero { animation: idle 3.6s ease-in-out infinite; }
+  .gin-on .about__hero:hover .about__logo { filter: drop-shadow(0 0 14px rgba(125,249,255,.55)); }
+  @keyframes idle { 50% { transform: translateY(-8px); } }
+  .gin-wait .about__logo { opacity: 0; }
+  .about__logo.sendout { animation: sendout .8s cubic-bezier(.2,1.3,.4,1); }
+  @keyframes sendout { 0% { transform: scale(.1); filter: brightness(0) invert(1); } 55% { transform: scale(1.08); filter: brightness(0) invert(1); } 100% { transform: none; filter: brightness(1) invert(0); } }
+  .about__logo.volt { animation: volt .7s linear; }
+  @keyframes volt { 15%, 45%, 75% { transform: translateX(-5px); } 30%, 60%, 90% { transform: translateX(5px); } 40% { filter: brightness(1.9) saturate(1.3); } }
+  .about__logo.tail { animation: tail .7s ease-in-out; }
+  @keyframes tail { 25% { transform: translateX(-26px) rotate(-10deg); } 50% { transform: translateX(34px) rotate(12deg) scale(1.06); } }
+  .about__logo.ambush { animation: ambush .75s ease-in; }
+  @keyframes ambush { 30% { transform: translateY(-34px) scale(.95,1.07); } 55% { transform: translateY(26px) scale(1.14,.86); } 75% { transform: translateY(-6px); } }
+  .about__logo.belly { animation: belly .9s cubic-bezier(.5,0,.3,1.2); }
+  @keyframes belly { 100% { transform: rotate(360deg); } }
+  .about__logo.bulb { animation: bulb .9s linear; }
+  @keyframes bulb { 25%, 45% { filter: brightness(.25); } 70% { filter: brightness(1.7) drop-shadow(0 0 30px #ffe14d); } }
+  .about__say { display: none; }
+  .gin-on .about__say { display: flex; align-items: center; min-height: 62px; margin: 0 auto 26px; max-width: 460px; padding: 12px 18px; border-radius: 10px;
+    border: 3px solid #8b96a6; outline: 3px solid #0d111b; box-shadow: 0 0 0 5px #c3ccd8, 0 10px 30px rgba(0,0,0,.35); background: #f7f9fb; color: #232a38; font-size: 16px; font-weight: 600; }
+  .about__say i { margin-left: auto; padding-left: 10px; font-style: normal; font-size: 12px; color: #d5344f; animation: nudge .9s steps(2) infinite; }
+  @keyframes nudge { 50% { transform: translateY(4px); } }
+  .about__types { display: flex; justify-content: center; gap: 8px; margin: 0 0 24px; }
+  .about__types span { padding: 4px 14px; border-radius: 6px; font-size: 12px; font-weight: 700; color: #1b2130; background: linear-gradient(#cfd8e3, #93a0b2); }
+  .about__types span + span { background: linear-gradient(#ffe873, #f5bd1f); }
+  .about__story { padding: 24px 24px 6px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg); background: color-mix(in srgb, var(--bg) 86%, transparent); }
+  @media (max-width: 760px) { .about__story { padding: 18px 16px 2px; } }
   .about h1 { margin: 0; text-align: center; font-size: 28px; line-height: 1.3; font-weight: 700; }
-  .about__roman { margin: 4px 0 28px; padding-bottom: 28px; border-bottom: 1px solid var(--border); text-align: center; color: var(--muted); font-size: 16px; }
-  .about__text { margin: 0 0 20px; font-size: 16px; line-height: 1.7; }
+  .about__roman { display: flex; justify-content: center; align-items: center; gap: 10px; margin: 6px 0 16px; font-size: 20px; font-weight: 600; }
+  .about__roman span { padding: 2px 9px; border: 1px solid var(--accent); border-radius: 6px; color: var(--accent); font: 600 13px ui-monospace, Consolas, monospace; }
+  .about__text { margin: 0 auto 22px; max-width: 54ch; font-size: 16px; line-height: 1.75; text-align: center; text-wrap: pretty; }
+  .about__text b { color: var(--accent); font-weight: 700; }
+  .about__facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0 0 24px; padding: 0 0 20px; border-bottom: 1px solid var(--border); text-align: center; }
+  .about__facts dt { color: var(--muted); font-size: 12px; }
+  .about__facts dd { margin: 3px 0 0; font-size: 14px; font-weight: 600; line-height: 1.35; }
 </style>
 <link rel="stylesheet" href="custom.css">
 </head>
@@ -348,13 +387,219 @@
 })();
 </script>
 
+<!-- Logo click effect: sparks, then a Poké Ball shuts over the page and opens on the About page.
+     theme.apply() adds this to every page with the logo. Everything is drawn here, no picture files.
+     Switched off with "✨ Effects" on the About page (localStorage ginFx), or by the system's "reduce motion". -->
+<style>
+  .gin-fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 100002; }
+  .gin-ball { position: fixed; inset: 0; z-index: 100001; overflow: hidden; pointer-events: none; }
+  .gin-ball i { position: absolute; left: 0; right: 0; height: 50.5%; transition: transform .28s cubic-bezier(.6,0,.9,.5); }
+  .gin-ball i:nth-child(1) { top: 0; transform: translateY(-102%); border-bottom: 14px solid #0d111b;
+    background: radial-gradient(120% 90% at 28% 12%, #c3ccd8 0, #8b96a6 34%, #566172 78%, #465061 100%); }
+  .gin-ball i:nth-child(2) { bottom: 0; transform: translateY(102%); border-top: 14px solid #0d111b;
+    background: linear-gradient(#e6ebf1, #b9c2cf 70%, #98a3b3); }
+  .gin-ball b { position: absolute; left: 50%; top: 50%; width: 132px; height: 132px; margin: -66px; border-radius: 50%; border: 14px solid #0d111b;
+    background: radial-gradient(circle, #fff 0 34%, #0d111b 35% 41%, #dfe5ec 42%); transform: scale(0); transition: transform .2s cubic-bezier(.3,1.6,.6,1) .16s; }
+  .gin-ball.shut i { transform: none; }
+  .gin-ball.shut b { transform: none; }
+  .gin-ball.now i, .gin-ball.now b { transition: none; }
+  .gin-ball.open i { transition: transform .5s cubic-bezier(.7,0,.2,1); }
+  .gin-ball.open b { transform: scale(0); transition: transform .2s ease-in; }
+  .gin-ball.glow b { box-shadow: 0 0 50px 16px rgba(125,249,255,.85); }
+  .gin-jolt { animation: ginJolt .32s linear; }
+  @keyframes ginJolt { 20% { transform: translate(-3px,1px) rotate(-5deg) scale(1.12); } 45% { transform: translate(3px,-2px) rotate(5deg) scale(1.16); } 70% { transform: translate(-2px,1px) rotate(-3deg) scale(1.1); } }
+</style>
+<script>
+window.ginFx = (function () {
+  var COL = ['#ffe14d', '#fff6b8', '#7df9ff', '#ffffff', '#ff5fa8'], cv, cx, bits = [], raf = 0, last = 0, ball = null, busy = false;
+  function on() {
+    var v = null; try { v = localStorage.getItem('ginFx'); } catch (e) {}
+    return v ? v === 'on' : !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function canvas() {
+    if (!cv) { cv = document.createElement('canvas'); cv.className = 'gin-fx'; cv.setAttribute('aria-hidden', 'true'); cx = cv.getContext('2d'); }
+    if (!cv.isConnected) document.body.appendChild(cv);
+    var d = Math.min(window.devicePixelRatio || 1, 2), w = Math.round(innerWidth * d), h = Math.round(innerHeight * d);
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    cx.setTransform(d, 0, 0, d, 0, 0);
+  }
+  function zig(x1, y1, x2, y2, rough) {   // jagged line between two points
+    var n = Math.max(4, Math.round(Math.hypot(x2 - x1, y2 - y1) / 26)), p = [[x1, y1]], a = Math.atan2(y2 - y1, x2 - x1) + Math.PI / 2;
+    for (var i = 1; i < n; i++) { var o = rnd(-rough, rough); p.push([x1 + (x2 - x1) * i / n + Math.cos(a) * o, y1 + (y2 - y1) * i / n + Math.sin(a) * o]); }
+    p.push([x2, y2]); return p;
+  }
+  function line(c, p, color, w, alpha) {
+    c.beginPath(); p.forEach(function (q, i) { i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]); });
+    c.lineJoin = 'miter'; c.lineCap = 'round';
+    [[w * 5, .14], [w * 2.4, .35], [w, 1]].forEach(function (s, i) { c.globalAlpha = alpha * s[1]; c.lineWidth = s[0]; c.strokeStyle = i === 2 ? '#ffffff' : color; c.stroke(); });
+  }
+  function star(c, x, y, r) {   // the four-pointed sparkle from the logo
+    c.beginPath();
+    for (var i = 0; i < 8; i++) { var a = i * Math.PI / 4, q = i % 2 ? r * .2 : r; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); }
+    c.closePath(); c.fill();
+  }
+  function frame(t) {
+    var dt = Math.min((t - last) / 1000, .04); last = t;
+    cx.clearRect(0, 0, innerWidth, innerHeight);
+    bits = bits.filter(function (b) { return (b.t += dt) < b.max; });
+    bits.forEach(function (b) {
+      if (b.t < 0) return;
+      var k = 1 - b.t / b.max;
+      if (b.kind === 'bolt') { if (b.t > b.next) { b.p = zig(b.x1, b.y1, b.x2, b.y2, b.rough); b.next = b.t + .06; } line(cx, b.p, b.c, b.w, k); return; }
+      cx.globalAlpha = k;
+      if (b.kind === 'ring') { cx.beginPath(); cx.arc(b.x, b.y, b.r * (1 - k * k), 0, 7); cx.lineWidth = 10 * k; cx.strokeStyle = b.c; cx.stroke(); return; }
+      var drag = Math.pow(.06, dt); b.vx *= drag; b.vy = b.vy * drag + 420 * dt; b.x += b.vx * dt; b.y += b.vy * dt;
+      cx.fillStyle = cx.strokeStyle = b.c;
+      if (b.kind === 'star') { star(cx, b.x, b.y, b.w * (.4 + k)); return; }
+      cx.lineWidth = b.w * k + .5; cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(b.x, b.y); cx.lineTo(b.x - b.vx * .045, b.y - b.vy * .045); cx.stroke();
+    });
+    cx.globalAlpha = 1;
+    if (bits.length) raf = requestAnimationFrame(frame); else { raf = 0; cv.remove(); }
+  }
+  function go() { canvas(); if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+  function bolt(x1, y1, x2, y2, o) {
+    o = o || {};
+    bits.push({ kind: 'bolt', x1: x1, y1: y1, x2: x2, y2: y2, c: o.c || '#ffd91a', w: o.w || 2.5, rough: o.rough || 16, t: -(o.wait || 0), max: o.max || .3, next: 0, p: zig(x1, y1, x2, y2, o.rough || 16) }); go();
+  }
+  function burst(x, y, size, n) {
+    n = n || 46;
+    for (var i = 0; i < n; i++) {
+      var a = rnd(0, Math.PI * 2), v = rnd(.3, 1) * size * 7;
+      bits.push({ kind: i % 6 ? 'spark' : 'star', x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, c: COL[i % COL.length], w: i % 6 ? rnd(1.5, 3.2) : rnd(4, 9), t: 0, max: rnd(.3, .75) });
+    }
+    for (i = 0; i < 6; i++) { a = i * Math.PI / 3 + rnd(-.3, .3); bolt(x, y, x + Math.cos(a) * size * rnd(.8, 1.4), y + Math.sin(a) * size * rnd(.8, 1.4), { rough: size * .12, w: 2 }); }
+    bits.push({ kind: 'ring', x: x, y: y, r: size * 1.3, c: '#7df9ff', t: 0, max: .4 }); go();
+  }
+  function makeBall(shut) {
+    clear(); ball = document.createElement('div'); ball.className = 'gin-ball' + (shut ? ' shut now' : ''); ball.setAttribute('aria-hidden', 'true');
+    ball.innerHTML = '<i></i><i></i><b></b>'; document.body.appendChild(ball); return ball;
+  }
+  function clear() { if (ball) ball.remove(); ball = null; busy = false; }
+  function open(done) {
+    if (!ball) return done && done();
+    var b = ball; b.classList.add('glow');
+    setTimeout(function () {
+      burst(innerWidth / 2, innerHeight / 2, 150, 60); b.classList.remove('now', 'shut', 'glow'); b.classList.add('open');
+      if (done) done(); setTimeout(function () { if (ball === b) clear(); }, 560);
+    }, 260);
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('.header__logo-link');
+    if (!a || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || !on()) return;
+    e.preventDefault(); if (busy) return;
+    var r = a.getBoundingClientRect(), b = makeBall(false); busy = true;
+    a.classList.remove('gin-jolt'); void a.offsetWidth; a.classList.add('gin-jolt');
+    burst(r.left + r.width / 2, r.top + r.height / 2, 90);
+    setTimeout(function () { b.classList.add('shut'); }, 200);
+    setTimeout(function () { burst(innerWidth / 2, innerHeight / 2, 130, 40); }, 480);
+    setTimeout(function () { location.href = a.href.split('#')[0] + '#battle'; }, 640);
+    setTimeout(clear, 5000);   // never leave the page covered if the About page doesn't open
+  });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) { clear(); bits = []; } });   // came back with ← Back
+  if (location.hash === '#battle' && /about\.html$/.test(location.pathname)) {   // cover the page before it is first drawn
+    if (on()) makeBall(true);
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  }
+  return { on: on, burst: burst, bolt: bolt, open: open, line: line, zig: zig, star: star, rnd: rnd, arrived: !!ball };
+})();
+</script>
+
+<canvas class="arena" id="arena" aria-hidden="true"></canvas>
 <main class="about">
-  <a class="about__back" href="dashboard.html" onclick="if (history.length > 1) { history.back(); return false; }">← Back</a>
-  <img class="about__logo" src="logo.png" width="720" height="811" alt="Gin-chan, a silver cat with green eyes and a Poké Ball on its collar">
+  <div class="about__top"><a class="about__back" href="dashboard.html" onclick="if (history.length > 1) { history.back(); return false; }">← Back</a>
+</div>
+  <button type="button" class="about__hero" id="hero" title="Attack!"><img class="about__logo" id="gin" src="logo.png" width="720" height="811" alt="Gin-chan, a silver cat with green eyes and a Poké Ball on its collar"></button>
+  <p class="about__say" aria-live="polite"><span id="say"></span><i aria-hidden="true">▼</i></p>
   <h1 lang="ja">ギンチャンテック</h1>
-  <p class="about__roman">Gin-Chan Tech</p>
-  <p class="about__text">Discovered wandering the quiet riverside ward of Sumida, Tokyo: Gin-chan is whispered to be a rare, silver-coated regional variant of Eevee—its plush Russian Blue fur striped like a faint radar sweep and its collar bearing a sleek, steel-gray Poké Ball emblem. Under the mentorship of Trainers Nao and Jordan, this laid-back mascot has evolved from a curious rooftop drifter into a surprisingly fierce battler. With matcha colored eyes that lock onto opponents like a targeting reticle, Gin-chan blends razor-sharp footwork with unpredictable Steel- and Electric-flavored bursts, turning makeshift Tokyo scrimmages into high-voltage showcases.</p>
-  <p class="about__text">Outside of official matches, however, Gin-chan’s battle instincts are completely hijacked by pure, unhinged cat logic. It has a bizarre obsession with "maintaining" the city’s lighting—staring up at light fixtures, batting at switches, and acting as if every flickering light bulb is a personal rival waiting to be swapped out. In the heat of training, it is notorious for launching surprise ankle-ambushes on unsuspecting feet, only to immediately flop onto its back mid-feint and roll around with its belly exposed—a risky psychological tactic that disarms rivals right before Gin-chan strikes again.</p>
+  <p class="about__roman">Gin-Chan Tech <span>v1.0</span></p>
+  <div class="about__types"><span>Steel</span><span>Electric</span></div>
+  <div class="about__story">
+  <dl class="about__facts"><div><dt>Found in</dt><dd>Sumida, Tokyo</dd></div><div><dt>Trainers</dt><dd>Nao and Jordan</dd></div><div><dt>Rival</dt><dd>Flickering light bulbs</dd></div></dl>
+  <p class="about__text"><b>Discovered wandering the quiet riverside ward of Sumida, Tokyo:</b> Gin-chan is whispered to be a rare, silver-coated regional variant of Eevee—its plush Russian Blue fur striped like a faint radar sweep and its collar bearing a sleek, steel-gray Poké Ball emblem. Under the mentorship of Trainers Nao and Jordan, this laid-back mascot has evolved from a curious rooftop drifter into a surprisingly fierce battler. With matcha colored eyes that lock onto opponents like a targeting reticle, Gin-chan blends razor-sharp footwork with unpredictable Steel- and Electric-flavored bursts, turning makeshift Tokyo scrimmages into high-voltage showcases.</p>
+  <p class="about__text"><b>Outside of official matches, however,</b> Gin-chan’s battle instincts are completely hijacked by pure, unhinged cat logic. It has a bizarre obsession with "maintaining" the city’s lighting—staring up at light fixtures, batting at switches, and acting as if every flickering light bulb is a personal rival waiting to be swapped out. In the heat of training, it is notorious for launching surprise ankle-ambushes on unsuspecting feet, only to immediately flop onto its back mid-feint and roll around with its belly exposed—a risky psychological tactic that disarms rivals right before Gin-chan strikes again.</p>
+  </div>
+  <p class="about__foot"><button type="button" class="about__fx" id="fxBtn"></button></p>
 </main>
+<script>
+(function () {
+  var F = window.ginFx, body = document.body, gin = document.getElementById('gin'), hero = document.getElementById('hero'), say = document.getElementById('say'), btn = document.getElementById('fxBtn');
+  if (!F) { btn.hidden = true; return; }
+  var typing = 0, busy = false, turn = 0, rnd = F.rnd;
+  function mid() { var r = gin.getBoundingClientRect(), h = hero.offsetHeight; return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: hero.offsetWidth, h: h }; }
+  function talk(text, then) {
+    clearTimeout(typing); var i = 0;
+    (function next() { say.textContent = text.slice(0, ++i); typing = i < text.length ? setTimeout(next, 24) : then ? setTimeout(then, 850) : 0; })();
+  }
+  function play(cls) { gin.className = 'about__logo'; void gin.offsetWidth; gin.classList.add(cls); }
+  gin.addEventListener('animationend', function () { gin.className = 'about__logo'; });
+
+  // ---- moves: one per click, in turn ----
+  var MOVES = [
+    ['volt', 'Volt Paw', 'It’s super effective!', function (m) {
+      for (var i = 0; i < 4; i++) F.bolt(m.x + rnd(-m.w * .7, m.w * .7), -20, m.x + rnd(-40, 40), m.y, { wait: i * .11, w: 4, rough: 26, max: .35 });
+      setTimeout(function () { F.burst(m.x, m.y, m.w * .45, 60); }, 160); }],
+    ['tail', 'Iron Tail', 'A critical hit!', function (m) {
+      setTimeout(function () { for (var i = -1; i < 2; i++) F.bolt(m.x - m.w * .6, m.y + m.h * .3 + i * 34, m.x + m.w * .6, m.y - m.h * .35 + i * 34, { c: '#b9c8dc', w: 5, rough: 2, max: .35, wait: (i + 1) * .05 }); F.burst(m.x + m.w * .3, m.y - m.h * .1, m.w * .3); }, 260); }],
+    ['ambush', 'Ankle Ambush', 'The foe’s feet never saw it coming!', function (m) { setTimeout(function () { F.burst(m.x, m.y + m.h * .45, m.w * .5, 56); }, 400); }],
+    ['belly', 'Belly Flop Feint', 'The foe let its guard down!', function (m) { setTimeout(function () { F.burst(m.x, m.y, m.w * .4, 40); }, 620); }],
+    ['bulb', 'Bulb Swap', 'The lights are back on!', function (m) { setTimeout(function () { F.burst(m.x, m.y - m.h * .3, m.w * .5, 60); }, 580); }]];
+  hero.addEventListener('click', function () {
+    if (!F.on() || busy) return;
+    var v = MOVES[turn++ % MOVES.length]; busy = true; play(v[0]); v[3](mid());
+    talk('Gin-chan used ' + v[1] + '!', function () { talk(v[2]); }); setTimeout(function () { busy = false; }, 950);
+  });
+
+  // ---- arena behind the page ----
+  var cv = document.getElementById('arena'), c = cv.getContext('2d'), W, H, balls, motes, raf = 0, last = 0, strike = null, nextStrike = 0;
+  function size() {
+    var d = Math.min(window.devicePixelRatio || 1, 1.5), small = innerWidth < 760; W = innerWidth; H = innerHeight;
+    cv.width = Math.round(W * d); cv.height = Math.round(H * d); c.setTransform(d, 0, 0, d, 0, 0);
+    balls = Array.from({ length: small ? 5 : 11 }, function () { return { x: rnd(0, W), y: rnd(0, H), r: rnd(14, small ? 30 : 46), v: rnd(8, 22), a: rnd(0, 6), s: rnd(-.5, .5) }; });
+    motes = Array.from({ length: small ? 26 : 60 }, function (_, i) { return { x: rnd(0, W), y: rnd(0, H), r: rnd(1, 2.6), v: rnd(14, 50), p: rnd(0, 6), c: ['#ffe14d', '#7df9ff', '#ff5fa8'][i % 3], star: i % 5 === 0 }; });
+  }
+  function pokeball(x, y, r, a, alpha) {
+    c.save(); c.translate(x, y); c.rotate(a); c.globalAlpha = alpha; c.strokeStyle = '#b9c8dc'; c.lineWidth = Math.max(1.5, r * .07);
+    c.beginPath(); c.arc(0, 0, r, 0, 7); c.moveTo(-r, 0); c.lineTo(-r * .3, 0); c.moveTo(r * .3, 0); c.lineTo(r, 0); c.moveTo(r * .3, 0); c.arc(0, 0, r * .3, 0, 7); c.moveTo(r * .14, 0); c.arc(0, 0, r * .14, 0, 7); c.stroke();
+    c.globalAlpha = alpha * .8; c.fillStyle = '#b9c8dc'; c.beginPath(); c.arc(0, 0, r, Math.PI, 0); c.arc(0, 0, r * .3, 0, Math.PI, true); c.fill(); c.restore();
+  }
+  function draw(t) {
+    raf = requestAnimationFrame(draw); if (t - last < 30) return;
+    var dt = Math.min((t - last) / 1000, .1), s = t / 1000, r = hero.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height * .45, R = Math.max(W, H) * .8, i, g; last = t;
+    c.globalAlpha = 1; c.clearRect(0, 0, W, H);
+    if (y > -R) {   // light rays and a turning Poké Ball behind Gin-chan
+      g = c.createRadialGradient(x, y, 0, x, y, R); g.addColorStop(0, 'rgba(125,249,255,.20)'); g.addColorStop(.35, 'rgba(110,120,255,.08)'); g.addColorStop(1, 'rgba(110,120,255,0)'); c.fillStyle = g;
+      c.beginPath(); for (i = 0; i < 14; i++) { var a = s * .07 + i * Math.PI / 7; c.moveTo(x, y); c.lineTo(x + Math.cos(a) * R, y + Math.sin(a) * R); c.lineTo(x + Math.cos(a + .2) * R, y + Math.sin(a + .2) * R); } c.fill();
+      pokeball(x, y, r.width * .68, s * .12, .16);
+    }
+    balls.forEach(function (b) { b.y -= b.v * dt; b.a += b.s * dt; if (b.y < -60) { b.y = H + 60; b.x = rnd(0, W); } pokeball(b.x, b.y, b.r, b.a, .15); });
+    motes.forEach(function (m) {
+      m.y -= m.v * dt; if (m.y < -10) { m.y = H + 10; m.x = rnd(0, W); }
+      c.globalAlpha = .35 + .35 * Math.sin(s * 2 + m.p); c.fillStyle = m.c; var mx = m.x + Math.sin(s + m.p) * 12;
+      if (m.star) F.star(c, mx, m.y, m.r * 3); else { c.beginPath(); c.arc(mx, m.y, m.r, 0, 7); c.fill(); }
+    });
+    if (t > nextStrike) {   // a far-off bolt every few seconds, at the sides
+      if (nextStrike) { var left = Math.random() < .5, bx = left ? rnd(0, W * .2) : rnd(W * .8, W), ex = bx + rnd(-60, 60); strike = { t: t, p: F.zig(bx, -10, ex, H * rnd(.45, .8), 24) }; }
+      nextStrike = t + rnd(2600, 5200);
+    }
+    if (strike) { var k = 1 - (t - strike.t) / 420; if (k > 0) F.line(c, strike.p, '#ffd91a', 2, k * .7); else strike = null; }
+    c.globalAlpha = 1;
+  }
+  function set() {
+    var on = F.on(); body.classList.toggle('gin-on', on); btn.textContent = '✨ Effects: ' + (on ? 'on' : 'off'); btn.setAttribute('aria-pressed', on); hero.tabIndex = on ? 0 : -1; hero.style.cursor = on ? '' : 'default'; hero.title = on ? 'Attack!' : '';
+    cancelAnimationFrame(raf); raf = 0; if (on) { size(); raf = requestAnimationFrame(draw); } else c.clearRect(0, 0, cv.width, cv.height);
+  }
+  btn.onclick = function () { try { localStorage.setItem('ginFx', F.on() ? 'off' : 'on'); } catch (e) {} set(); if (F.on()) ready(); };
+  var wide = innerWidth; addEventListener('resize', function () { if (F.on() && (innerWidth !== wide || innerHeight > H)) { wide = innerWidth; size(); } });
+  function ready() { talk('Tap Gin-chan to attack!'); }
+
+  set();
+  if (F.arrived) {   // came through the Poké Ball: wait for the picture, then send Gin-chan out
+    body.classList.add('gin-wait'); var gone = false;
+    var start = function () { if (gone) return; gone = true; F.open(function () { setTimeout(function () { body.classList.remove('gin-wait'); play('sendout'); var m = mid(); F.burst(m.x, m.y, m.w * .5, 70); talk('Go! Gin-chan!', ready); }, 260); }); };
+    if (gin.complete) start(); else { gin.onload = gin.onerror = start; setTimeout(start, 1500); }
+  } else if (F.on()) ready();
+})();
+</script>
 </body>
 </html>

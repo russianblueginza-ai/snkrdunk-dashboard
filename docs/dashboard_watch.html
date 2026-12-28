@@ -611,6 +611,124 @@
 })();
 </script>
 
+<!-- Logo click effect: sparks, then a Poké Ball shuts over the page and opens on the About page.
+     theme.apply() adds this to every page with the logo. Everything is drawn here, no picture files.
+     Switched off with "✨ Effects" on the About page (localStorage ginFx), or by the system's "reduce motion". -->
+<style>
+  .gin-fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 100002; }
+  .gin-ball { position: fixed; inset: 0; z-index: 100001; overflow: hidden; pointer-events: none; }
+  .gin-ball i { position: absolute; left: 0; right: 0; height: 50.5%; transition: transform .28s cubic-bezier(.6,0,.9,.5); }
+  .gin-ball i:nth-child(1) { top: 0; transform: translateY(-102%); border-bottom: 14px solid #0d111b;
+    background: radial-gradient(120% 90% at 28% 12%, #c3ccd8 0, #8b96a6 34%, #566172 78%, #465061 100%); }
+  .gin-ball i:nth-child(2) { bottom: 0; transform: translateY(102%); border-top: 14px solid #0d111b;
+    background: linear-gradient(#e6ebf1, #b9c2cf 70%, #98a3b3); }
+  .gin-ball b { position: absolute; left: 50%; top: 50%; width: 132px; height: 132px; margin: -66px; border-radius: 50%; border: 14px solid #0d111b;
+    background: radial-gradient(circle, #fff 0 34%, #0d111b 35% 41%, #dfe5ec 42%); transform: scale(0); transition: transform .2s cubic-bezier(.3,1.6,.6,1) .16s; }
+  .gin-ball.shut i { transform: none; }
+  .gin-ball.shut b { transform: none; }
+  .gin-ball.now i, .gin-ball.now b { transition: none; }
+  .gin-ball.open i { transition: transform .5s cubic-bezier(.7,0,.2,1); }
+  .gin-ball.open b { transform: scale(0); transition: transform .2s ease-in; }
+  .gin-ball.glow b { box-shadow: 0 0 50px 16px rgba(125,249,255,.85); }
+  .gin-jolt { animation: ginJolt .32s linear; }
+  @keyframes ginJolt { 20% { transform: translate(-3px,1px) rotate(-5deg) scale(1.12); } 45% { transform: translate(3px,-2px) rotate(5deg) scale(1.16); } 70% { transform: translate(-2px,1px) rotate(-3deg) scale(1.1); } }
+</style>
+<script>
+window.ginFx = (function () {
+  var COL = ['#ffe14d', '#fff6b8', '#7df9ff', '#ffffff', '#ff5fa8'], cv, cx, bits = [], raf = 0, last = 0, ball = null, busy = false;
+  function on() {
+    var v = null; try { v = localStorage.getItem('ginFx'); } catch (e) {}
+    return v ? v === 'on' : !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function canvas() {
+    if (!cv) { cv = document.createElement('canvas'); cv.className = 'gin-fx'; cv.setAttribute('aria-hidden', 'true'); cx = cv.getContext('2d'); }
+    if (!cv.isConnected) document.body.appendChild(cv);
+    var d = Math.min(window.devicePixelRatio || 1, 2), w = Math.round(innerWidth * d), h = Math.round(innerHeight * d);
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    cx.setTransform(d, 0, 0, d, 0, 0);
+  }
+  function zig(x1, y1, x2, y2, rough) {   // jagged line between two points
+    var n = Math.max(4, Math.round(Math.hypot(x2 - x1, y2 - y1) / 26)), p = [[x1, y1]], a = Math.atan2(y2 - y1, x2 - x1) + Math.PI / 2;
+    for (var i = 1; i < n; i++) { var o = rnd(-rough, rough); p.push([x1 + (x2 - x1) * i / n + Math.cos(a) * o, y1 + (y2 - y1) * i / n + Math.sin(a) * o]); }
+    p.push([x2, y2]); return p;
+  }
+  function line(c, p, color, w, alpha) {
+    c.beginPath(); p.forEach(function (q, i) { i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]); });
+    c.lineJoin = 'miter'; c.lineCap = 'round';
+    [[w * 5, .14], [w * 2.4, .35], [w, 1]].forEach(function (s, i) { c.globalAlpha = alpha * s[1]; c.lineWidth = s[0]; c.strokeStyle = i === 2 ? '#ffffff' : color; c.stroke(); });
+  }
+  function star(c, x, y, r) {   // the four-pointed sparkle from the logo
+    c.beginPath();
+    for (var i = 0; i < 8; i++) { var a = i * Math.PI / 4, q = i % 2 ? r * .2 : r; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); }
+    c.closePath(); c.fill();
+  }
+  function frame(t) {
+    var dt = Math.min((t - last) / 1000, .04); last = t;
+    cx.clearRect(0, 0, innerWidth, innerHeight);
+    bits = bits.filter(function (b) { return (b.t += dt) < b.max; });
+    bits.forEach(function (b) {
+      if (b.t < 0) return;
+      var k = 1 - b.t / b.max;
+      if (b.kind === 'bolt') { if (b.t > b.next) { b.p = zig(b.x1, b.y1, b.x2, b.y2, b.rough); b.next = b.t + .06; } line(cx, b.p, b.c, b.w, k); return; }
+      cx.globalAlpha = k;
+      if (b.kind === 'ring') { cx.beginPath(); cx.arc(b.x, b.y, b.r * (1 - k * k), 0, 7); cx.lineWidth = 10 * k; cx.strokeStyle = b.c; cx.stroke(); return; }
+      var drag = Math.pow(.06, dt); b.vx *= drag; b.vy = b.vy * drag + 420 * dt; b.x += b.vx * dt; b.y += b.vy * dt;
+      cx.fillStyle = cx.strokeStyle = b.c;
+      if (b.kind === 'star') { star(cx, b.x, b.y, b.w * (.4 + k)); return; }
+      cx.lineWidth = b.w * k + .5; cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(b.x, b.y); cx.lineTo(b.x - b.vx * .045, b.y - b.vy * .045); cx.stroke();
+    });
+    cx.globalAlpha = 1;
+    if (bits.length) raf = requestAnimationFrame(frame); else { raf = 0; cv.remove(); }
+  }
+  function go() { canvas(); if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+  function bolt(x1, y1, x2, y2, o) {
+    o = o || {};
+    bits.push({ kind: 'bolt', x1: x1, y1: y1, x2: x2, y2: y2, c: o.c || '#ffd91a', w: o.w || 2.5, rough: o.rough || 16, t: -(o.wait || 0), max: o.max || .3, next: 0, p: zig(x1, y1, x2, y2, o.rough || 16) }); go();
+  }
+  function burst(x, y, size, n) {
+    n = n || 46;
+    for (var i = 0; i < n; i++) {
+      var a = rnd(0, Math.PI * 2), v = rnd(.3, 1) * size * 7;
+      bits.push({ kind: i % 6 ? 'spark' : 'star', x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, c: COL[i % COL.length], w: i % 6 ? rnd(1.5, 3.2) : rnd(4, 9), t: 0, max: rnd(.3, .75) });
+    }
+    for (i = 0; i < 6; i++) { a = i * Math.PI / 3 + rnd(-.3, .3); bolt(x, y, x + Math.cos(a) * size * rnd(.8, 1.4), y + Math.sin(a) * size * rnd(.8, 1.4), { rough: size * .12, w: 2 }); }
+    bits.push({ kind: 'ring', x: x, y: y, r: size * 1.3, c: '#7df9ff', t: 0, max: .4 }); go();
+  }
+  function makeBall(shut) {
+    clear(); ball = document.createElement('div'); ball.className = 'gin-ball' + (shut ? ' shut now' : ''); ball.setAttribute('aria-hidden', 'true');
+    ball.innerHTML = '<i></i><i></i><b></b>'; document.body.appendChild(ball); return ball;
+  }
+  function clear() { if (ball) ball.remove(); ball = null; busy = false; }
+  function open(done) {
+    if (!ball) return done && done();
+    var b = ball; b.classList.add('glow');
+    setTimeout(function () {
+      burst(innerWidth / 2, innerHeight / 2, 150, 60); b.classList.remove('now', 'shut', 'glow'); b.classList.add('open');
+      if (done) done(); setTimeout(function () { if (ball === b) clear(); }, 560);
+    }, 260);
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('.header__logo-link');
+    if (!a || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || !on()) return;
+    e.preventDefault(); if (busy) return;
+    var r = a.getBoundingClientRect(), b = makeBall(false); busy = true;
+    a.classList.remove('gin-jolt'); void a.offsetWidth; a.classList.add('gin-jolt');
+    burst(r.left + r.width / 2, r.top + r.height / 2, 90);
+    setTimeout(function () { b.classList.add('shut'); }, 200);
+    setTimeout(function () { burst(innerWidth / 2, innerHeight / 2, 130, 40); }, 480);
+    setTimeout(function () { location.href = a.href.split('#')[0] + '#battle'; }, 640);
+    setTimeout(clear, 5000);   // never leave the page covered if the About page doesn't open
+  });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) { clear(); bits = []; } });   // came back with ← Back
+  if (location.hash === '#battle' && /about\.html$/.test(location.pathname)) {   // cover the page before it is first drawn
+    if (on()) makeBall(true);
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  }
+  return { on: on, burst: burst, bolt: bolt, open: open, line: line, zig: zig, star: star, rnd: rnd, arrived: !!ball };
+})();
+</script>
+
 <svg width="0" height="0" style="position:absolute">
   <defs>
     <linearGradient id="foilGrad" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -818,7 +936,7 @@ async function refreshDashboards() {
 }
 </script>
     </div>
-    <div class="updated">Last checked: <span class="updated__time">11:29 PM</span> on 2026-12-28</div>
+    <div class="updated">Last checked: <span class="updated__time">11:34 PM</span> on 2026-12-28</div>
     <a class="edit-link local-only" href="http://127.0.0.1:8971/watch" target="_blank" rel="noopener">✎ Edit watchlist cards &amp; settings</a>
   </div>
 </header>

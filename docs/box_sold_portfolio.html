@@ -845,11 +845,81 @@
 })();
 </script>
 
+<!-- Phone layout (760 px and narrower): a slim header, and the page icons in a bar fixed to the bottom.
+     theme.apply() adds this to every page with a <header> of the dashboards or sold pages, and calls phoneBar() right after </header>.
+     Wider screens are not touched. Without scripts the old header stays. -->
+<style>
+  .pb-bar, .pb-title, .pb-when, .pb-theme { display: none; }
+  @media (max-width: 760px) {
+    html.pb body { padding-top: 12px; padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+    html.pb .wrap { padding-top: 0; padding-bottom: 0; }
+    html.pb body > header, html.pb .wrap > header { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0 10px; margin-bottom: 14px; padding-bottom: 10px; }
+    html.pb header > div, html.pb .header__nav-row { display: contents; }
+    html.pb .header__logo-link { grid-column: 1; grid-row: 1 / 3; }
+    html.pb .header__logo { --logo-height: 52px; }
+    html.pb .pb-title { display: block; grid-column: 2; grid-row: 1; align-self: end; font: 600 19px/1.2 Oswald, Inter, sans-serif; letter-spacing: .03em; color: var(--text); }
+    html.pb header .pb-when { display: inline; font: 400 12px/1.4 Inter, system-ui, sans-serif; color: var(--text-muted); }
+    html.pb header > .pb-when, html.pb .header__right > .pb-when, html.pb header p { grid-column: 2; grid-row: 2; align-self: start; margin: 0; font-size: 12px; }
+    html.pb header:not(:has(.header__logo-link)) > :is(.pb-title, .pb-when) { grid-column: 1 / 3; }   /* sold pages have no logo */
+    html.pb .pb-when b { font-weight: 600; color: var(--foil-teal); }
+    html.pb .pb-theme { display: grid; place-items: center; grid-column: 3; grid-row: 1 / 3; width: 40px; height: 40px; padding: 0; border-radius: 50%; border: 1px solid var(--surface-border); background: var(--surface); font-size: 17px; cursor: pointer; }
+    html.pb header h1, html.pb header .updated, html.pb header .q-updated, html.pb #thBtn, html.pb header a.header__nav-icon-link, html.pb header a.header__sold-link { display: none; }
+    html.pb .header__rebuy-badge { grid-column: 1 / -1; grid-row: 3; justify-self: start; margin-top: 8px; }
+    html.pb .header__refresh-icon-btn { grid-row: 4; margin-top: 8px; }   /* PC only: hidden on the published copy */
+    html.pb .edit-link { grid-column: 1 / -1; grid-row: 5; margin-top: 8px; }
+    html.pb .cmpbar { bottom: calc(84px + env(safe-area-inset-bottom)); }
+    /* below the pop-ups (50 and up), above the page */
+    .pb-bar { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; box-sizing: border-box;
+      padding: 5px max(6px, calc(50% - 240px)) calc(6px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--surface-border); }
+    .pb-bar a { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 5px 0 4px; border-radius: 12px; font: 500 11px/1.2 Inter, system-ui, sans-serif; color: var(--text-muted); text-decoration: none; -webkit-tap-highlight-color: transparent; }
+    .pb-bar img { height: 34px; width: auto; display: block; }
+    .pb-bar a:active { transform: scale(.95); }
+    .pb-bar a.on { color: var(--foil-teal); font-weight: 600; background: color-mix(in srgb, var(--foil-teal) 14%, transparent); }
+  }
+</style>
+<script>
+(function () {
+  var page = decodeURIComponent(location.pathname.split('/').pop()) || 'index.html';
+  if (page === 'index.html') page = 'dashboard.html';
+  var sold = { 'dashboard_raw.html': 'raw_sold_portfolio.html', 'dashboard_box.html': 'box_sold_portfolio.html' }[page] || 'sold_portfolio.html';
+  if (/sold_portfolio\.html$/.test(page)) sold = page;
+  var pages = [['dashboard.html', 'psa10', 'PSA10'], ['dashboard_raw.html', 'raw', 'Raw'], ['dashboard_box.html', 'box', 'Boxes'],
+    ['dashboard_watch.html', 'watchlist', 'Watch'], ['dashboard_quick.html', 'quick', 'Quick'], [sold, 'sold', 'Sold']];
+  var titles = { 'dashboard_watch.html': 'Watchlist', 'dashboard_quick.html': 'Quick list', 'sold_portfolio.html': 'Sold · PSA10', 'raw_sold_portfolio.html': 'Sold · Raw', 'box_sold_portfolio.html': 'Sold · Boxes' };
+  function add(tag, cls, text) { var e = document.createElement(tag); e.className = cls; if (text) e.textContent = text; return e; }
+  document.documentElement.classList.add('pb');
+  var bar = add('nav', 'pb-bar'), title = titles[page] || ''; bar.setAttribute('aria-label', 'Pages');
+  pages.forEach(function (p) {
+    var a = add('a', ''), img = document.createElement('img');
+    a.href = p[0]; img.src = 'data/images/' + p[1] + '-icon.png'; img.alt = ''; img.onerror = function () { img.remove(); };
+    if (p[0] === page) { a.className = 'on'; a.setAttribute('aria-current', 'page'); title = title || p[2]; }
+    a.appendChild(img); a.appendChild(document.createTextNode(p[2])); bar.appendChild(a);
+  });
+  document.body.appendChild(bar);
+  if (page === 'dashboard_quick.html' && matchMedia('(max-width: 760px)').matches) {   // the only page without the title font
+    var f = document.createElement('link'); f.rel = 'stylesheet'; f.href = 'https://fonts.googleapis.com/css2?family=Oswald:wght@600&display=swap'; document.head.appendChild(f);
+  }
+  window.phoneBar = function () {   // the header has just been read
+    var h = document.querySelector('header'); if (!h) return;
+    h.appendChild(add('div', 'pb-title', title));
+    var b = add('button', 'pb-theme', '🎨'); b.type = 'button'; b.title = 'Theme'; b.setAttribute('aria-label', 'Theme');
+    b.onclick = function () { var t = document.getElementById('thBtn'); if (t) t.click(); }; h.appendChild(b);
+    var old = h.querySelector('.updated, .q-updated'); if (!old) return;
+    var time = (old.textContent.match(/\d{1,2}:\d{2} [AP]M/) || [''])[0], d = old.textContent.match(/(\d{4})-(\d\d)-(\d\d)/), now = new Date();
+    if (!time) return;
+    if (d && !(now.getFullYear() === +d[1] && now.getMonth() + 1 === +d[2] && now.getDate() === +d[3]))   // not from today: say which day
+      time = new Date(+d[1], d[2] - 1, +d[3]).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ', ' + time;
+    var w = add('span', 'pb-when', old.classList.contains('q-updated') ? 'Updated ' : 'Checked '); w.appendChild(add('b', '', time)); old.after(w);
+  };
+})();
+</script>
+
 
 <header>
   <h1>SOLD <span>PORTFOLIO</span></h1>
-  <div class="updated">Last checked: <span class="updated__time">1:57 AM</span> on 2026-12-29</div>
+  <div class="updated">Last checked: <span class="updated__time">2:11 AM</span> on 2026-12-29</div>
 </header>
+<script>if (window.phoneBar) phoneBar();</script>
 
 <p style="max-width:1100px;margin:0 auto 20px;"><a class="back-link" href="dashboard_box.html">← Back to Dashboard</a></p>
 

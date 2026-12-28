@@ -1,1 +1,1 @@
-window.NOTIFICATIONS = {"generated_at": "2026-12-28T19:14:01.953578+00:00", "hours": 24.0, "items": []};
+window.NOTIFICATIONS = {"generated_at": "2026-12-28T19:28:44.451814+00:00", "hours": 24.0, "items": [{"id": "7ba1993625aa", "timestamp": "2026-12-28T19:28:25.059040+00:00", "source": "raw", "kind": "added", "card": "マキシの熱血 U", "title": "Added to your raw cards", "text": "No bought price", "link": "dashboard_raw.html#c-_______U"}]};

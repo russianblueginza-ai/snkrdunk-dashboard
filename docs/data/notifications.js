@@ -1,1 +1,1 @@
-window.NOTIFICATIONS = {"generated_at": "2026-12-28T07:15:36.588020+00:00", "hours": 24.0, "items": []};
+window.NOTIFICATIONS = {"generated_at": "2026-12-28T07:52:24.454907+00:00", "hours": 24.0, "items": [{"id": "b8678252b9bd", "key": "spike|psa|Mewtwo VSTAR SAR|27999", "timestamp": "2026-12-28T07:48:40.005320+00:00", "source": "psa", "kind": "spike", "card": "Mewtwo VSTAR SAR", "title": "Spike not confirmed by current listings", "text": "Sold for ¥27,999 but the cheapest listing is ¥25,399 — kept at ¥25,399", "link": "dashboard.html#c-Mewtwo_VSTAR_SAR"}]};

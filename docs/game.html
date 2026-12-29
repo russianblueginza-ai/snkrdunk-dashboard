@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>Gin-chan Arcade</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -15,7 +16,7 @@
   .playing #cv { display: block; }
   .bar { position: fixed; top: 10px; right: 10px; z-index: 3; display: none; gap: 8px; }
   .playing .bar { display: flex; }
-  .bar button { width: 40px; height: 40px; border: 2px solid #0d1b2e; border-radius: 10px; background: #f7f9fb; color: #0d1b2e; font-size: 16px; line-height: 1; }
+  .bar button { width: 40px; height: 40px; border: 2px solid #0d1b2e; border-radius: 10px; background: #f7f9fb; color: #0d1b2e; font-size: 16px; line-height: 1; } .bar #redo, .bar #full { font-size: 23px; font-weight: 700; } @media (max-width: 560px) { .canfs .bar #snd { display: none; } }
   #back { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
   .menu { max-width: 1180px; margin: 0 auto; padding: 26px 18px 48px; }
   .playing .menu { display: none; }
@@ -66,6 +67,8 @@
   .prize .pts { position: relative; margin-top: 4px; font-size: 50px; font-variant-numeric: tabular-nums; color: #fff; text-shadow: 0 0 22px rgba(255,205,80,.8); }
   .prize .cup { display: block; font-size: 16px; font-weight: 800; color: #ffe38a; } .prize .facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 8px; } .prize .facts span { padding: 4px 11px; border-radius: 99px; background: rgba(255,255,255,.12); font-size: 13px; font-weight: 700; } .prize .facts .hot { background: #e0344f; animation: stamp .45s 2.3s both cubic-bezier(.3,1.5,.5,1); } @keyframes stamp { 0% { opacity: 0; transform: scale(3) rotate(-14deg); } }
   .prize .lv { margin-top: 12px; }
+  .lv.two { grid-template-columns: 1fr 1fr; } .lv.two i { white-space: nowrap; font-size: 12px; padding: 2px 9px; }
+  .tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; } .tools button { flex: 1 1 40%; padding: 11px 8px; border: 2px solid #c3ccd8; border-radius: 10px; background: #fff; color: #1b2438; font-size: 14px; font-weight: 700; } .tools button:hover { border-color: #1b2438; }
   .box .row { display: flex; gap: 10px; margin-top: 20px; }
   .box .row button { flex: 1; padding: 13px 10px; border: 0; border-radius: 12px; font-weight: 700; background: #dbe1ea; color: #1b2438; }
   .box .row button:first-child { background: #ffd23d; }
@@ -73,6 +76,11 @@
   @media (min-width: 860px) { .prize { display: grid; grid-template-columns: 1fr 1fr; width: 880px; padding: 0; } #oV { height: 100%; min-height: 470px; } .prize .in { align-self: center; padding: 20px 24px 22px; } }
   @media (max-width: 1000px) {
     .menu { padding: 20px 14px 40px; } #stage { height: 200px; } .games { grid-template-columns: 1fr 1fr; gap: 14px 12px; } .card { padding: 8px 8px 10px; } .card b { font-size: 16px; } .card span { font-size: 13px; } .pb { width: 21px; height: 21px; } .pb::after { inset: 4px; } .card .pb { flex: none; }
+  }
+  /* a phone on its side */
+  @media (max-height: 520px) and (min-width: 560px) {
+    .bar { top: max(8px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); } .over { padding: 10px; } .box { padding: 14px 18px; } .box:not(.prize) { width: min(620px, 100%); } .box h2 { font-size: 24px; } .box .pts { margin-top: 2px; font-size: 32px; } .box p { margin-top: 4px; font-size: 14px; } .tools { flex-wrap: nowrap; margin-top: 10px; } .tools button { flex: 1 1 0; padding: 9px 6px; font-size: 13px; } .box .row { margin-top: 10px; } .box .row button { padding: 11px 10px; } .lv { margin-top: 8px; } .lv:not(.two) { grid-template-columns: repeat(10, 1fr); }
+    .box.prize { display: grid; grid-template-columns: 2fr 3fr; width: min(780px, 100%); padding: 0; } #oV { height: 100%; min-height: 250px; } .prize .in { align-self: center; padding: 12px 16px; } .prize h2 { margin-top: 0; font-size: 22px !important; } .prize .pts { font-size: 32px !important; } .prize .row { margin-top: 8px !important; } .prize .row button { padding: 9px; } .prize .row button:first-child { padding: 10px; } #stage { height: 170px; }
   }
   @media (prefers-reduced-motion: reduce) { .card, .card::after, .say i, .prize, .prize * { animation: none !important; } }
 </style>
@@ -85,11 +93,11 @@
   <p class="say"><span id="say"></span><i aria-hidden="true">▼</i></p>
   <div class="badges" id="badges"></div>
   <div class="games" id="games"></div>
-  <div class="foot"><a class="pill" href="about.html">← Back to Gin-chan</a><button type="button" class="pill" id="sndMenu"></button><button type="button" class="pill" id="shiny" hidden></button></div>
+  <div class="foot"><a class="pill" href="about.html">← Back to Gin-chan</a><button type="button" class="pill" id="sndMenu"></button><button type="button" class="pill" id="fullMenu" hidden></button><button type="button" class="pill" id="shiny" hidden></button></div>
 </div>
 <canvas id="cv"></canvas>
-<div class="bar"><button type="button" id="redo" aria-label="Restart level" hidden>↻</button><button type="button" id="snd" aria-label="Sound"></button><button type="button" id="pause" aria-label="Pause">❚❚</button></div>
-<div class="over" id="over" role="dialog" aria-modal="true" aria-labelledby="oT"><div class="box" id="oX"><canvas id="oV" hidden></canvas><div class="in"><h2 id="oT"></h2><div class="pts" id="oP"></div><p id="oI"></p><div class="lv" id="oL" hidden></div><div class="row"><button type="button" id="oA"></button><button type="button" id="oC" hidden></button><button type="button" id="oB">All games</button></div></div></div></div>
+<div class="bar"><button type="button" id="redo" aria-label="Restart" title="Restart (R)">↻</button><button type="button" id="full" aria-label="Full screen" title="Full screen (F)" hidden>⛶</button><button type="button" id="snd" aria-label="Sound"></button><button type="button" id="pause" aria-label="Pause" title="Pause (P)">❚❚</button></div>
+<div class="over" id="over" role="dialog" aria-modal="true" aria-labelledby="oT"><div class="box" id="oX"><canvas id="oV" hidden></canvas><div class="in"><h2 id="oT"></h2><div class="pts" id="oP"></div><p id="oI"></p><div class="lv" id="oL" hidden></div><div class="tools" id="oR" hidden><button type="button" id="oRe">↻ Restart</button><button type="button" id="oOne" hidden>⏮ From level 1</button><button type="button" id="oSnd"></button><button type="button" id="oFs" hidden></button></div><div class="row"><button type="button" id="oA"></button><button type="button" id="oC" hidden></button><button type="button" id="oB">All games</button></div></div></div></div>
 <script>
 (function () {
   'use strict';
@@ -188,8 +196,8 @@
   }
   function tune(a, gap) { a.forEach(function (f, i) { setTimeout(function () { beep(f, .16); }, i * (gap || 90)); }); }
   var S = { eat: function (n) { beep(520 + Math.min(n || 0, 14) * 40, .1, 'square', 900 + Math.min(n || 0, 14) * 40); }, bad: function () { beep(220, .28, 'sawtooth', 70); }, jump: function () { beep(300, .16, 'square', 640); }, boss: function () { tune([392, 370, 349, 330, 392, 523], 110); }, win: function () { tune([523, 659, 784, 1047, 784, 1047], 110); }, end: function () { tune([440, 392, 330, 262], 150); }, tick: function () { beep(880, .05); } };
-  function sndLabel() { $('snd').textContent = sound ? '🔊' : '🔇'; $('sndMenu').textContent = sound ? '🔊 Sound: on' : '🔇 Sound: off'; }
-  function sndFlip() { sound = !sound; store.set('sound', sound ? '1' : '0'); sndLabel(); S.tick(); } $('snd').onclick = $('sndMenu').onclick = sndFlip; sndLabel();
+  function sndLabel() { $('snd').textContent = sound ? '🔊' : '🔇'; $('sndMenu').textContent = sound ? '🔊 Sound: on' : '🔇 Sound: off'; $('oSnd').textContent = $('sndMenu').textContent; }
+  function sndFlip() { sound = !sound; store.set('sound', sound ? '1' : '0'); sndLabel(); S.tick(); } $('snd').onclick = $('sndMenu').onclick = $('oSnd').onclick = sndFlip; sndLabel();
 
   // ---------- shared game state ----------
   var G = null, P = { x: 0, y: 0, down: false, seen: false }, keys = {}, fx = [], raf = 0, last = 0;
@@ -687,7 +695,7 @@
     function stars(i) { return +store.get('sling.st2.' + i, 0); }
     function picker(fresh) {
       var h = '', got = 0; LEVELS.forEach(function (l, i) { var ok = i <= +store.get('sling.open', 0), z = stars(i); if (z) got++; h += '<button type="button" data-l="' + i + '"' + (ok ? '' : ' disabled') + ' class="' + (i === n ? 'at' : '') + (fresh && i === n ? ' new' : '') + '" aria-label="Level ' + (i + 1) + (ok ? z ? ', ' + METALS[z] + ' ' + CUPS[i][0] : ', no trophy yet' : ', locked') + '"><canvas width="138" height="150"></canvas><i>' + (ok ? i + 1 : '🔒') + '</i></button>'; });
-      $('oL').innerHTML = '<div class="shelf"><span>Trophy shelf</span><span>' + got + ' of ' + LEVELS.length + '</span></div>' + h; $('oL').hidden = false; $('oL').onclick = function (e) { var b = e.target.closest('button'); if (b && !b.disabled) load(+b.dataset.l); };
+      $('oL').innerHTML = '<div class="shelf"><span>Trophy shelf</span><span>' + got + ' of ' + LEVELS.length + '</span></div>' + h; $('oL').classList.remove('two'); $('oL').hidden = false; $('oL').onclick = function (e) { var b = e.target.closest('button'); if (b && !b.disabled) load(+b.dataset.l); };
       $('oL').querySelectorAll('canvas').forEach(function (v, i) { on(v.getContext('2d'), 46, 50, function () { c.scale(3, 3); c.translate(23, 43); c.scale(.38, .38); var z = stars(i); trophy(z === 3 && LEVELS[i].boss ? 4 : z, z ? CUPS[i][1] : '?'); }); });
     }
     function done(won) {
@@ -771,7 +779,7 @@
     function sitting(x, y, h, f, rot) { c.save(); c.translate(x, y); if (rot) c.rotate(rot); gin(0, h * .42, h, f); c.restore(); }
     return {
       how: 'Pick a move below, drag Gin-chan back and let go. Tap while he flies to use the move!', get msgY() { return nb ? 118 : 78; },
-      redo: function () { load(n); }, extra: picker,
+      redo: function () { load(n); }, one: function () { return n > 0 && function () { load(0); }; }, extra: picker,
       down: function (x, y) { if (phase === 'ready') for (var i = 0, q; (q = chip(i)); i++) if (x > q.x - 4 && x < q.x + q.w + 4 && y > q.y - 8 && y < q.y + q.h + 8) { choose(q.k); return; } if (phase === 'ready') from = { x: x, y: y }; else if (phase === 'fly') zoom(); },
       move: function (x, y) { if (from && phase === 'ready') setPull((x - from.x) / s, (y - from.y) / s); },
       lift: function () { if (from && pull && phase === 'ready' && live() && Math.hypot(pull.x, pull.y) > 16 && pull.x < 12) fire(); else if (from) pull = null; from = null; },
@@ -827,9 +835,9 @@
   // ---------- 6. Sumida Scramble ----------
   // Our own side-scrolling jumping game: Gin-chan in a festival coat, from the market to Skytree, morning to night.
   // Units: x to the right, y = 0 is the street and up is negative. Everything that changes lives in Z, so a test bot can save and restore it.
-  function kit() { var g = G; G = { lives: 0 }; try { return Scramble().kit; } finally { G = g; } }
-  function Scramble() {
-    var phone = W < 560, touchy = phone || matchMedia('(pointer: coarse)').matches, s = Math.min(H / 520, W / (phone ? 400 : 700)), VW = W / s, base = H - (phone ? 210 : touchy ? 120 : 74), GOAL = 6500, END = 7300, DECK = 5;
+  function kit() { var g = G; G = { lives: 0 }; try { var r = Street(); r.kit.touch = r.touch; return r.kit; } finally { G = g; } }
+  function Street() {
+    var phone = W < 560, touchy = phone || matchMedia('(pointer: coarse)').matches, low = H < 500 && W > H, s = low ? H / 340 : Math.min(H / 520, W / (phone ? 400 : 700)), VW = W / s, base0 = H - (low ? 58 : phone ? 210 : touchy ? 120 : 74), base = base0, GOAL = 6500, END = 7300, DECK = 5;
     var solid = [], boats = [], fans = [], drums = [], gates = [120], props = [], Z, T = {}, was = false, step = 0, beat = 0, over = false;
     // --- the street plan ---
     function ground(a, b, kind) { solid.push({ x: a, y: 0, w: b - a, h: 400, k: kind || 'street' }); }
@@ -917,7 +925,7 @@
       if (Z.won) { Z.won += dt; if (Z.won > 3 && !over) { over = true; finish(true); } }
     }
     function finish(won) {
-      G.run.won = won; if (!won) { end(false); return; } G.score += G.lives * 500; var st = 1 + (Z.gold === 3 ? 1 : 0) + (Z.got >= STARS * .8 ? 1 : 0); end(true); G.run.cup = { st: st, name: 'FESTIVAL', sign: '祭', title: 'You saved the festival!', cup: ['', 'Bronze', 'Silver', 'Gold'][st] + ' Festival Cup', facts: ['Golden Churu ' + Z.gold + '/3', 'Fish cakes ' + Z.got + '/' + STARS, G.lives + (G.lives === 1 ? ' heart' : ' hearts') + ' left'] };
+      G.run.won = won; if (!won) { end(false); return; } G.score += G.lives * 500; var st = 1 + (Z.gold === 3 ? 1 : 0) + (Z.got >= STARS * .8 ? 1 : 0); stageWon(0, st); G.run.next = function () { stageGo(1); }; end(true); G.run.cup = { st: st, name: 'FESTIVAL', sign: '祭', title: 'You saved the festival!', cup: ['', 'Bronze', 'Silver', 'Gold'][st] + ' Festival Cup', facts: ['Golden Churu ' + Z.gold + '/3', 'Fish cakes ' + Z.got + '/' + STARS, G.lives + (G.lives === 1 ? ' heart' : ' hearts') + ' left'] };
     }
     // an own little festival tune: flute over a drum, faster in the boss fight
     var FLUTE = [74, 0, 76, 79, 81, 0, 79, 76, 74, 0, 71, 74, 76, 0, 0, 0, 79, 0, 81, 83, 86, 0, 83, 81, 79, 76, 79, 81, 74, 0, 0, 0, 83, 83, 0, 81, 79, 0, 76, 79, 81, 0, 86, 83, 81, 0, 0, 0, 74, 76, 79, 76, 74, 0, 71, 69, 71, 0, 74, 76, 74, 0, 0, 0];
@@ -960,17 +968,29 @@
     var DAY = [[0, ['#79c7f2', '#bfe8f7', '#fff3d0'], '#9ccfc4'], [1600, ['#5fb4ec', '#aee3f2', '#ffe9b8'], '#8fc0c9'], [3100, ['#e98a6b', '#ffb98a', '#ffe3a0'], '#b98aa3'], [4900, ['#3a3580', '#9a5a9e', '#ff9d86'], '#4c3f7a'], [6400, ['#0f1442', '#30307c', '#7a4a9e'], '#262a5e'], [9999, ['#0f1442', '#30307c', '#7a4a9e'], '#262a5e']];
     function light(x) { for (var i = 0; DAY[i + 1][0] < x; i++); var a = DAY[i], b = DAY[i + 1], k = clamp((x - a[0]) / (b[0] - a[0]), 0, 1); return { sky: a[1].map(function (q, j) { return mix(q, b[1][j], k); }), town: mix(a[2], b[2], k) }; }
     function btn(x, y, r, sign, lit) { c.globalAlpha = lit ? .95 : .6; c.beginPath(); c.arc(x, y, r, 0, 7); ink(lit ? '#ffd23d' : '#f7f9fb', 4); c.fillStyle = INK; c.save(); c.translate(x, y); if (sign === 'L') c.scale(-1, 1); if (sign === 'J') c.rotate(-Math.PI / 2); c.beginPath(); c.moveTo(-r * .3, -r * .42); c.lineTo(r * .45, 0); c.lineTo(-r * .3, r * .42); c.closePath(); c.fill(); c.restore(); c.globalAlpha = 1; }
-    function pads() { var y = phone ? H - 96 : H - 66, r = phone ? 40 : 36; return { L: [r + 18, y, r], R: [r * 3 + 36, y, r], J: [W - r - 26, y, r + 8] }; }
+    function gachaPic(x, y, on1, t) { c.save(); c.translate(x, y); rr(-17, -26, 34, 26, 4); ink(on1 ? '#ff7fae' : '#9aa3b5', 3); c.beginPath(); c.arc(4, -13, 6, 0, 7); ink('#fff', 2.2); c.beginPath(); c.moveTo(-1, -13); c.lineTo(9, -13); c.stroke(); c.beginPath(); c.arc(0, -40, 17, 0, 7); ink(on1 ? 'rgba(220,245,255,.92)' : 'rgba(180,190,205,.9)', 3); if (on1) ['#ffd23d', '#7df9ff', '#a8ff8a', '#ff9d6b'].forEach(function (col, j) { c.beginPath(); c.arc([-7, 6, -2, 8][j], [-34, -33, -44, -45][j], 5, 0, 7); ink(col, 1.8); }); rr(-11, -60, 22, 6, 3); ink('#ffd23d', 2.4); if (on1) text('!', 0, -70 + Math.sin(t * 6) * 3, 16, '#ffe14d'); c.restore(); }
+    function giftPic(k, x, y, t) { c.save(); c.translate(x, y); if (k === 'churu') { c.scale(.62, .62); ART.churu(); } else if (k === 'heart') heart(0, 0, 13, '#ff5f7e'); else { c.rotate(Math.sin(t * 8) * .2); [-.8, 0, .8].forEach(function (a) { c.save(); c.rotate(a); c.beginPath(); c.ellipse(0, -9, 6, 11, 0, 0, 7); ink('#7fd06a', 2.4); c.restore(); }); } c.restore(); }
+    function hud(far, Z) {   // how far, and what he has found
+      var i;
+      var bw = Math.min(260, W * .5), bx0 = W / 2 - bw / 2, by0 = 58, z1 = clamp(far, 0, 1); if (Z.boss) hpBar('TRAINER NAO', Z.boss.hp / 3); else if (!Z.won) { rr(bx0, by0, bw, 10, 5); ink('#2b3350', 3); if (z1 > .02) { rr(bx0 + 2, by0 + 2, (bw - 4) * z1, 6, 3); c.fillStyle = '#ffd23d'; c.fill(); } c.drawImage(head(''), bx0 + bw * z1 - 13, by0 - 10, 26, 27); }
+      c.save(); c.translate(24, 58); c.scale(1.05, 1.05); cake(0, 0, 0); c.restore(); text(String(Z.got), 44, 64, 18, '#fff', 'left'); for (i = 0; i < 3; i++) { c.save(); c.translate(22 + i * 24, 88); c.scale(.3, .3); c.globalAlpha = i < Z.gold ? 1 : .35; c.drawImage(i < Z.gold ? goldChuru || CHURU : CHURU, -38, -38, 76, 75); c.restore(); }
+      if (touchy) { var o = input(), q = pads(); btn(q.L[0], q.L[1], q.L[2], 'L', o.d < 0); btn(q.R[0], q.R[1], q.R[2], 'R', o.d > 0); btn(q.J[0], q.J[1], q.J[2], 'J', o.j); }
+    }
+    function pads() { var y = phone ? H - 96 : H - (low ? 60 : 66), r = phone ? 40 : low ? 43 : 36; return { L: [r + 18, y, r], R: [r * 3 + 36, y, r], J: [W - r - 26, y, r + 8] }; }
     function input() {
       var o = { d: 0, j: false }, q = pads(), mid = (q.L[0] + q.R[0]) / 2; for (var k in T) { if (T[k].x > W * .55) o.j = true; else o.d = T[k].x < mid ? -1 : 1; }
       if (keys.ArrowLeft || keys.a || keys.A) o.d = -1; if (keys.ArrowRight || keys.d || keys.D) o.d = 1; if (keys[' '] || keys.ArrowUp || keys.w || keys.W || keys.z) o.j = true; return o;
     }
-    function advance(dt, d, j) { Z.t += dt; var press = j && !was; was = j; walk(dt, d, j, press); if (!over) world(dt); solid.forEach(function (q) { if (q.b > 0) q.b -= dt; }); drums.forEach(function (q) { if (q.b > 0) q.b -= dt; }); var want = clamp(Z.p.x - VW * (.42 - .06 * Z.p.face), 0, END - VW); if (Z.boss || Z.won) want = VW >= END - GOAL ? (GOAL + END - VW) / 2 : clamp(clamp((Z.p.x + (Z.boss ? Z.boss.x : Z.p.x)) / 2 - VW / 2, Z.p.x - VW + 70, Z.p.x - 70), GOAL, END - VW); Z.cam += (want - Z.cam) * Math.min(1, dt * 5); }
+    function view(dt) {   // a phone on its side: closer, and the picture follows him up; the boss fight needs more room
+      if (!low) return; var boss = Z.boss || Z.won; s += ((boss ? H / 430 : H / 340) - s) * Math.min(1, dt * 3); VW = W / s; base += (base0 + (boss ? 0 : clamp(H * .56 - base0 - Math.min(0, Z.p.y) * s, 0, 420 * s)) - base) * Math.min(1, dt * 5);
+    }
+    function advance(dt, d, j) { Z.t += dt; var press = j && !was; was = j; walk(dt, d, j, press); if (!over) world(dt); solid.forEach(function (q) { if (q.b > 0) q.b -= dt; }); drums.forEach(function (q) { if (q.b > 0) q.b -= dt; }); var want = clamp(Z.p.x - VW * (.42 - .06 * Z.p.face), low ? -170 : 0, END - VW); if (Z.boss || Z.won) want = VW >= END - GOAL ? (GOAL + END - VW) / 2 : clamp(clamp((Z.p.x + (Z.boss ? Z.boss.x : Z.p.x)) / 2 - VW / 2, Z.p.x - VW + 70, Z.p.x - 70), GOAL, END - VW); Z.cam += (want - Z.cam) * Math.min(1, dt * 5); view(dt); }
+    Z.cam = low ? -170 : 0; view(9);
 
     return {
       how: touchy ? 'Arrows to run, the big button to jump. Bop the robot vacuums!' : 'Arrow keys to run, Space to jump. Bop the robot vacuums!', msgY: 84, winText: 'You saved the festival!',
       touch: function (e, x, y, kind) { if (e.pointerType === 'mouse' && !phone) return; if (kind === 'up') delete T[e.pointerId]; else if (kind === 'down' || T[e.pointerId]) T[e.pointerId] = { x: x, y: y }; },
-      kit: { rays: rays, cat: cat, vacuum: vacuum, cake: cake },
+      kit: { rays: rays, cat: cat, vacuum: vacuum, cake: cake, head: head, lantern: lantern, input: input, gacha: gachaPic, gift: giftPic, hud: hud },
       up: function (dt) { if (over) return; var i = input(), n = Math.max(1, Math.ceil(dt * 120)); for (var k = 0; k < n && !over && !G.cut; k++) advance(dt / n, i.d, i.j); if (!over) music(dt); },
       draw: function () {
         var t = G.t, p = Z.p, L = light(Z.cam + VW * .5), i, night = clamp((Z.cam - 4300) / 1500, 0, 1); sky(L.sky[0], L.sky[1], L.sky[2]); rays(t, W * .72, base - 230 * s, Math.max(W, H), night < .5 ? 'rgba(255,236,170,.2)' : 'rgba(150,170,255,.1)');
@@ -988,10 +1008,10 @@
         solid.forEach(function (q, i) { if (q.x < x1 && q.x + q.w > x0) block(q, i); });
         fans.forEach(function (f) { rr(f.x, -16, f.w, 16, 4); ink('#a9b7c9', 3); c.strokeStyle = INK; c.lineWidth = 3; for (i = 0; i < 6; i++) { c.beginPath(); c.moveTo(f.x + 10 + i * 12, -13); c.lineTo(f.x + 10 + i * 12 + Math.sin(t * 20 + i) * 3, -4); c.stroke(); } c.strokeStyle = 'rgba(255,255,255,.65)'; c.lineWidth = 2.5; for (i = 0; i < 9; i++) { var q = (t * .9 + h1(i)) % 1; c.globalAlpha = Math.sin(q * Math.PI); c.beginPath(); c.moveTo(f.x + 6 + h1(i + 4) * (f.w - 12), -20 - q * f.up); c.lineTo(f.x + 6 + h1(i + 4) * (f.w - 12), -56 - q * f.up); c.stroke(); } c.globalAlpha = 1; });
         gates.forEach(function (x, i) { if (x < x0 - 60 || x > x1 + 60 || !i) return; var lit = Z.gate >= i; c.fillStyle = '#7a5238'; c.fillRect(x - 3, -112, 6, 112); rr(x - 30, -118, 60, 8, 3); ink('#7a5238', 2.6); lantern(x - 19, -92, 14, lit, '銀'); lantern(x + 19, -92, 14, lit, '祭'); });
-        gachas.forEach(function (g, i) { if (g.x < x0 || g.x > x1) return; var on1 = Z.gachas[i]; c.save(); c.translate(g.x, g.y); rr(-17, -26, 34, 26, 4); ink(on1 ? '#ff7fae' : '#9aa3b5', 3); c.beginPath(); c.arc(4, -13, 6, 0, 7); ink('#fff', 2.2); c.beginPath(); c.moveTo(-1, -13); c.lineTo(9, -13); c.stroke(); c.beginPath(); c.arc(0, -40, 17, 0, 7); ink(on1 ? 'rgba(220,245,255,.92)' : 'rgba(180,190,205,.9)', 3); if (on1) ['#ffd23d', '#7df9ff', '#a8ff8a', '#ff9d6b'].forEach(function (col, j) { c.beginPath(); c.arc([-7, 6, -2, 8][j], [-34, -33, -44, -45][j], 5, 0, 7); ink(col, 1.8); }); rr(-11, -60, 22, 6, 3); ink('#ffd23d', 2.4); if (on1) text('!', 0, -70 + Math.sin(t * 6) * 3, 16, '#ffe14d'); c.restore(); });
+        gachas.forEach(function (g, i) { if (g.x > x0 && g.x < x1) gachaPic(g.x, g.y, Z.gachas[i], t); });
         fish.forEach(function (f, i) { if (Z.fish[i] && f.x > x0 && f.x < x1) cake(f.x, f.y + Math.sin(t * 3 + f.x * .02) * 3, t); });
         golds.forEach(function (f, i) { if (!Z.golds[i] || f.x < x0 || f.x > x1) return; c.save(); c.translate(f.x, f.y + Math.sin(t * 2.5) * 4); c.scale(.62, .62); ART.gold(); c.restore(); });
-        Z.gifts.forEach(function (g) { c.save(); c.translate(g.x, g.y - 16); if (g.k === 'churu') { c.scale(.62, .62); ART.churu(); } else if (g.k === 'heart') heart(0, 0, 13, '#ff5f7e'); else { c.rotate(Math.sin(t * 8) * .2); [-.8, 0, .8].forEach(function (a) { c.save(); c.rotate(a); c.beginPath(); c.ellipse(0, -9, 6, 11, 0, 0, 7); ink('#7fd06a', 2.4); c.restore(); }); } c.restore(); });
+        Z.gifts.forEach(function (g) { giftPic(g.k, g.x, g.y - 16, t); });
         Z.vacs.forEach(function (v) { if (!v.gone && v.x > x0 && v.x < x1) vacuum(v, t); });
         if (x1 > GOAL) { drums.forEach(function (d) { var b = d.b > 0 ? 6 : 0; c.beginPath(); c.moveTo(d.x - 26, -30 + b); c.quadraticCurveTo(d.x - 36, -15, d.x - 26, 0); c.lineTo(d.x + 26, 0); c.quadraticCurveTo(d.x + 36, -15, d.x + 26, -30 + b); c.closePath(); ink('#a8432f', 3); c.beginPath(); c.ellipse(d.x, -30 + b, 27, 7, 0, 0, 7); ink('#fff1d6', 3); c.fillStyle = '#ffd23d'; [-20, -7, 7, 20].forEach(function (q) { c.beginPath(); c.arc(d.x + q, -19 + b * .5, 2.6, 0, 7); c.fill(); }); if (Z.boss) text('▲', d.x, -46 + Math.sin(t * 6) * 4, 16, '#ffe14d'); }); }
         var b = Z.boss || (Z.fall && { x: Z.fall.x, y: Math.min(-20, Z.fall.y + Z.won * Z.won * 260), hit: 1, dead: 1 }); if (b) { c.save(); c.translate(b.x, b.y); if (b.hit > 0) c.rotate(Math.sin(t * 40) * .05); nao(0, -18, 108, { rot: Math.sin(t * 2) * .03 }); c.strokeStyle = '#7a5238'; c.lineWidth = 5; [-46, 46].forEach(function (q) { c.beginPath(); c.moveTo(q, -20); c.lineTo(q, -70); c.stroke(); lantern(q, -58, 12, 1); }); rr(-60, -22, 120, 26, 8); ink('#5b49a8', 3.2); c.fillStyle = '#ffd23d'; for (i = -48; i < 50; i += 24) { c.beginPath(); c.moveTo(i, -14); c.lineTo(i + 7, -8); c.lineTo(i, -2); c.lineTo(i - 7, -8); c.fill(); } [-34, 0, 34].forEach(function (q) { c.beginPath(); c.ellipse(q, 16 + Math.sin(t * 5 + q) * 2, 14, 17, 0, 0, 7); ink(['#ff9dc4', '#7fd4ff', '#ffe07a'][(q + 34) / 34], 2.6); }); c.restore(); }
@@ -999,26 +1019,218 @@
         if (!(p.safe > 0 && Math.sin(t * 40) > .3 && fxOn)) { if (p.nip > 0) for (i = 5; i > 0; i--) { c.globalAlpha = .22; c.fillStyle = 'hsl(' + (t * 400 + i * 45) % 360 + ',95%,65%)'; c.beginPath(); c.ellipse(p.x - p.vx * i * .022, p.y - 24 - p.vy * i * .022, 24, 27, 0, 0, 7); c.fill(); } c.globalAlpha = 1; if (p.on) { c.fillStyle = 'rgba(0,0,0,.22)'; c.beginPath(); c.ellipse(p.x, p.y + 1, wd(p) + 4, 4, 0, 0, 7); c.fill(); }
           cat(p.x, p.y, p.big, { face: p.face, run: p.x * .075, go: Math.min(1, Math.abs(p.vx) / 150), air: !p.on, t: t, lean: p.wall && !p.on ? 0 : clamp(p.vx / 2600, -.1, .1) * p.face, sq: p.on ? 1 + Math.sin(t * 5) * .012 : 1 + clamp(-p.vy / 5000, -.06, .09), f: G.face || (p.nip > 0 ? 'happy' : !p.on && p.vy < 0 ? 'open' : '') }); }
         c.restore();
-        // how far, and what he has found
-        var bw = Math.min(260, W * .5), bx0 = W / 2 - bw / 2, by0 = 58, z1 = clamp(p.x / GOAL, 0, 1); if (Z.boss) hpBar('TRAINER NAO', Z.boss.hp / 3); else if (!Z.won) { rr(bx0, by0, bw, 10, 5); ink('#2b3350', 3); if (z1 > .02) { rr(bx0 + 2, by0 + 2, (bw - 4) * z1, 6, 3); c.fillStyle = '#ffd23d'; c.fill(); } c.drawImage(head(''), bx0 + bw * z1 - 13, by0 - 10, 26, 27); }
-        c.save(); c.translate(24, 58); c.scale(1.05, 1.05); cake(0, 0, 0); c.restore(); text(String(Z.got), 44, 64, 18, '#fff', 'left'); for (i = 0; i < 3; i++) { c.save(); c.translate(22 + i * 24, 88); c.scale(.3, .3); c.globalAlpha = i < Z.gold ? 1 : .35; c.drawImage(i < Z.gold ? goldChuru || CHURU : CHURU, -38, -38, 76, 75); c.restore(); }
-        if (touchy) { var o = input(), q = pads(); btn(q.L[0], q.L[1], q.L[2], 'L', o.d < 0); btn(q.R[0], q.R[1], q.R[2], 'R', o.d > 0); btn(q.J[0], q.J[1], q.J[2], 'J', o.j); }
+        hud(p.x / GOAL, Z);
+      }
+    };
+  }
+
+  // ---------- Sumida Scramble: its levels ----------
+  var STAGES = [{ name: 'Festival', sign: '祭' }, { name: 'River dive', sign: '泳' }];
+  function stageAt() { return clamp(+store.get('scramble.at', 0) || 0, 0, STAGES.length - 1); }
+  function stageStars(i) { return +store.get('scramble.st.' + i, 0); }
+  function stageWon(i, st) { if (st > stageStars(i)) store.set('scramble.st.' + i, st); }
+  function stageGo(i) { store.set('scramble.at', i); start(G.i); }
+  function stagePick() {
+    $('oL').innerHTML = '<div class="shelf"><span>Levels</span><span>' + STAGES.filter(function (q, i) { return stageStars(i); }).length + ' of ' + STAGES.length + ' trophies</span></div>' + STAGES.map(function (q, i) { var z = stageStars(i); return '<button type="button" data-l="' + i + '" class="' + (i === stageAt() ? 'at' : '') + '" aria-label="Level ' + (i + 1) + ', ' + q.name + (z ? ', ' + METALS[z] + ' trophy' : ', no trophy yet') + '"><canvas width="138" height="150"></canvas><i>' + (i + 1) + ' ' + q.name + '</i></button>'; }).join('');
+    $('oL').classList.add('two'); $('oL').hidden = false; $('oL').onclick = function (e) { var b = e.target.closest('button'); if (b) stageGo(+b.dataset.l); };
+    $('oL').querySelectorAll('canvas').forEach(function (v, i) { on(v.getContext('2d'), 46, 50, function () { c.scale(3, 3); c.translate(23, 43); c.scale(.38, .38); var z = stageStars(i); trophy(z, z ? STAGES[i].sign : '?'); }); });
+  }
+  function Scramble() {
+    if (store.get('nao.scramble', '') === '1' && !stageStars(0) && !stageStars(1)) store.set('scramble.st.0', 1);   // won before there were levels
+    var r = stageAt() ? Dive() : Street(); r.extra = r.pick = stagePick; return r;
+  }
+  // Gin-chan swimming: festival coat, glass diving bowl. x, y = his middle
+  function swimmer(D, x, y, big, o) {
+    var fur = isShiny() ? '#d6b04e' : '#8f9aa6', k = big ? 1.4 : 1, t = o.t || 0, kick = o.kick || 0, i; c.save(); c.translate(x, y); c.scale(k * (o.face < 0 ? -1 : 1), k); c.rotate(o.tilt || 0); c.lineCap = 'round';
+    [[9, INK], [5, fur]].forEach(function (q) { c.lineWidth = q[0]; c.strokeStyle = q[1]; c.beginPath(); c.moveTo(-20, 3); c.bezierCurveTo(-30, -2, -34, -12 + Math.sin(t * 4) * 6, -44, -7 + Math.sin(t * 4 + 1) * 6); c.stroke(); });
+    [-1, 1].forEach(function (q) { var a = Math.sin(t * (6 + kick * 14) + (q > 0 ? Math.PI : 0)) * (4 + kick * 5); [[11, INK], [6.5, fur]].forEach(function (z) { c.lineWidth = z[0]; c.strokeStyle = z[1]; c.beginPath(); c.moveTo(-15, 8); c.lineTo(-30, 10 + a); c.stroke(); }); });
+    c.beginPath(); c.moveTo(-22, 1); c.quadraticCurveTo(-8, -6, 8, 0); c.lineTo(8, 15); c.quadraticCurveTo(-8, 18, -22, 13); c.closePath(); ink('#2f5fc4', 2.6); c.fillStyle = '#fff'; for (i = 0; i < 3; i++) { c.beginPath(); c.moveTo(-20.5, 2 + i * 4); c.lineTo(-15, 4 + i * 4); c.lineTo(-20.5, 6 + i * 4); c.fill(); } c.lineWidth = 3.4; c.strokeStyle = '#ffd23d'; c.beginPath(); c.moveTo(-8, -1); c.lineTo(-4, 15); c.stroke();
+    var a1 = Math.sin(t * (4 + kick * 14)) * .7 + .9; [[9.5, INK], [5.5, '#2f5fc4']].forEach(function (z) { c.lineWidth = z[0]; c.strokeStyle = z[1]; c.beginPath(); c.moveTo(0, 10); c.lineTo(Math.cos(a1) * 13, 10 + Math.sin(a1) * 11); c.stroke(); }); c.beginPath(); c.arc(Math.cos(a1) * 14, 10 + Math.sin(a1) * 12, 3.6, 0, 7); ink(fur, 1.8);
+    c.drawImage(D.head(o.f || ''), -5, -27, 40, 42); rr(3, 14, 24, 7, 3); ink('#e8b33a', 2.4); c.beginPath(); c.arc(15, -6, 26, 0, 7); c.fillStyle = 'rgba(190,240,255,.2)'; c.fill(); c.lineWidth = 2.6; c.strokeStyle = 'rgba(235,252,255,.9)'; c.stroke(); c.lineWidth = 4; c.beginPath(); c.arc(15, -6, 20, -2.6, -1.9); c.stroke(); c.restore();
+  }
+  function subvac(x, y, d, t, off) {   // a robot vacuum that learned to dive
+    c.save(); c.translate(x, y); c.scale(d, 1); if (off) { c.globalAlpha = Math.min(1, off * 3); c.rotate((.6 - off) * 4); } var i;
+    c.beginPath(); c.ellipse(-31, 0, 4, Math.abs(Math.sin(t * 16)) * 13 + 2, 0, 0, 7); ink('#ffd23d', 2.2); c.fillStyle = INK; c.fillRect(-30, -3, 9, 6); c.beginPath(); c.moveTo(-8, 10); c.lineTo(-18, 20); c.lineTo(2, 12); c.closePath(); ink('#5dc6b8', 2.4);
+    rr(-24, -14, 48, 28, 14); ink('#eef3f8', 2.8); c.fillStyle = '#aebace'; c.fillRect(-15, 6, 30, 3); c.beginPath(); c.arc(-2, -14, 9, Math.PI, 0); c.closePath(); ink('#5dc6b8', 2.6); c.beginPath(); c.arc(-15, -6, 2.6, 0, 7); c.fillStyle = Math.sin(t * 9) > 0 ? '#ff5f6e' : '#7a2430'; c.fill();
+    rr(-7, -9, 28, 12, 6); c.fillStyle = '#1c2742'; c.fill(); c.strokeStyle = '#ffb52e'; c.lineWidth = 2.6; c.lineCap = 'round'; c.beginPath(); if (off) [1, 13].forEach(function (q) { c.moveTo(q - 2.5, -5.5); c.lineTo(q + 2.5, -.5); c.moveTo(q + 2.5, -5.5); c.lineTo(q - 2.5, -.5); }); else { c.moveTo(-2, -6); c.lineTo(4, -2); c.moveTo(16, -6); c.lineTo(10, -2); } c.stroke(); c.restore();
+  }
+  function bub(x, y, r, a) { c.globalAlpha = a; c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = 'rgba(200,244,255,.3)'; c.fill(); c.lineWidth = 1.8; c.strokeStyle = '#e6fbff'; c.stroke(); c.beginPath(); c.arc(x - r * .35, y - r * .35, r * .22, 0, 7); c.fillStyle = '#fff'; c.fill(); c.globalAlpha = 1; }
+
+  // Level 2, under the Sumida River: he swims. Holding jump rises, letting go sinks, and he needs air (bubbles, or the surface).
+  // Units as in level 1: y = 0 is the riverbed, the water ends at -TOP. His x, y is his middle here. Everything that changes lives in Z.
+  function Dive() {
+    var D = kit(), phone = W < 560, touchy = phone || matchMedia('(pointer: coarse)').matches, low = H < 500 && W > H, s = low ? H / 340 : Math.min(H / 520, W / (phone ? 400 : 700)), VW = W / s, base0 = H - (low ? 36 : phone ? 210 : touchy ? 72 : 44), base = base0, TOP = 360, GOAL = 5500, END = 6300, MID = (GOAL + END) / 2, AIR = 17;
+    var solid = [], subs = [], fish = [], golds = [], gachas = [], vents = [], pumps = [], flows = [], gates = [120], jets = [MID - 215, MID + 215], Z, was = false, step = 0, beat = 0, over = false;
+    // --- the river plan ---
+    function box(x, y, w, h, k) { solid.push({ x: x, y: y, w: w, h: h, k: k }); }
+    function rock(x, w, up) { box(x, -up, w, up, 'rock'); } function wood(x, up, w, h) { box(x, -up, w, h, 'wood'); } function hang(x, w, low) { box(x, -TOP - 30, w, TOP + 30 - low, 'stone'); } function pillar(x, w, up) { box(x, -up, w, up, 'stone'); }
+    function keg(x, n) { for (var i = 0; i < n; i++) box(x, -36 * (i + 1), 40, 36, 'keg'); }
+    function arc(x, n, up, bow) { for (var i = 0; i < n; i++) fish.push({ x: x + i * 36, y: -up - (bow || 0) * Math.sin(Math.PI * i / Math.max(1, n - 1)) }); }
+    function across(up, a, b, ph) { subs.push({ m: 'h', y: -up, a: a, b: b, ph: ph || 0, w: 124 / (b - a) }); } function upDown(x, a, b, ph) { subs.push({ m: 'v', x: x, a: a, b: b, ph: ph || 0, w: 150 / (b - a) }); }
+    function gacha(x, up, gift) { gachas.push({ x: x, y: -up, gift: gift }); } function vent(x, up) { vents.push({ x: x, y: -(up || 0) }); }
+    function pump(x, ph) { pumps.push({ x: x, ph: ph || 0 }); box(x - 26, -38, 52, 38, 'pump'); }
+    // 1. off the pier
+    arc(290, 5, 170, 60); keg(560, 2); across(150, 620, 880); arc(660, 5, 250); rock(960, 110, 90); gacha(1015, 90, 'churu'); arc(1100, 3, 150, 20); gates.push(1190);
+    // 2. the sunken party boat: over the roof, or through it
+    wood(1360, 190, 800, 16); wood(1540, 84, 20, 84); wood(1760, 174, 20, 92); wood(1980, 84, 20, 84); arc(1420, 3, 60); across(120, 1585, 1740); vent(1850); golds.push({ x: 1905, y: -46 }); arc(2030, 4, 80); across(270, 1450, 1720); across(300, 1820, 2120, 2); arc(1480, 6, 240); arc(1880, 5, 240); gacha(2235, 0, 'heart'); gates.push(2310);
+    // 3. the old waterworks: no surface here
+    hang(2450, 1210, 285); pillar(2620, 56, 110); vent(2745); hang(2830, 56, 145); arc(2846, 1, 70); pump(2930); pillar(3010, 56, 140); arc(3020, 2, 200); upDown(3125, 60, 235); vent(3180); hang(3230, 56, 140); arc(3236, 2, 80); pump(3345, 1.6); pillar(3420, 50, 110); vent(3500); flows.push({ x: 3480, y: -285, w: 170, h: 100, v: -118 }); golds.push({ x: 3615, y: -238 }); arc(3530, 4, 60); gates.push(3730);
+    // 4. the night of the floating lanterns
+    flows.push({ x: 3850, y: -300, w: 420, h: 80, v: 130 }); arc(3880, 11, 260); upDown(4000, 60, 210); upDown(4170, 60, 210, 2); gacha(4090, 0, 'churu'); rock(4330, 90, 170); wood(4480, 136, 210, 16); rock(4690, 60, 150); golds.push({ x: 4640, y: -54 }); across(62, 4500, 4660); vent(4455); arc(4500, 5, 200, 30); gacha(4850, 0, 'nip'); across(130, 4930, 5160); across(240, 4960, 5200, 2); upDown(5250, 70, 260); pump(5060, .8); arc(4930, 7, 185); gacha(5350, 0, 'heart'); gates.push(5420);
+    // 5. under Nao's swan boat
+    var LOTS = fish.length;
+
+    function fresh() { return { t: 0, p: { x: 120, y: -TOP + 30, vx: 60, vy: 120, face: 1, big: 0, nip: 0, safe: 0, lock: 0, kick: 0, air: 1, on: false }, gate: 0, cam: 0, fish: fish.map(function () { return 1; }), golds: golds.map(function () { return 1; }), got: 0, gold: 0, subs: subs.map(function () { return { off: 0, gone: 0 }; }), gachas: gachas.map(function () { return 1; }), gifts: [], balls: [], scoop: null, boss: null, won: 0, chain: 0, chainT: 0, low: 0 }; }
+    Z = fresh(); G.lives = 3;
+    function wd(p) { return p.big ? 23 : 17; } function ht(p) { return p.big ? 21 : 15; }
+    function sx(x) { return (x - Z.cam) * s; } function sy(y) { return base + y * s; }
+    function subAt(v, t) { var q = Math.sin(t * v.w + v.ph), d = Math.cos(t * v.w + v.ph) > 0 ? 1 : -1; return v.m === 'h' ? { x: (v.a + v.b) / 2 + q * (v.b - v.a - 44) / 2, y: v.y, d: d } : { x: v.x, y: -(v.a + v.b) / 2 - q * (v.b - v.a) / 2, d: Z.p.x > v.x ? 1 : -1 }; }
+    function pumpOn(q, t) { var k = (t + q.ph) % 3.6; return k < 1.7 ? 1 : k > 3 ? .5 : 0; }   // .5: about to start
+    function ouch(air) {
+      var p = Z.p; if (Z.won || (!air && (p.safe > 0 || p.nip > 0))) return;
+      if (!air && p.big) { p.big = 0; p.safe = 1.6; G.shake = .2; beep(300, .3, 'triangle', 120, .07); pop(sx(p.x), sy(p.y - 50), 'Phew!', '#fff'); return; }
+      G.lives--; G.shake = .3; S.bad(); face('hurt', .8); bits(sx(p.x), sy(p.y), 14, ['#bff3ff', '#fff']); if (G.lives <= 0) { over = true; finish(false); return; }
+      p.safe = 1.8; if (air) { p.air = .7; pop(sx(p.x), sy(p.y - 50), 'Out of air!', '#9ff0ff'); } else { p.vx = -p.face * 200; p.lock = .3; }
+    }
+    function swim(dt, dir, hold, press, down) {
+      var p = Z.p, w1 = wd(p), h2 = ht(p), top = p.nip > 0 ? 300 : 200, fx1 = 0, fy1 = 0, list; p.lock = Math.max(0, p.lock - dt); p.safe = Math.max(0, p.safe - dt); p.nip = Math.max(0, p.nip - dt); p.kick = Math.max(0, p.kick - dt * 2.5);
+      if (p.lock <= 0) { var acc = (dir ? 780 : 380) * dt; p.vx += clamp(dir * top - p.vx, -acc, acc); if (dir) p.face = dir; }
+      if (press) { p.vy = Math.min(p.vy, -165); p.kick = 1; beep(210, .13, 'sine', 420, .06); } if (hold) p.kick = Math.max(p.kick, .45);
+      var goal = hold ? (p.nip > 0 ? -290 : -205) : down ? 250 : 112, a2 = (hold || down ? 950 : 460) * dt; p.vy += clamp(goal - p.vy, -a2, a2);
+      if (Z.boss || Z.won) jets.forEach(function (x) { if (Math.abs(p.x - x) < 40) p.vy = Math.max(-450, p.vy - 2700 * dt); });
+      flows.forEach(function (f) { if (p.x > f.x && p.x < f.x + f.w && p.y > f.y && p.y < f.y + f.h) fx1 += f.v; });
+      pumps.forEach(function (q) { var dx = p.x - q.x, up = -38 - p.y; if (pumpOn(q, Z.t) !== 1 || Math.abs(dx) > 62 || up < 0 || up > 200) return; fy1 += 125 * (1 - up / 320); fx1 -= dx * .9; if (Math.abs(dx) < 34 && up < h2 + 7) ouch(); });
+      list = solid.filter(function (q) { return q.x < p.x + 200 && q.x + q.w > p.x - 200; });
+      p.x += (p.vx + fx1) * dt; list.forEach(function (q) { if (p.y + h2 <= q.y + 1 || p.y - h2 >= q.y + q.h - 1 || p.x + w1 <= q.x || p.x - w1 >= q.x + q.w) return; p.x = p.x < q.x + q.w / 2 ? q.x - w1 : q.x + q.w + w1; p.vx = 0; });
+      p.y += (p.vy + fy1) * dt; p.on = false; list.forEach(function (q) { if (p.x + w1 <= q.x + 1 || p.x - w1 >= q.x + q.w - 1 || p.y + h2 <= q.y || p.y - h2 >= q.y + q.h) return; if (p.y < q.y + q.h / 2) { p.y = q.y - h2; p.on = true; } else p.y = q.y + q.h + h2; p.vy = 0; });
+      if (p.y + h2 > 0) { p.y = -h2; p.vy = Math.min(0, p.vy); p.on = true; } if (p.y < -TOP + 10) { p.y = -TOP + 10; p.vy = Math.max(0, p.vy); }
+      p.x = clamp(p.x, Z.boss || p.x > GOAL + 40 ? GOAL + 24 : 20, END - 24);
+      // air
+      var fill = p.y < -TOP + 24 || vents.some(function (v) { return Math.abs(p.x - v.x) < 38 && p.y < v.y; }) || ((Z.boss || Z.won) && jets.some(function (x) { return Math.abs(p.x - x) < 40; })) || p.nip > 0; p.air = clamp(p.air + dt * (fill ? .9 : -1 / AIR), 0, 1);
+      if (p.air < .3 && !Z.won) { Z.low -= dt; if (Z.low <= 0) { Z.low = p.air < .15 ? .35 : .7; beep(740, .07, 'sine', 560, .06); } } if (p.air <= 0 && !over) ouch(true);
+    }
+    function give(k, x, y) {
+      var p = Z.p; if (k === 'churu') { p.big = 1; p.safe = .5; pop(sx(x), sy(y - 40), 'BIG Gin-chan!', '#ffe14d'); tune([392, 494, 587, 784], 70); } else if (k === 'nip') { p.nip = 7; pop(sx(x), sy(y - 40), 'ZOOMIES!', '#a8ff8a'); tune([784, 880, 988, 1175, 1319], 55); } else { G.lives = Math.min(3, G.lives + 1); G.score += 200; pop(sx(x), sy(y - 40), '+1 heart', '#ff9db8'); tune([523, 784], 90); } face('happy', 1);
+    }
+    function world(dt) {
+      var p = Z.p, w1 = wd(p), h2 = ht(p); Z.chainT -= dt; if (Z.chainT <= 0) Z.chain = 0;
+      Z.fish.forEach(function (on, i) { var f = fish[i]; if (on && Math.abs(f.x - p.x) < w1 + 15 && Math.abs(f.y - p.y) < h2 + 17) { Z.fish[i] = 0; Z.got++; G.score += 10; beep(880 + (Z.got % 6) * 70, .07, 'sine', 1300 + (Z.got % 6) * 70, .06); bits(sx(f.x), sy(f.y), 4, ['#ffe14d', '#fff'], 120); } });
+      Z.golds.forEach(function (on, i) { var f = golds[i]; if (on && Math.abs(f.x - p.x) < w1 + 22 && Math.abs(f.y - p.y) < h2 + 22) { Z.golds[i] = 0; Z.gold++; G.score += 500; tune([659, 880, 1109, 1319, 1760], 65); pop(sx(f.x), sy(f.y - 20), 'Golden Churu ' + Z.gold + '/3', '#ffe14d'); bits(sx(f.x), sy(f.y), 24); face('happy', 1); } });
+      gates.forEach(function (x, i) { if (i > Z.gate && p.x > x) { Z.gate = i; G.score += 100; var up = G.lives < 3; if (up) G.lives++; p.air = 1; tune([587, 784, 988], 80); pop(sx(x), sy(-140), up ? 'Gate lit! +1 heart' : 'Lantern gate lit!', '#ffd98a'); if (i === 2) say('The old waterworks: breathe in the bubbles!', 2.6); } });
+      gachas.forEach(function (g, i) { if (Z.gachas[i] && Math.abs(g.x - p.x) < w1 + 17 && p.y + h2 > g.y - 60 && p.y < g.y) { Z.gachas[i] = 0; p.vy = -170; tune([660, 990, 1320], 60); Z.gifts.push({ k: g.gift, x: g.x, y: g.y - 60, t: 0 }); bits(sx(g.x), sy(g.y - 50), 12); } });
+      Z.gifts = Z.gifts.filter(function (g) { g.t += dt; g.y = Math.max(-TOP + 60, g.y - 34 * dt); if (g.t > .45 && Math.abs(g.x + Math.sin(g.t * 2) * 14 - p.x) < w1 + 18 && Math.abs(g.y - p.y) < h2 + 18) { give(g.k, g.x, g.y); return false; } return g.t < 16; });
+      Z.subs.forEach(function (v, i) {
+        if (v.off) { v.off -= dt; if (v.off <= 0) { v.off = 0; v.gone = 1; } return; } if (v.gone) return; var q = subAt(subs[i], Z.t); if (Math.abs(q.x - p.x) > w1 + 19 || Math.abs(q.y - p.y) > h2 + 13) return;
+        if (p.nip > 0 || (p.vy > 25 && p.y < q.y - 11)) { Z.chain++; Z.chainT = 3; var n = Math.min(8, Z.chain) * 50; G.score += n; v.off = .6; v.x = q.x; v.y = q.y; v.d = q.d; if (p.nip <= 0) { p.vy = -210; p.kick = 1; } pop(sx(q.x), sy(q.y - 34), '+' + n + (Z.chain > 1 ? '  ×' + Z.chain : ''), '#ffe14d'); beep(240 + Z.chain * 60, .16, 'square', 90, .04); bits(sx(q.x), sy(q.y), 14, ['#cfd6e4', '#fff', '#9ff0ff']); G.shake = .08; } else ouch();
+      });
+      // Trainer Nao in her swan boat
+      if (!Z.boss && !Z.won && p.x > GOAL + 90) { Z.boss = { x: MID, hp: 3, t: 0, thr: 2, hit: 0, n: 0 }; naoComes('You can’t reach me up here!'); return; }
+      var b = Z.boss; if (b) {
+        b.t += dt; b.hit = Math.max(0, b.hit - dt); var rage = 3 - b.hp; b.x = MID + Math.sin(b.t * (.5 + rage * .13)) * 285; b.thr -= dt;
+        if (b.thr <= 0 && b.hit <= 0) { b.thr = 3 - rage * .35; b.n++; if (rage && b.n % 2 === 0) { Z.scoop = { x: clamp(p.x, GOAL + 50, END - 50), t: 0 }; beep(330, .3, 'triangle', 660, .05); } else { var d = clamp((p.x - b.x) * .55, -120, 120); Z.balls.push({ x: b.x, y: -TOP + 26, vx: d, vy: 40, n: 0 }); if (rage > 1) Z.balls.push({ x: b.x, y: -TOP + 26, vx: d > 0 ? d - 130 : d + 130, vy: 40, n: 0 }); beep(500, .12, 'sine', 200, .05); } }
+        if (b.hit <= 0 && Math.abs(p.x - b.x) < w1 + 58 && p.vy < -260 && p.y - h2 < -TOP + 30) { b.hp--; b.hit = 2; p.vy = 160; G.score += 1000; G.shake = .3; S.eat(12); pop(sx(b.x), sy(-TOP + 60), 'BUMP! +1000', '#ffe14d'); bits(sx(b.x), sy(-TOP + 14), 30, ['#fff', '#9ff0ff', '#ffe14d']); Z.balls = []; Z.scoop = null; if (b.hp <= 0) { Z.won = .01; Z.fall = { x: b.x }; Z.boss = null; naoBeaten('My boat! Fine, the river is yours, Gin-chan!', 2000); } else { if (b.hp === 1) Z.gifts.push({ k: 'heart', x: MID, y: -60, t: 0 }); say('Trainer Nao: “' + ['Stop rocking the boat!', 'Then I’ll scoop you up like a goldfish!'][b.hp - 1] + '”', 2); } }
+      }
+      Z.balls = Z.balls.filter(function (q) { q.vy = Math.min(125, q.vy + 130 * dt); q.x += q.vx * dt; q.y += q.vy * dt; if (q.y > -13) { q.y = -13; q.vy = -105; q.n++; } if (Math.hypot(q.x - p.x, q.y - p.y) < h2 + 13) { bits(sx(q.x), sy(q.y), 10, ['#fff', '#9ff0ff']); ouch(); return false; } return q.n < 3 && q.x > GOAL && q.x < END; });
+      var o = Z.scoop; if (o) { o.t += dt; if (o.t > .95 && o.t - dt <= .95) beep(600, .3, 'sine', 140, .08); var y1 = scoopY(o.t); if (o.t > .95 && o.t < 1.7 && Math.abs(p.x - o.x) < w1 + 38 && Math.abs(p.y - y1) < h2 + 10) ouch(); if (o.t > 3) Z.scoop = null; }
+      if (Z.won) { Z.won += dt; if (Z.won > 3 && !over) { over = true; finish(true); } }
+    }
+    function scoopY(t) { return t < .95 ? -TOP - 70 : t < 1.65 ? -TOP - 70 + (TOP + 40) * (t - .95) / .7 : t < 2 ? -30 : -30 - (TOP + 40) * (t - 2); }
+    function finish(won) {
+      G.run.won = won; if (!won) { end(false); return; } G.score += G.lives * 500; var st = 1 + (Z.gold === 3 ? 1 : 0) + (Z.got >= LOTS * .8 ? 1 : 0); stageWon(1, st); end(true); G.run.cup = { st: st, name: 'SWIMMER', sign: '泳', title: 'King of the river!', cup: ['', 'Bronze', 'Silver', 'Gold'][st] + ' River Cup', facts: ['Golden Churu ' + Z.gold + '/3', 'Fish cakes ' + Z.got + '/' + LOTS, G.lives + (G.lives === 1 ? ' heart' : ' hearts') + ' left'] };
+    }
+    // an own slow tune in three: bells over a deep note, faster in the boss fight
+    var BELL = [69, 0, 76, 74, 0, 72, 71, 0, 0, 67, 0, 71, 72, 0, 69, 64, 0, 0, 65, 0, 69, 72, 0, 76, 74, 0, 72, 71, 0, 67, 69, 0, 0, 64, 0, 0, 77, 0, 76, 74, 0, 72, 76, 0, 0, 72, 0, 69], DEEP = [45, 43, 45, 40, 41, 43, 45, 40, 41, 43, 45, 40, 38, 40, 45, 45];
+    function music(dt) { beat -= dt; if (beat > 0) return; beat += Z.p.nip > 0 ? .12 : Z.boss ? .16 : .23; var n = BELL[step % 48], hz = function (m) { return 440 * Math.pow(2, (m - 69) / 12); }; if (n) { beep(hz(n), .5, 'sine', 0, .035); beep(hz(n + 12), .25, 'sine', 0, .01); } if (step % 3 === 0) beep(hz(DEEP[Math.floor(step / 3) % 16]), .55, 'triangle', 0, .045); else if (Z.boss) beep(90, .08, 'sine', 50, .06); step++; }
+
+    // --- pictures ---
+    var DAY = [[0, ['#79c7f2', '#bfe8f7', '#fff3d0'], '#9ccfc4', '#4fc3e0', '#1c6fa8'], [1700, ['#6fb0e6', '#f3cfa8', '#ffd9a0'], '#a9a7b4', '#46aecb', '#1a5f99'], [2900, ['#d9798a', '#ffab85', '#ffd79a'], '#a7799a', '#3b7fa8', '#143f70'], [4000, ['#2b2a70', '#7d4a94', '#ff9d86'], '#43397a', '#3a5fa8', '#10265c'], [5400, ['#0f1442', '#30307c', '#7a4a9e'], '#262a5e', '#2f4c9c', '#0b1a4a'], [9999, ['#0f1442', '#30307c', '#7a4a9e'], '#262a5e', '#2f4c9c', '#0b1a4a']];
+    function light(x) { for (var i = 0; DAY[i + 1][0] < x; i++); var a = DAY[i], b = DAY[i + 1], k = clamp((x - a[0]) / (b[0] - a[0]), 0, 1); return { sky: a[1].map(function (q, j) { return mix(q, b[1][j], k); }), town: mix(a[2], b[2], k), hi: mix(a[3], b[3], k), lo: mix(a[4], b[4], k) }; }
+    function wave(x, t) { return Math.sin(x * .021 + t * 1.6) * 3 + Math.sin(x * .047 - t * 1.1) * 1.6; }
+    function weed(x, h, t, col) { c.strokeStyle = col; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.moveTo(x, 4); for (var i = 1; i <= 6; i++) c.lineTo(x + Math.sin(t * 1.4 + x + i * .8) * i * 2.6, -h * i / 6); c.stroke(); }
+    function koi(x, y, d, col, t) { c.save(); c.translate(x, y); c.scale(d, 1); c.beginPath(); c.moveTo(-10, 0); c.lineTo(-19, -6 + Math.sin(t * 9 + x) * 2); c.lineTo(-17, 6 + Math.sin(t * 9 + x) * 2); c.closePath(); c.fillStyle = col; c.fill(); c.beginPath(); c.ellipse(0, 0, 13, 5.5, 0, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.ellipse(-1, -2, 5, 2.4, 0, 0, 7); c.fill(); c.restore(); }
+    function solidPic(q) {
+      var x, y, n; if (q.k === 'keg') { rr(q.x, q.y, 40, 36, 6); ink('#d9d3bf', 3); c.strokeStyle = '#8a7350'; c.lineWidth = 3; [6, 30].forEach(function (z) { c.beginPath(); c.moveTo(q.x, q.y + z); c.lineTo(q.x + 40, q.y + z); c.stroke(); }); text('銀', q.x + 20, q.y + 25, 17, '#2f5fc4', 'center', 0); }
+      else if (q.k === 'rock') { c.beginPath(); c.moveTo(q.x, 6); c.lineTo(q.x, q.y + 16); c.quadraticCurveTo(q.x + 3, q.y, q.x + 20, q.y); c.lineTo(q.x + q.w - 20, q.y); c.quadraticCurveTo(q.x + q.w - 3, q.y, q.x + q.w, q.y + 16); c.lineTo(q.x + q.w, 6); c.closePath(); ink('#5a6f94', 3); c.fillStyle = '#5fbf9a'; for (x = q.x + 12; x < q.x + q.w - 6; x += 13) { c.beginPath(); c.arc(x, q.y + 3, 7 + h1(x) * 3, 0, Math.PI); c.fill(); } c.fillStyle = 'rgba(255,255,255,.14)'; c.fillRect(q.x + 9, q.y + 22, 7, q.h * .5); }
+      else if (q.k === 'wood') { rr(q.x, q.y, q.w, q.h, 3); ink('#8a5a44', 3); c.strokeStyle = 'rgba(40,16,12,.45)'; c.lineWidth = 2; c.beginPath(); if (q.w > q.h) for (x = q.x + 34; x < q.x + q.w - 6; x += 34) { c.moveTo(x, q.y + 2); c.lineTo(x, q.y + q.h - 2); } else for (y = q.y + 24; y < q.y + q.h - 4; y += 24) { c.moveTo(q.x + 2, y); c.lineTo(q.x + q.w - 2, y); } c.stroke(); }
+      else if (q.k === 'stone') { var a = Math.max(q.x, Z.cam - 40), b = Math.min(q.x + q.w, Z.cam + VW + 40), y0 = q.y, y2 = q.y + q.h; c.fillStyle = '#46527c'; c.fillRect(a, y0, b - a, q.h); c.strokeStyle = 'rgba(13,20,50,.4)'; c.lineWidth = 2; c.beginPath(); for (n = 0, y = y0 + 26; y < y2; y += 26, n++) { c.moveTo(a, y); c.lineTo(b, y); for (x = Math.floor(a / 52) * 52 + (n % 2) * 26; x < b; x += 52) if (x > q.x + 4 && x < q.x + q.w - 4) { c.moveTo(x, y); c.lineTo(x, Math.min(y2, y + 26)); } } c.stroke(); c.fillStyle = 'rgba(150,190,255,.22)'; c.fillRect(a, q.k && q.y < -TOP ? y2 - 5 : y0, b - a, 5); c.lineWidth = 3; c.strokeStyle = INK; c.strokeRect(a, y0, b - a, q.h); }
+    }
+    function pumpPic(q, t) {
+      var on1 = pumpOn(q, Z.t), i, k; if (on1 === 1) { c.strokeStyle = '#d6f7ff'; c.lineWidth = 2.4; for (i = 0; i < 12; i++) { k = (t * 1.5 + h1(i + q.x)) % 1; c.globalAlpha = Math.sin(k * Math.PI) * .75; var w0 = (h1(i + 40) - .5) * 116 * (1 - k * .65), y = -238 + k * 196; c.beginPath(); c.moveTo(q.x + w0, y); c.lineTo(q.x + w0 * .9, y + 20); c.stroke(); } c.globalAlpha = 1; }
+      var j = on1 ? Math.sin(t * 40) * 1.2 : 0; rr(q.x - 26 + j, -30, 52, 32, 6); ink('#eef3f8', 3); c.beginPath(); c.moveTo(q.x - 30 + j, -40); c.lineTo(q.x + 30 + j, -40); c.lineTo(q.x + 20 + j, -26); c.lineTo(q.x - 20 + j, -26); c.closePath(); ink('#39435c', 3); c.beginPath(); c.arc(q.x + j, -13, 7, 0, 7); ink(on1 === 1 ? '#ff5f6e' : on1 ? (Math.sin(t * 24) > 0 ? '#ffd23d' : '#7a6420') : '#5fd38a', 2.4);
+    }
+    function column(x, y, w, n, v, t, top) { for (var i = 0; i < n; i++) { var q = (t * v * (.7 + h1(i) * .6) + h1(i + 9)) % 1; bub(x + (h1(i + 20) - .5) * w + Math.sin(t * 3 + i) * 4, y - q * (y - top), 3 + h1(i + 31) * 6 * (.5 + q * .5), Math.min(1, (1 - q) * 5) * .85); } }
+    function swan(b, t, sad) {
+      var y = -TOP + (sad ? 12 : 0) + wave(b.x, t); c.save(); c.translate(b.x, y); c.rotate(sad ? .14 : b.hit > 0 ? Math.sin(t * 34) * .09 : Math.sin(t * 1.7) * .035); nao(-8, -2, 98, { rot: Math.sin(t * 2) * .03 });
+      c.beginPath(); c.moveTo(-64, -20); c.quadraticCurveTo(-58, 30, -16, 30); c.lineTo(26, 30); c.quadraticCurveTo(56, 28, 60, -14); c.quadraticCurveTo(0, 2, -64, -20); c.closePath(); ink('#fff', 3.2); c.beginPath(); c.moveTo(-44, -6); c.quadraticCurveTo(-10, 20, 22, 0); c.quadraticCurveTo(-8, 4, -44, -6); ink('#dfe8f4', 2.4);
+      [[17, INK], [11, '#fff']].forEach(function (q) { c.lineCap = 'round'; c.lineWidth = q[0]; c.strokeStyle = q[1]; c.beginPath(); c.moveTo(50, -8); c.bezierCurveTo(74, -30, 44, -48, 60, -66); c.stroke(); }); c.beginPath(); c.arc(63, -68, 10, 0, 7); ink('#fff', 3); c.beginPath(); c.moveTo(71, -72); c.lineTo(86, -65); c.lineTo(71, -62); c.closePath(); ink('#ff9a3d', 2.4); c.fillStyle = INK; c.beginPath(); c.arc(66, -70, 2, 0, 7); c.fill(); c.restore();
+    }
+    function toro(x, t, k) { var y = -TOP + wave(x, t) - 2; c.fillStyle = 'rgba(255,190,90,' + .2 * k + ')'; c.beginPath(); c.arc(x, y - 10, 30, 0, 7); c.fill(); c.beginPath(); c.moveTo(x - 9, y); c.lineTo(x + 9, y); c.lineTo(x + 46, y + 130); c.lineTo(x - 46, y + 130); c.closePath(); c.fillStyle = 'rgba(255,190,110,' + .07 * k + ')'; c.fill(); rr(x - 9, y - 21, 18, 20, 2); ink('#ffb45e', 2.2); c.fillStyle = '#fff0c0'; c.fillRect(x - 4, y - 16, 8, 11); rr(x - 13, y - 3, 26, 5, 2); ink('#7a5238', 2); }
+
+    function view(dt) {   // a phone on its side: closer, and the picture follows him up; the boss needs the whole river
+      if (!low) return; var boss = Z.boss || Z.won, k = Math.min(1, dt * 3); s += ((boss ? H / 530 : H / 340) - s) * k; VW = W / s; base += (base0 + (boss ? 16 : clamp(H * .54 - base0 - Z.p.y * s, 0, Math.max(0, (TOP + 95) * s - base0))) - base) * Math.min(1, dt * 5);
+    }
+    function advance(dt, d, j, dn) { Z.t += dt; var press = j && !was; was = j; swim(dt, d, j, press, dn); if (!over) world(dt); var want = clamp(Z.p.x - VW * (.42 - .06 * Z.p.face), low ? -170 : 0, END - VW); if (Z.boss || Z.won) want = VW >= END - GOAL ? MID - VW / 2 : clamp(Z.p.x - VW / 2, GOAL, END - VW); Z.cam += (want - Z.cam) * Math.min(1, dt * 5); view(dt); }
+    Z.cam = low ? -170 : 0; view(9);
+    return {
+      how: touchy ? 'Arrows to swim. Hold the big button to rise, let go to sink.' : 'Arrow keys to swim. Hold Space to rise, let go to sink.', msgY: 84, winText: 'King of the river!', touch: D.touch,
+      up: function (dt) { if (over) return; var i = D.input(), n = Math.max(1, Math.ceil(dt * 120)), dn = !!(keys.ArrowDown || keys.s || keys.S); for (var k = 0; k < n && !over && !G.cut; k++) advance(dt / n, i.d, i.j, dn); if (!over) music(dt); },
+      draw: function () {
+        var t = G.t, p = Z.p, L = light(Z.cam + VW * .5), i, x, g, night = clamp((Z.cam - 3300) / 900, 0, 1), yt = base - TOP * s, x0 = Z.cam - 60, x1 = Z.cam + VW + 60; sky(L.sky[0], L.sky[1], L.sky[2]); D.rays(t, W * .72, yt - 40 * s, Math.max(W, H), night < .5 ? 'rgba(255,236,170,.2)' : 'rgba(150,170,255,.1)');
+        if (night) { for (i = 0; i < 26; i++) { c.globalAlpha = night * (.4 + .4 * Math.sin(t * 2 + i)); c.fillStyle = '#fff'; c.fillRect(h1(i) * W, h1(i + 30) * yt * .8, 2, 2); } c.globalAlpha = 1; }
+        c.save(); c.translate(0, 6 * s); town(Z.cam * s * .1, yt, mix(L.town, L.sky[1], .45), 5, (phone ? .9 : .42) * s); town(Z.cam * s * .2, yt, L.town, 11, (phone ? .55 : .26) * s); c.restore();
+        // the water, light from above, and what is far away in it
+        g = c.createLinearGradient(0, yt, 0, H); g.addColorStop(0, L.hi); g.addColorStop(1, L.lo); c.fillStyle = g; c.beginPath(); c.moveTo(0, H); for (x = 0; x <= W + 20; x += 20) c.lineTo(x, yt + wave(x / s + Z.cam, t) * s); c.lineTo(W, H); c.closePath(); c.fill(); c.lineWidth = 3; c.strokeStyle = 'rgba(255,255,255,.75)'; c.beginPath(); for (x = 0; x <= W + 20; x += 20) c.lineTo(x, yt + wave(x / s + Z.cam, t) * s); c.stroke();
+        for (i = 0; i < 7; i++) { x = ((h1(i) * (W + 300) - Z.cam * s * .3) % (W + 300) + W + 300) % (W + 300) - 100; c.fillStyle = 'rgba(255,255,255,' + (.05 + .035 * Math.sin(t * .8 + i * 2)) * (1 - night * .5) + ')'; c.beginPath(); c.moveTo(x, yt + 4); c.lineTo(x + 34 * s, yt + 4); c.lineTo(x - 60 * s, H); c.lineTo(x - 170 * s, H); c.closePath(); c.fill(); }
+        c.save(); c.translate(0, base); c.scale(s, s);
+        [[.35, .55, 90], [.6, .3, 60]].forEach(function (q, k) { c.fillStyle = mix(L.lo, L.hi, q[1]); var off = Z.cam * q[0], n = Math.floor(off / 150); for (i = -1; i < VW / 150 + 2; i++) { var id = i + n, w0 = 90 + h1(id + k * 50) * 120, h0 = 40 + h1(id + 7 + k * 50) * q[2]; x = id * 150 - off; c.beginPath(); c.moveTo(x - 40, 20); c.quadraticCurveTo(x - 10, -h0, x + w0 * .4, -h0); c.quadraticCurveTo(x + w0 * .9, -h0, x + w0, 20); c.fill(); } });
+        c.translate(-Z.cam, 0);
+        for (i = 0; i < 9; i++) { var kd = i % 2 ? 1 : -1, span = VW + 200, kx = ((h1(i + 60) * span + kd * t * (18 + h1(i) * 22) - Z.cam * .5) % span + span) % span - 100 + Z.cam; koi(kx, -70 - h1(i + 70) * 230 + Math.sin(t + i) * 8, kd, mix(['#ffb59a', '#ffe6da', '#ffffff'][i % 3], L.hi, .5), t); }
+        // the riverbed
+        c.fillStyle = mix('#d8c18e', L.lo, .45); c.fillRect(x0, -4, x1 - x0, 460); c.fillStyle = mix('#f4e3b4', L.lo, .3); c.beginPath(); c.moveTo(x0, 12); for (x = Math.floor(x0 / 24) * 24; x <= x1 + 24; x += 24) c.lineTo(x, -3 + Math.sin(x * .05) * 2.5); c.lineTo(x1, 12); c.fill(); c.fillStyle = 'rgba(20,40,80,.25)'; for (i = Math.floor(x0 / 46); i < x1 / 46; i++) { c.beginPath(); c.ellipse(i * 46 + h1(i) * 20, 24 + h1(i + 5) * 60, 6 + h1(i + 8) * 6, 3, 0, 0, 7); c.fill(); }
+        for (i = Math.floor(x0 / 74); i < x1 / 74; i++) { x = i * 74 + h1(i + 3) * 30; if (h1(i) > .45 && (x < 2440 || x > 3680)) weed(x, 34 + h1(i + 11) * 60, t, mix(h1(i + 2) > .5 ? '#3fae7f' : '#7fbf5a', L.lo, .3)); }
+        // the sunken boat's hull behind its rooms, and Azuma-bashi's red bridge over the boss
+        if (x1 > 1300 && x0 < 2240) { c.beginPath(); c.moveTo(1330, -174); c.lineTo(2190, -174); c.lineTo(2150, 4); c.lineTo(1380, 4); c.closePath(); c.fillStyle = 'rgba(60,34,44,.62)'; c.fill(); for (x = 1410; x < 2130; x += 90) { rr(x, -140, 44, 40, 4); c.fillStyle = 'rgba(255,205,120,' + (.2 + .08 * Math.sin(t * 2 + x)) + ')'; c.fill(); } for (x = 1390; x < 2150; x += 76) D.lantern(x, -160, 9, (x / 76 | 0) % 2, ''); }
+        if (x1 > GOAL - 200) { c.fillStyle = mix('#b8323c', L.lo, .45); [GOAL + 40, MID, END - 40].forEach(function (q) { c.fillRect(q - 15, -TOP - 4, 30, TOP + 8); }); }
+        if (night) for (i = Math.floor(x0 / 118); i < x1 / 118; i++) { x = i * 118 + h1(i) * 60; if (x > 3720 && x < GOAL + 60) toro(x, t, night); }
+        flows.forEach(function (f) { if (f.x > x1 || f.x + f.w < x0) return; c.save(); rr(f.x, f.y, f.w, f.h, 34); c.clip(); c.fillStyle = 'rgba(255,255,255,.07)'; c.fillRect(f.x, f.y, f.w, f.h); c.strokeStyle = '#e6fbff'; c.lineWidth = 3; c.lineCap = 'round'; for (i = 0; i < 9; i++) { var q = ((h1(i) + t * f.v / f.w * 1.4) % 1 + 1) % 1; x = f.x - 40 + q * (f.w + 80); var y = f.y + (i + .5) * f.h / 9; c.globalAlpha = .6; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 14, y - 5, x + 30, y); c.stroke(); } c.restore(); });
+        vents.forEach(function (v) { if (v.x < x0 || v.x > x1) return; var hid = v.x > 2450 && v.x < 3660 ? -285 : v.x > 1360 && v.x < 2160 ? -174 : -TOP; column(v.x, v.y, 54, 13, .55, t, hid); c.beginPath(); c.moveTo(v.x - 24, 2); c.quadraticCurveTo(v.x - 14, -15, v.x, -13); c.quadraticCurveTo(v.x + 14, -15, v.x + 24, 2); c.closePath(); ink('#7f8fb8', 2.8); });
+        solid.forEach(function (q) { if (q.k !== 'pump' && q.x < x1 && q.x + q.w > x0) solidPic(q); }); pumps.forEach(function (q) { if (q.x > x0 && q.x < x1) pumpPic(q, t); });
+        gates.forEach(function (x, i) { if (x < x0 - 60 || x > x1 + 60 || !i) return; var lit = Z.gate >= i; c.fillStyle = '#7a5238'; c.fillRect(x - 3, -122, 6, 122); rr(x - 30, -128, 60, 8, 3); ink('#7a5238', 2.6); D.lantern(x - 19, -102, 14, lit, '銀'); D.lantern(x + 19, -102, 14, lit, '泳'); });
+        gachas.forEach(function (g, i) { if (g.x < x0 || g.x > x1) return; D.gacha(g.x, g.y, Z.gachas[i], t); });
+        fish.forEach(function (f, i) { if (Z.fish[i] && f.x > x0 && f.x < x1) D.cake(f.x, f.y + Math.sin(t * 3 + f.x * .02) * 3, t); });
+        golds.forEach(function (f, i) { if (!Z.golds[i] || f.x < x0 || f.x > x1) return; c.save(); c.translate(f.x, f.y + Math.sin(t * 2.5) * 4); c.scale(.62, .62); ART.gold(); c.restore(); });
+        Z.gifts.forEach(function (g) { x = g.x + Math.sin(g.t * 2) * 14; D.gift(g.k, x, g.y, t); bub(x, g.y, 25, .9); });
+        Z.subs.forEach(function (v, i) { if (v.gone) return; var q = v.off ? v : subAt(subs[i], Z.t); if (q.x > x0 && q.x < x1) subvac(q.x, q.y, q.d, t, v.off); });
+        // the boss
+        if (Z.boss || Z.won) jets.forEach(function (q) { column(q, 0, 62, 22, 1.5, t, -TOP); rr(q - 34, -12, 68, 14, 5); ink('#e8b33a', 3); if (Z.boss) for (i = 0; i < 3; i++) { c.globalAlpha = .35 + .5 * Math.max(0, Math.sin(t * 6 - i)); text('▲', q, -30 - i * 24, 20, '#ffe14d'); } c.globalAlpha = 1; });
+        if (Z.boss || Z.fall) swan(Z.boss || Z.fall, t, !Z.boss);
+        Z.balls.forEach(function (q) { ball(q.x, q.y, 12, t * 3 + q.x * .03, '#e0577f'); });
+        var o = Z.scoop; if (o) { if (o.t < .95) { c.setLineDash([9, 9]); c.lineDashOffset = -t * 60; c.lineWidth = 3; c.strokeStyle = 'rgba(255,120,140,.95)'; c.strokeRect(o.x - 44, -TOP, 88, TOP - 4); c.setLineDash([]); text('!', o.x, -TOP + 60, 34, '#ff7f96'); } var y3 = scoopY(o.t); c.lineCap = 'round'; [[11, INK], [6, '#ff7fae']].forEach(function (q) { c.lineWidth = q[0]; c.strokeStyle = q[1]; c.beginPath(); c.moveTo(o.x + 40, y3); c.lineTo(o.x + 66, y3 - 420); c.stroke(); }); c.beginPath(); c.ellipse(o.x, y3, 44, 12, 0, 0, 7); c.lineWidth = 11; c.strokeStyle = INK; c.stroke(); c.fillStyle = 'rgba(255,255,255,.85)'; c.fill(); c.lineWidth = 5.5; c.strokeStyle = '#ff7fae'; c.stroke(); }
+        // him, and how much air is left
+        if (!(p.safe > 0 && Math.sin(t * 40) > .3 && fxOn)) { if (p.nip > 0) { for (i = 5; i > 0; i--) { c.globalAlpha = .22; c.fillStyle = 'hsl(' + (t * 400 + i * 45) % 360 + ',95%,65%)'; c.beginPath(); c.ellipse(p.x - p.vx * i * .022, p.y - p.vy * i * .022, 27, 22, 0, 0, 7); c.fill(); } c.globalAlpha = 1; }
+          swimmer(D, p.x, p.y, p.big, { face: p.face, t: t, kick: Math.max(p.kick, Math.min(.5, Math.abs(p.vx) / 400)), tilt: clamp(p.vy / 700, -.4, .32), f: G.face || (p.nip > 0 ? 'happy' : p.air < .3 ? 'strain' : '') }); }
+        for (i = 0; i < 3; i++) { var q2 = (t * .7 + i / 3) % 1; bub(p.x + p.face * 16 - p.vx * q2 * .3 + Math.sin(t * 5 + i * 2) * 4, Math.max(-TOP + 4, p.y - 26 - q2 * 70), 2 + i + q2 * 2, (1 - q2) * .7); }
+        // the light fades in the waterworks
+        var dark = clamp((p.x - 2440) / 160, 0, 1) * clamp((3700 - p.x) / 120, 0, 1); if (dark > 0) { g = c.createRadialGradient(p.x, p.y, 70, p.x, p.y, 330); g.addColorStop(0, 'rgba(6,12,40,0)'); g.addColorStop(1, 'rgba(6,12,40,' + .72 * dark + ')'); c.fillStyle = g; c.fillRect(x0, -base / s - 20, x1 - x0, H / s + 60); }
+        if (p.air < .97 && !over) { var ar = p.big ? 46 : 36; c.lineCap = 'round'; c.lineWidth = 8; c.strokeStyle = 'rgba(13,27,46,.75)'; c.beginPath(); c.arc(p.x, p.y - 4, ar, -2.5, -.64); c.stroke(); if (p.air > .02) { c.lineWidth = 4.5; c.strokeStyle = p.air > .5 ? '#9ff0ff' : p.air > .3 ? '#ffd23d' : Math.sin(t * 16) > 0 ? '#ff5f6e' : '#fff'; c.beginPath(); c.arc(p.x, p.y - 4, ar, -2.5, -2.5 + 1.86 * p.air); c.stroke(); } if (p.air < .3) text('AIR!', p.x, p.y - ar - 14, 17, '#ff8f9a'); }
+        c.restore();
+        D.hud(p.x / GOAL, Z);
       }
     };
   }
 
   // ---------- menu, start, end ----------
-  var LIST = [{ id: 'catch', name: 'Churu Catch', about: 'Catch falling Churus. Dodge cucumbers, lemons and baths.', make: Catch, ranks: [50, 180, 400] }, { id: 'run', name: 'Gin-chan Run', about: 'Jump boats, crates and crows. Mind the bouncing Poké Balls.', make: Run, ranks: [200, 600, 1200] },
-    { id: 'bulbs', name: 'Bulb Panic', about: 'Keep the kitchen lights on for 60 seconds.', make: Bulbs, ranks: [40, 80, 120] }, { id: 'hungry', name: 'Hungry Gin-chan', about: 'Give him the treat he’s thinking of, fast.', make: Hungry, ranks: [15, 45, 90] },
-    { id: 'sling', name: 'Cat-apult', about: 'Lob Gin-chan at Nao’s towers. Three moves, wind, and a boss with a shield.', make: Sling, ranks: [6000, 22000, 45000] },
-    { id: 'scramble', name: 'Sumida Scramble', about: 'Run, jump and bop robot vacuums from the market to Skytree.', make: Scramble, ranks: [2500, 6000, 9000] }], RANK = ['Rooftop Drifter', 'Ankle Biter', 'Bulb Swapper', 'Churu Champion'];
+  var LIST = [{ id: 'catch', low: 430, name: 'Churu Catch', about: 'Catch falling Churus. Dodge cucumbers, lemons and baths.', make: Catch, ranks: [50, 180, 400] }, { id: 'run', low: 500, name: 'Gin-chan Run', about: 'Jump boats, crates and crows. Mind the bouncing Poké Balls.', make: Run, ranks: [200, 600, 1200] },
+    { id: 'bulbs', low: 540, name: 'Bulb Panic', about: 'Keep the kitchen lights on for 60 seconds.', make: Bulbs, ranks: [40, 80, 120] }, { id: 'hungry', low: 480, name: 'Hungry Gin-chan', about: 'Give him the treat he’s thinking of, fast.', make: Hungry, ranks: [15, 45, 90] },
+    { id: 'sling', low: 440, name: 'Cat-apult', about: 'Lob Gin-chan at Nao’s towers. Three moves, wind, and a boss with a shield.', make: Sling, ranks: [6000, 22000, 45000] },
+    { id: 'scramble', low: 430, name: 'Sumida Scramble', about: 'Two levels: run and jump to Skytree, then dive into the Sumida River.', make: Scramble, ranks: [2500, 6000, 9000] }], RANK = ['Rooftop Drifter', 'Ankle Biter', 'Bulb Swapper', 'Churu Champion'];
   function rank(g, s) { return RANK[g.ranks.filter(function (r) { return s >= r; }).length]; }
   function badges() { return LIST.filter(function (g) { return store.get('nao.' + g.id, '') === '1'; }).length; }
   function menu() {
     cancelAnimationFrame(raf); raf = 0; G = null; document.body.classList.remove('playing'); $('over').classList.remove('show'); $('games').innerHTML = ''; shinyLook();
     LIST.forEach(function (g, i) {
       var b = document.createElement('button'), best = +store.get('best.' + g.id, 0); b.type = 'button'; b.className = 'card';
-      b.innerHTML = '<b>' + g.name + cssBall(store.get('nao.' + g.id, '') === '1') + '</b><canvas width="400" height="300"></canvas><span>' + g.about + '</span><em>' + (best ? 'Best ' + best + '<br>' + rank(g, best) : 'Not played yet') + '</em>'; b.onclick = function () { start(i); }; $('games').appendChild(b);
+      b.innerHTML = '<b>' + g.name + cssBall(store.get('nao.' + g.id, '') === '1') + '</b><canvas width="400" height="300"></canvas><span>' + g.about + '</span><em>' + (best ? 'Best ' + best + '<br>' + rank(g, best) : 'Not played yet') + '</em>'; b.onclick = function () { start(i, true); }; $('games').appendChild(b);
     });
     $('badges').innerHTML = LIST.map(function (g, i) { return cssBall(i < badges()); }).join('') + '<span>' + (badges() === LIST.length ? 'You beat Nao in every game!' : 'Nao beaten: ' + badges() + ' of ' + LIST.length) + '</span>'; talk(TIPS[tip % TIPS.length]);
     var sh = $('shiny'); sh.hidden = badges() < 4; sh.textContent = '✨ Shiny Gin-chan: ' + (isShiny() ? 'on' : 'off'); thumbs();
@@ -1055,6 +1267,10 @@
       if (q < .5) { c.save(); c.translate(x, y); c.rotate(u * 5); gin(0, 14, 34, 'open'); c.restore(); } else gin(140 - k * 20, 128 - 30 * k * (1 - k), 34, 'happy');
     },
     function (t) {
+      if (t % 10.4 > 5.2) {
+        var E = SCENE.kit || (SCENE.kit = kit()), u = t % 5.2 / 5.2, gy = 84 + Math.sin(t * 1.9) * 24, k; sky('#4fc3e0', '#2f8fc4', '#174f8c'); E.rays(t, 130, -20, 240, 'rgba(255,255,255,.12)'); c.fillStyle = '#d8c18e'; c.fillRect(0, 138, 200, 14); for (k = 0; k < 7; k++) bub((h1(k) * 200 + Math.sin(t + k) * 6), 150 - (t * 26 * (.6 + h1(k + 4)) + h1(k + 9) * 160) % 170, 2 + h1(k + 2) * 4, .7);
+        for (k = 0; k < 6; k++) { var fxx = 250 + k * 42 - u * 330; if (fxx > 92) E.cake(fxx, 84 + Math.sin(t * 1.9 + (fxx - 80) / 34) * 24, t); } subvac(260 - u * 330, 124, -1, t); c.save(); c.translate(76, gy); c.scale(1.35, 1.35); swimmer(E, 0, 0, 0, { face: 1, t: t, kick: .6, tilt: Math.cos(t * 1.9) * .25, f: Math.sin(t * 1.9) > 0 ? 'happy' : 'open' }); c.restore(); return;
+      }
       sky('#3a3580', '#b0609c', '#ffb98a'); (SCENE.kit || (SCENE.kit = kit())).rays(t, 140, 60, 220, 'rgba(255,236,170,.2)'); town(t * 14, 124, '#4c3f7a', 5, .55); c.fillStyle = '#c4bcb6'; c.fillRect(0, 122, 200, 30); c.fillStyle = '#8d8794'; c.fillRect(0, 130, 200, 22); c.strokeStyle = INK; c.lineWidth = 2.5; c.beginPath(); c.moveTo(0, 122); c.lineTo(200, 122); c.stroke();
       var D = SCENE.kit || (SCENE.kit = kit()), q = t / 2.6 % 1, j = clamp((q - .3) / .4, 0, 1), y = 122 - 4 * 52 * j * (1 - j), vx1 = 178 - q * 116, off = q > .7; for (var i = 0; i < 4; i++) if (q < .36 + i * .06 || q > .9) D.cake(84 + i * 17, 74 - Math.sin((i + .5) / 4 * 3.14) * 22, t);
       c.save(); c.translate(off ? 97 : vx1, 122); c.scale(1.15, off ? .5 : 1.15); if (!off || q < .86) D.vacuum({ x: 0, y: 0, v: -1, off: off ? .5 : 0 }, t); c.restore(); c.save(); c.translate(q < .7 ? 60 + j * 38 : 98 + (q - .7) * 40, q < .7 ? y : 122 - 30 * Math.sin((q - .7) / .3 * 3.14)); c.scale(1.25, 1.25); D.cat(0, 0, 0, { run: t * 14, go: j > 0 && j < 1 ? 0 : 1, air: (j > 0 && j < 1) || q > .7, t: t, f: off ? 'happy' : j ? 'open' : '' }); c.restore();
@@ -1081,19 +1297,20 @@
   addEventListener('resize', function () { if (!G) thumbs(); });
   if (!fxOn) addEventListener('scroll', function () { if (!G) paint(2.2); }, { passive: true });
   st.addEventListener('click', function () { tap = performance.now() / 1000; beep(900, .2, 'sawtooth', 120); talk('Gin-chan used Volt Paw!'); });
-  var typing = 0, tip = 0, TIPS = ['Trainer Nao wants to battle! Pick a game.', 'Nao’s Poké Balls bounce off the walls now.', 'Beat Nao in any four games to unlock Shiny Gin-chan.', 'Cat-apult: Iron Tail cracks helmets, Belly Flop shoves things over.', 'Grab the lightning in Gin-chan Run for a Volt Dash.', 'New: Sumida Scramble! Can you find all three Golden Churus?'];
+  var typing = 0, tip = 0, TIPS = ['Trainer Nao wants to battle! Pick a game.', 'Nao’s Poké Balls bounce off the walls now.', 'Beat Nao in any four games to unlock Shiny Gin-chan.', 'Cat-apult: Iron Tail cracks helmets, Belly Flop shoves things over.', 'Grab the lightning in Gin-chan Run for a Volt Dash.', 'New: level 2 of Sumida Scramble goes under the river. Hold to rise, let go to sink!'];
   function talk(s) { clearTimeout(typing); var i = fxOn ? 0 : s.length - 1; (function nx() { $('say').textContent = s.slice(0, ++i); typing = setTimeout(i < s.length ? nx : function () { if (!G && fxOn) talk(TIPS[++tip % TIPS.length]); }, i < s.length ? 24 : 4200); })(); }
-  function fit() {
-    var vw = innerWidth, vh = innerHeight, d = Math.min(devicePixelRatio || 1, 2); if (vw < vh) { W = 400; H = Math.min(880, 400 * vh / vw); if (H < 560) H = 560; } else { H = 600; W = clamp(600 * vw / vh, 560, 1067); } H = Math.round(H); W = Math.round(W);
+  function fit(keep, low) {   // keep: the round goes on in a window of another size, so its field stays the same shape
+    var vw = innerWidth, vh = innerHeight, d = Math.min(devicePixelRatio || 1, 2); if (keep) { G.vw = vw; G.vh = vh; G.dirty = true; } else if (vw < vh) { W = 400; H = Math.min(880, 400 * vh / vw); if (H < 560) H = 560; } else { H = vh < 520 && low || 600; W = clamp(H * vw / vh, 560, Math.min(1067, H * 2.25)); }   // a phone on its side gets a lower field, so everything on it is bigger H = Math.round(H); W = Math.round(W);
     var s = Math.min(vw / W, vh / H); cv.style.width = W * s + 'px'; cv.style.height = H * s + 'px'; cv.width = Math.round(W * s * d); cv.height = Math.round(H * s * d); K = cv.width / W;
   }
-  function start(i) {
-    var g = LIST[i]; cancelAnimationFrame(mRaf); mRaf = 0; clearTimeout(typing); shinyLook(); fit(); fx = []; keys = {}; document.body.classList.add('playing'); $('over').classList.remove('show'); if (document.activeElement) document.activeElement.blur();
-    G = { i: i, id: g.id, def: g, score: 0, extra: 0, combo: 0, t: 0, safe: 0, face: '', faceT: 0, beat: false, cut: null, msg: null, shake: 0, press: 0, door: .6, state: 'play', vw: innerWidth, vh: innerHeight }; G.run = g.make(); $('redo').hidden = !G.run.redo; if (!G.run.redo) say(G.run.how, 3); last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+  function start(i, ask) {
+    var g = LIST[i]; cancelAnimationFrame(mRaf); mRaf = 0; clearTimeout(typing); shinyLook(); fit(0, g.low); fx = []; keys = {}; document.body.classList.add('playing'); $('over').classList.remove('show'); if (document.activeElement) document.activeElement.blur();
+    G = { i: i, id: g.id, def: g, score: 0, extra: 0, combo: 0, t: 0, safe: 0, face: '', faceT: 0, beat: false, cut: null, msg: null, shake: 0, press: 0, door: .6, state: 'play', vw: innerWidth, vh: innerHeight }; G.run = g.make(); if (!G.run.redo) say(G.run.how, 3); last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+    if (ask && G.run.pick) { G.state = 'pick'; G.door = 0; G.msg = null; panel('Pick a level', '', 'Tap a trophy to choose.', 'Play level ' + (stageAt() + 1), function () { start(i); }); G.run.pick(); }
   }
   function end(won) {
-    if (G.state !== 'play') return; G.state = 'over'; var g = G.def, best = +store.get('best.' + g.id, 0), rec = G.score > best; if (rec) store.set('best.' + g.id, G.score); if (won) { S.win(); party(); face('happy', 9); } else { S.end(); face('hurt', 9); }
-    setTimeout(function () { if (!G || G.state !== 'over') return; panel(won ? G.run.winText || 'The lights stayed on!' : rec && best ? 'New best!' : 'Game over', G.score, rank(g, G.score) + (rec ? '' : ' · Best ' + best) + (G.beat ? '<br>You beat Trainer Nao! ★' + (badges() >= 4 ? ' Shiny Gin-chan is unlocked!' : '') : '<br>Trainer Nao is still waiting for you.'), 'Play again', function () { start(LIST.indexOf(g)); }); var q = won && G.run.cup; if (q) { $('oI').innerHTML = '<b class="cup">' + q.cup + '</b><span class="facts">' + (rec && best ? '<span class="hot">New best!</span>' : '') + q.facts.map(function (f) { return '<span>' + f + '</span>'; }).join('') + '</span>' + (badges() >= 4 ? '<span class="facts"><span>✨ Shiny Gin-chan is unlocked!</span></span>' : ''); $('oV').hidden = false; $('oX').classList.add('prize'); $('over').classList.add('win'); $('oP').textContent = fxOn ? 0 : G.score; G.prize = { t: 0, st: q.st, m: q.st, name: q.name, sign: q.sign, score: G.score, up: rec, p: [] }; } }, 1100);
+    if (G.state !== 'play') return; G.state = 'over'; var mine = G, g = G.def, best = +store.get('best.' + g.id, 0), rec = G.score > best; if (rec) store.set('best.' + g.id, G.score); if (won) { S.win(); party(); face('happy', 9); } else { S.end(); face('hurt', 9); }
+    setTimeout(function () { if (G !== mine || G.state !== 'over') return; panel(won ? G.run.winText || 'The lights stayed on!' : rec && best ? 'New best!' : 'Game over', G.score, rank(g, G.score) + (rec ? '' : ' · Best ' + best) + (G.beat ? '<br>You beat Trainer Nao! ★' + (badges() >= 4 ? ' Shiny Gin-chan is unlocked!' : '') : '<br>Trainer Nao is still waiting for you.'), 'Play again', function () { start(LIST.indexOf(g)); }); if (won && G.run.next) { $('oC').hidden = false; $('oC').textContent = 'Play again'; $('oC').onclick = $('oA').onclick; $('oA').textContent = 'Next level'; $('oA').onclick = G.run.next; } if (G.run.pick) G.run.pick(); var q = won && G.run.cup; if (q) { $('oI').innerHTML = '<b class="cup">' + q.cup + '</b><span class="facts">' + (rec && best ? '<span class="hot">New best!</span>' : '') + q.facts.map(function (f) { return '<span>' + f + '</span>'; }).join('') + '</span>' + (badges() >= 4 ? '<span class="facts"><span>✨ Shiny Gin-chan is unlocked!</span></span>' : ''); $('oV').hidden = false; $('oX').classList.add('prize'); $('over').classList.add('win'); $('oP').textContent = fxOn ? 0 : G.score; G.prize = { t: 0, st: q.st, m: q.st, name: q.name, sign: q.sign, score: G.score, up: rec, p: [] }; } }, 1100);
   }
   // ---------- trophies for Cat-apult ----------
   var CUPS = [['Wall Hopper Cup', '越'], ['Roof Breaker Cup', '破'], ['Big Splash Cup', '波'], ['Wind Rider Cup', '風'], ['Ball Basher Cup', '球'], ['Ring-Out Cup', '力'], ['Yokozuna Cup', '綱'], ['Skytree Cup', '塔'], ['Bunker Buster Cup', '砦'], ['Champion of Sumida', '王']];
@@ -1151,11 +1368,19 @@
       if (t < .5) drapes(t * 2); else { c.setTransform(d, 0, 0, d, 0, 0); layer(z, 'front', w, h, d, function () { c.translate(w / 2, h - 6 * u); c.scale(u, u); drapes(1); }); }
     });
   }
-  function panel(t, p, info, a, fn) { $('oV').hidden = true; $('oX').classList.remove('prize'); $('over').classList.remove('win'); $('over').scrollTop = 0; $('oC').hidden = $('oL').hidden = true; $('oT').textContent = t; $('oP').textContent = p; $('oI').innerHTML = info; $('oA').textContent = a; $('oA').onclick = fn; $('over').classList.add('show'); $('oA').focus({ preventScroll: true }); }
-  function pause() { if (!G || G.state !== 'play') return; G.state = 'pause'; keys = {}; panel('Paused', G.score, G.run.how, 'Keep playing', resume); if (G.run.extra) G.run.extra(); }
-  function resume() { if (!G || G.state !== 'pause') return; $('over').classList.remove('show'); if (G.vw !== innerWidth || Math.abs(G.vh - innerHeight) > 130) return start(G.i); G.state = 'play'; last = performance.now(); if (document.activeElement) document.activeElement.blur(); }
-  $('pause').onclick = pause; $('redo').onclick = function () { if (live()) { G.run.redo(); this.blur(); } }; $('oB').onclick = menu; document.addEventListener('visibilitychange', function () { if (document.hidden) pause(); });
-  addEventListener('resize', function () { if (G && (G.vw !== innerWidth || Math.abs(G.vh - innerHeight) > 130)) pause(); });   // turned the phone: the field has a new shape, so that round starts again
+  function panel(t, p, info, a, fn) { $('oV').hidden = true; $('oX').classList.remove('prize'); $('over').classList.remove('win'); $('over').scrollTop = 0; $('oC').hidden = $('oL').hidden = $('oR').hidden = true; $('oT').textContent = t; $('oP').textContent = p; $('oP').hidden = p === ''; $('oI').innerHTML = info; $('oA').textContent = a; $('oA').onclick = fn; $('over').classList.add('show'); $('oA').focus({ preventScroll: true }); }
+  function pause() { if (!G || G.state !== 'play') return; G.state = 'pause'; keys = {}; panel('Paused', G.score, G.run.how, 'Keep playing', resume); if (G.run.extra) G.run.extra(); $('oR').hidden = false; $('oRe').textContent = G.run.redo || G.run.pick ? '↻ Restart level' : '↻ Restart game'; $('oOne').onclick = G.run.one && G.run.one(); $('oOne').hidden = !$('oOne').onclick; }
+  function resume() { if (!G || G.state !== 'pause') return; $('over').classList.remove('show'); if (turned()) return start(G.i); G.state = 'play'; last = performance.now(); if (document.activeElement) document.activeElement.blur(); }
+  $('pause').onclick = pause; $('redo').onclick = $('oRe').onclick = again; $('oB').onclick = menu; document.addEventListener('visibilitychange', function () { if (document.hidden) pause(); });
+  function turned() { return (innerWidth < innerHeight) !== (G.vw < G.vh); }
+  addEventListener('resize', function () { if (!G) return; if (turned()) pause(); else fit(true); });   // turned the phone: the field has a new shape, so that round starts again
+  function again() { if (!G || (G.state !== 'play' && G.state !== 'pause')) return; if (document.activeElement) document.activeElement.blur(); if (!G.run.redo || turned()) return start(G.i); G.cut = null; fx = []; keys = {}; G.run.redo(); }
+  // Full screen (not on iPhones: Safari has it for videos only, so the buttons stay hidden there)
+  var root = document.documentElement, fsGo = root.requestFullscreen || root.webkitRequestFullscreen, fsOut = document.exitFullscreen || document.webkitExitFullscreen, canFs = !!fsGo && (document.fullscreenEnabled || document.webkitFullscreenEnabled) !== false;
+  function isFs() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function fsFlip() { if (!canFs) return; var q = isFs() ? fsOut.call(document) : fsGo.call(root, { navigationUI: 'hide' }); if (q && q.catch) q.catch(function () {}); if (live() && document.activeElement) document.activeElement.blur(); }
+  function fsLabel() { $('fullMenu').textContent = $('oFs').textContent = isFs() ? '⛶ Leave full screen' : '⛶ Full screen'; $('full').setAttribute('aria-label', isFs() ? 'Leave full screen' : 'Full screen'); }
+  if (canFs) { document.body.classList.add('canfs'); ['full', 'fullMenu', 'oFs'].forEach(function (k) { $(k).hidden = false; $(k).onclick = fsFlip; }); ['fullscreenchange', 'webkitfullscreenchange'].forEach(function (k) { document.addEventListener(k, fsLabel); }); fsLabel(); }
 
   function cutscene(dt) {   // "TRAINER NAO wants to battle!"
     var q = G.cut; q.t += dt; var a = Math.min(1, q.t * 5), z = Math.min(1, (q.max - q.t) * 5), k = Math.min(a, z), mid = H * .46, h = 230 * k, e = 1 - Math.pow(1 - Math.min(1, q.t * 2.2), 3); c.fillStyle = 'rgba(10,13,24,' + .6 * k + ')'; c.fillRect(0, 0, W, H);
@@ -1164,9 +1389,9 @@
     if (k > .6) { var L = W < 560 ? 18 : 60; text('TRAINER NAO', L, mid - 8, W < 560 ? 31 : 52, '#ffe14d', 'left'); text('wants to battle!', L, mid + (W < 560 ? 24 : 34), W < 560 ? 20 : 30, '#fff', 'left'); text(q.line, W / 2, mid + 160, W < 560 ? 18 : 24, '#fff'); } if (q.t >= q.max) { G.cut = null; }
   }
   function loop(now) {
-    raf = requestAnimationFrame(loop); if (!G) return; var dt = clamp((now - last) / 1000, 0, .034); last = now; if (G.state === 'pause') return;
+    raf = requestAnimationFrame(loop); if (!G) return; var dt = clamp((now - last) / 1000, 0, .034); last = now; if (G.state === 'pause' && !G.dirty) return; G.dirty = false;
     if (G.state === 'play' && !G.cut) { G.t += dt; G.safe = Math.max(0, G.safe - dt); G.run.up(dt); } if (!G) return; G.faceT = Math.max(0, G.faceT - dt); if (!G.faceT && G.state === 'play' && (G.face === 'happy' || G.face === 'hurt' || (G.face === 'grumpy' && G.id !== 'hungry'))) G.face = '';
-    c.setTransform(K, 0, 0, K, 0, 0); c.save(); if (G.shake > 0) { G.shake -= dt; if (fxOn) c.translate(rnd(-1, 1) * G.shake * 26, rnd(-1, 1) * G.shake * 26); } if (G.prize && G.prize.still) c.drawImage(G.prize.still, 0, 0, W, H); else G.run.draw(); if (G.prize) { if (!G.prize.still && G.prize.t > 1.1) { var pic = G.prize.still = document.createElement('canvas'); pic.width = cv.width; pic.height = cv.height; pic.getContext('2d').drawImage(cv, 0, 0); } glory(G.prize, dt); } drawFx(dt); c.restore(); if (G.prize) showcase(G.prize, dt); if (G.lives !== undefined) for (var i = 0; i < 3; i++) heart(26 + i * 32, 26, 12, i < G.lives ? '#ff5f7e' : '#4a5270'); if (G.id === 'sling' && W < 560) text(String(G.score), W * .42, 40, 28, '#fff'); else text(String(G.score), W / 2, 42, 34, '#fff');
+    c.setTransform(K, 0, 0, K, 0, 0); c.save(); if (G.shake > 0) { G.shake -= dt; if (fxOn) c.translate(rnd(-1, 1) * G.shake * 26, rnd(-1, 1) * G.shake * 26); } if (G.prize && G.prize.still) c.drawImage(G.prize.still, 0, 0, W, H); else G.run.draw(); if (G.prize) { if (!G.prize.still && G.prize.t > 1.1) { var pic = G.prize.still = document.createElement('canvas'); pic.width = cv.width; pic.height = cv.height; pic.getContext('2d').drawImage(cv, 0, 0); } glory(G.prize, dt); } drawFx(dt); c.restore(); if (G.prize) showcase(G.prize, dt); if (G.lives !== undefined) for (var i = 0; i < 3; i++) heart(26 + i * 32, 26, 12, i < G.lives ? '#ff5f7e' : '#4a5270'); if (W < 560) text(String(G.score), W * .42, 40, 28, '#fff'); else text(String(G.score), W / 2, 42, 34, '#fff');
     if (G.msg && !G.cut) { G.msg.t -= dt; c.globalAlpha = Math.min(1, G.msg.t * 3); c.font = '700 16px Inter, "Segoe UI", sans-serif'; var words = G.msg.s.split(' '), lines = [''], mw = Math.min(W - 60, 520); words.forEach(function (w) { var t = lines[lines.length - 1] + (lines[lines.length - 1] ? ' ' : '') + w; if (c.measureText(t).width > mw) lines.push(w); else lines[lines.length - 1] = t; }); var bw = Math.max.apply(null, lines.map(function (l) { return c.measureText(l).width; })) + 36, y = G.run.msgY || (G.id === 'bulbs' ? 100 : 140); rr(W / 2 - bw / 2, y, bw, lines.length * 23 + 20, 10); ink('#f7f9fb', 4); c.fillStyle = '#1b2438'; c.textAlign = 'center'; lines.forEach(function (l, i) { c.fillText(l, W / 2, y + 27 + i * 23); }); c.globalAlpha = 1; if (G.msg.t <= 0) G.msg = null; }
     if (G.cut) cutscene(dt);
     if (G.door > 0) {   // the round starts by opening a Poké Ball
@@ -1179,7 +1404,7 @@
   cv.addEventListener('pointerdown', function (e) { pt(e); e.preventDefault(); if (!live()) return; var r = G.run; if (r.touch) r.touch(e, P.x, P.y, 'down'); if (r.tap) r.tap(P.x, P.y); if (r.down) r.down(P.x, P.y); if (r.move) r.move(P.x, P.y); });
   addEventListener('pointermove', function (e) { if (!G) return; pt(e); if (G.run.touch) G.run.touch(e, P.x, P.y, 'move'); if (live() && G.run.move) G.run.move(P.x, P.y); }); function lift(e) { if (G && G.run.touch) G.run.touch(e, 0, 0, 'up'); if (G && G.run.lift) G.run.lift(); } addEventListener('pointerup', lift); addEventListener('pointercancel', lift);
   addEventListener('keydown', function (e) {
-    if (!G) return; if (e.key === 'Escape' || e.key === 'p') { if (G.state === 'pause') resume(); else pause(); return; } if (G.state !== 'play') return; if (e.target.tagName === 'BUTTON') return; if (/^(Arrow|\s$)/.test(e.key) || e.key === ' ') e.preventDefault(); keys[e.key] = true; if (live() && G.run.key && !e.repeat) G.run.key(e.key);
+    if (e.ctrlKey || e.metaKey || e.altKey) return; if (!e.repeat && (e.key === 'f' || e.key === 'F')) return fsFlip(); if (!G) return; if (!e.repeat && (e.key === 'r' || e.key === 'R')) return again(); if (G.state === 'pick' && e.key === 'Escape') return menu(); if (e.key === 'Escape' || e.key === 'p') { if (G.state === 'pause') resume(); else pause(); return; } if (G.state !== 'play') return; if (e.target.tagName === 'BUTTON') return; if (/^(Arrow|\s$)/.test(e.key) || e.key === ' ') e.preventDefault(); keys[e.key] = true; if (live() && G.run.key && !e.repeat) G.run.key(e.key);
   }); addEventListener('keyup', function (e) { delete keys[e.key]; });
   window.ginArcade = { state: function () { return G; } };   // for testing
   menu();

@@ -1856,7 +1856,7 @@
   function draw() {
     if (!panel) return;
     var top = panel.scrollTop, f = fxNow(), hover = !!window.qHolo, m = mine(), bad = ratio(get('text'), get('bg')) < 4.5 || (/fade|diag|glow/.test(th.bs) && ratio(get('text'), get('bg2')) < 4.5) || ratio(get('text'), get('surface')) < 4.5, dim = ratio(get('muted'), get('bg')) < 3;
-    var h = '<div class="th-top"><b>🎨 Theme</b><button type="button" data-do="undo"' + (undo.length ? '' : ' disabled') + '>↶ Undo</button><button type="button" data-do="close" aria-label="Close">✕</button></div>';
+    var h = '<div class="th-top"><button type="button" data-do="back" aria-label="Back to Settings">‹</button><b>🎨 Theme</b><button type="button" data-do="undo"' + (undo.length ? '' : ' disabled') + '>↶ Undo</button><button type="button" data-do="close" aria-label="Close">✕</button></div>';
     if (bad || dim) h += '<div class="th-warn"><span style="flex:1">The text is hard to read on this background.</span><button type="button" data-do="fix">Fix it</button></div>';
     h += box('ready', 'Ready-made themes', '<div class="th-grid">' + READY.map(function (t, i) { return tile(t, 'data-ready="' + i + '"', same(t)); }).join('') + '</div>');
     h += box('bg', 'Background', '<div class="th-row"><span>Style</span><select data-bs aria-label="Background style">' + BG.map(function (b) { return '<option value="' + b[0] + '"' + (b[0] === th.bs ? ' selected' : '') + '>' + b[1] + '</option>'; }).join('') + '</select></div>' + row(ALL[0]) + (/fade|diag|glow/.test(th.bs) ? row(ALL[1]) : ''));
@@ -1907,6 +1907,7 @@
     else if (d.mine) { m = mine(); change(function () { th = clean(m[d.mine]); }); document.getElementById('thName').value = d.mine; }
     else if (d.un) change(function () { delete th.c[d.un]; });
     else if (d.do === 'close') toggle();
+    else if (d.do === 'back') { toggle(); if (window.settingsMenu) window.settingsMenu(); }
     else if (d.do === 'undo') { th = clean(JSON.parse(undo.pop())); store(KEY, th); apply(); draw(); }
     else if (d.do === 'reset') change(function () { th = clean({}); th.fx = clean({ fx: FX[6] }).fx; });
     else if (d.do === 'fcadd') change(function () { editFx(function (f) { f.col.push('#ffffff'); }); });
@@ -1937,15 +1938,174 @@
     panel.addEventListener('input', live); panel.addEventListener('change', commit); panel.addEventListener('click', function (e) { e.stopPropagation(); click(e); });
     document.body.appendChild(panel); draw();
   }
+  window.themeMenu = toggle;   // opened from ⚙ Settings (settings_menu.html)
   th = clean(read(KEY)); apply();
   window.addEventListener('storage', function (e) { if (e.key === KEY) { th = clean(read(KEY)); apply(); draw(); } });   // another dashboard tab changed it
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && panel) toggle(); });
   document.addEventListener('DOMContentLoaded', function () {
-    var b = document.createElement('button'), col = document.getElementById('qColBtn'); b.type = 'button'; b.id = 'thBtn'; b.className = 'th-btn'; b.textContent = '🎨 Theme'; b.title = 'Change the colours, background and hover effect'; b.onclick = toggle;
+    var b = document.createElement('button'), col = document.getElementById('qColBtn'); b.type = 'button'; b.id = 'thBtn'; b.className = 'th-btn'; b.textContent = '⚙ Settings'; b.title = 'Theme and phone notifications'; b.onclick = function () { if (panel) toggle(); else (window.settingsMenu || toggle)(); };
     var spot = document.querySelector('.header__nav-row') || document.querySelector('.header__right') || document.querySelector('header');
     if (col) col.after(b); else if (spot) spot.appendChild(b);
     apply();
   });
+})();
+</script>
+
+<style>
+  /* ⚙ Settings: 🎨 Theme (theme_menu.html) and 📱 Phone notifications (notify_rules.py). Fixed colours, like the theme menu */
+  #stPanel { position: fixed; z-index: 10001; top: 0; right: 0; bottom: 0; width: 330px; overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; padding: 0 14px 20px; color-scheme: dark;
+    background: #171922; border-left: 1px solid #343848; box-shadow: -12px 0 32px rgba(0,0,0,.4); color: #eceef5; font: 13px/1.4 Inter, system-ui, sans-serif; text-align: left; }
+  #stPanel.wide { width: 400px; } #stPanel * { box-sizing: border-box; }
+  #stPanel .st-top { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 8px; margin: 0 -14px 6px; padding: 10px 14px; background: #171922; border-bottom: 1px solid #2a2d3b; }
+  #stPanel .st-top b { flex: 1; font-size: 14px; }
+  #stPanel button { cursor: pointer; font: inherit; font-size: 12px; color: #eceef5; background: #232633; border: 1px solid #3a3e50; border-radius: 8px; padding: 4px 9px; }
+  #stPanel button:hover:not(:disabled) { border-color: #7d84a3; } #stPanel button:disabled { opacity: .5; cursor: default; }
+  #stPanel :focus-visible { outline: 2px solid #8ab4ff; outline-offset: 1px; }
+  #stPanel .st-go { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 8px; padding: 12px; text-align: left; border-radius: 10px; }
+  #stPanel .st-go i { font-style: normal; font-size: 20px; } #stPanel .st-go span { flex: 1; font-size: 13.5px; font-weight: 600; } #stPanel small { display: block; font-size: 11.5px; font-weight: 400; color: #a4a9bd; }
+  #stPanel h4 { margin: 18px 0 2px; font: 600 12px/1.4 Inter, system-ui, sans-serif; color: #a4a9bd; }
+  #stPanel .st-item { border-bottom: 1px solid #2a2d3b; }
+  #stPanel .st-line { display: flex; align-items: center; gap: 10px; min-height: 46px; }
+  #stPanel .st-name { flex: 1; min-width: 0; padding: 6px 0; border: 0; background: none; text-align: left; font-size: 13px; border-radius: 4px; }
+  #stPanel .off .st-name { color: #a4a9bd; }
+  #stPanel .st-arrow { color: #a4a9bd; width: 12px; transition: transform .15s; } #stPanel .open .st-arrow { transform: rotate(90deg); }
+  #stPanel .st-sw { appearance: none; flex: none; position: relative; width: 34px; height: 20px; margin: 0; border-radius: 10px; background: #3a3e50; cursor: pointer; transition: background .15s; }
+  #stPanel .st-sw::after { content: ""; position: absolute; left: 3px; top: 3px; width: 14px; height: 14px; border-radius: 50%; background: #cfd3e2; transition: transform .15s; }
+  #stPanel .st-sw:checked { background: #2fae7e; } #stPanel .st-sw:checked::after { transform: translateX(14px); background: #fff; }
+  #stPanel .st-edit { padding: 2px 0 14px; } #stPanel .st-note { margin: 0 0 8px; color: #a4a9bd; font-size: 12px; }
+  #stPanel .st-row { display: flex; align-items: center; gap: 8px; min-height: 34px; } #stPanel .st-row > span:first-child { flex: 1; }
+  #stPanel label.st-f { display: block; margin-top: 8px; color: #a4a9bd; font-size: 12px; }
+  #stPanel input[type=number], #stPanel input[type=text], #stPanel textarea, #stPanel select { color: #eceef5; background: #0f1118; border: 1px solid #343848; border-radius: 6px; padding: 5px 7px; font: 13px/1.4 Inter, system-ui, sans-serif; }
+  #stPanel input[type=number] { width: 84px; text-align: right; } #stPanel label.st-f :is(input, textarea) { width: 100%; margin-top: 3px; } #stPanel textarea { height: 76px; resize: vertical; }
+  #stPanel .st-unit { width: 34px; color: #a4a9bd; font-size: 12px; }
+  #stPanel .st-chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 5px 0 0; align-items: center; } #stPanel .st-chips button { padding: 2px 7px; }
+  #stPanel .st-chips .on { border-color: #8ab4ff; background: #26324d; } #stPanel .st-icons button { font-size: 15px; padding: 3px 6px; }
+  #stPanel .st-prev { margin: 10px 0; padding: 9px 11px; border-radius: 10px; background: #252836; overflow-wrap: anywhere; } #stPanel .st-prev b { display: block; } #stPanel .st-prev div { white-space: pre-line; color: #cfd3e2; font-size: 12.5px; }
+  #stPanel .st-foot { display: flex; gap: 8px; } #stPanel .st-msg { min-height: 18px; margin: 6px 0 0; font-size: 12px; color: #8fe0bd; } #stPanel .st-msg.bad { color: #ffb4a8; }
+  @media (max-width: 760px) { #stPanel, #stPanel.wide { top: auto; left: 0; width: auto; max-height: 80vh; border-left: 0; border-top: 1px solid #343848; border-radius: 14px 14px 0 0; }
+    #stPanel input:not(.st-sw), #stPanel textarea, #stPanel select { font-size: 16px; } #stPanel .st-chips button { min-height: 32px; } }
+</style>
+<script>
+(function () {
+  var API = 'http://127.0.0.1:8971/api/', panel = null, view = '', data = null, open = '', note = {};
+  var ICONS = { fire: '🔥', moneybag: '💰', bell: '🔔', dart: '🎯', chart_with_upwards_trend: '📈', chart_with_downwards_trend: '📉', bar_chart: '📊', star: '⭐', gem: '💎', rocket: '🚀',
+    rotating_light: '🚨', warning: '⚠️', shopping_cart: '🛒', package: '📦', snowflake: '❄️', eyes: '👀', us: '🇺🇸', tada: '🎉' };
+  var LEVELS = [[5, 'Urgent: keeps buzzing'], [4, 'High: pops up'], [3, 'Normal: sound'], [2, 'Low: silent'], [1, 'Lowest: tucked away']];
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  function num(v) { return Number(v).toLocaleString('en-US'); }
+  function item(id) { for (var g of data.groups) for (var a of g.alerts) if (a.id === id) return a; }
+  function fill(t, w) { return t.replace(/\{(\w+)\}/g, function (m, k) { return Object.prototype.hasOwnProperty.call(w, k) ? w[k] : m; }); }
+  function tags(a) { return a.tags ? a.tags.split(',') : []; }
+  function when(t) {
+    var d = new Date(t), days = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(t).setHours(0, 0, 0, 0)) / 864e5);
+    return (days === 0 ? 'today' : days === 1 ? 'yesterday' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })) + ' ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  }
+  function sum(a) {
+    var l = a.limits.filter(function (x) { return x.key !== 'again'; })[0], out = [];
+    if (l) out.push(l.unit === '¥' ? '¥' + num(l.value) + '+' : l.unit === '%' ? num(l.value) + '%+' : 'score ' + num(l.value) + '+');
+    out.push(a.last ? 'last ' + when(a.last) : 'none sent lately'); if (a.week) out.push(a.week + ' in 7 days');
+    return out.join(' · ');
+  }
+  function numRow(label, attr, v, l) {
+    return '<label class="st-row"><span>' + esc(label) + '</span><input type="number" ' + attr + ' value="' + v + '" min="' + l.min + '" max="' + l.max + '" step="any" inputmode="decimal"><span class="st-unit">' + esc(l.unit) + '</span></label>';
+  }
+  function preview(a) { return '<b>' + esc(tags(a).map(function (t) { return ICONS[t] || ''; }).join('') + ' ' + fill(a.title, a.words)) + '</b><div>' + esc(fill(a.text, a.words)) + '</div>'; }
+  function edit(a) {
+    return '<div class="st-edit">' + (a.when ? '<p class="st-note">' + esc(a.when) + '</p>' : '') +
+      a.limits.map(function (l) { return numRow(l.label, 'data-v="' + l.key + '"', l.value, l); }).join('') +
+      '<label class="st-row"><span>Importance</span><select data-v="priority">' + LEVELS.map(function (p) { return '<option value="' + p[0] + '"' + (p[0] === a.priority ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('') + '</select></label>' +
+      '<label class="st-f">Title<input type="text" data-v="title" maxlength="120" value="' + esc(a.title) + '"></label>' +
+      '<label class="st-f">Message<textarea data-v="text" maxlength="1000">' + esc(a.text) + '</textarea></label>' +
+      '<div class="st-chips"><small>Add:</small>' + Object.keys(a.words).map(function (w) { return '<button type="button" data-word="' + w + '" title="Example: ' + esc(a.words[w]) + '">{' + w + '}</button>'; }).join('') + '</div>' +
+      '<div class="st-chips st-icons" role="group" aria-label="Icons">' + Object.keys(ICONS).map(function (t) { var on = tags(a).indexOf(t) >= 0; return '<button type="button" data-tag="' + t + '" class="' + (on ? 'on' : '') + '" aria-pressed="' + on + '" aria-label="' + t.replace(/_/g, ' ') + '">' + ICONS[t] + '</button>'; }).join('') + '</div>' +
+      '<div class="st-prev" aria-label="Example">' + preview(a) + '</div>' +
+      '<div class="st-foot"><button type="button" data-do="test">📱 Send a test</button>' + (a.changed ? '<button type="button" data-do="reset">↺ Back to the original</button>' : '') + '</div>' +
+      '<p class="st-msg' + (note.bad ? ' bad' : '') + '" role="status">' + esc(note.text || '') + '</p></div>';
+  }
+  function top(title, back) { return '<div class="st-top">' + (back ? '<button type="button" data-do="home" aria-label="Back to Settings">‹</button>' : '') + '<b>' + title + '</b><button type="button" data-do="close" aria-label="Close">✕</button></div>'; }
+  function draw() {
+    if (!panel) return;
+    var at = panel.scrollTop, h;
+    panel.classList.toggle('wide', view === 'notify');
+    if (view !== 'notify') h = top('⚙ Settings') + '<button type="button" class="st-go" data-do="theme"><i>🎨</i><span>Theme<small>Colours, background, hover effect</small></span>›</button>' +
+      '<button type="button" class="st-go" data-do="notify"><i>📱</i><span>Phone notifications<small>Every alert you get: on or off, limits, wording</small></span>›</button>';
+    else {
+      h = top('📱 Phone notifications', true);
+      if (!data) h += '<p class="st-note" role="status">' + esc(note.text || 'Loading…') + '</p>';
+      else {
+        h += '<div class="st-line"><span style="flex:1">All phone notifications<small>' + (data.paused ? 'Paused: nothing is sent' : 'On') + '</small></span><input type="checkbox" class="st-sw" role="switch" data-all aria-label="All phone notifications"' + (data.paused ? '' : ' checked') + '></div>';
+        if (note.top) h += '<p class="st-msg bad" role="status">' + esc(note.text) + '</p>';
+        h += data.groups.map(function (g) {
+          return '<h4>' + esc(g.name) + '</h4>' + g.alerts.map(function (a) {
+            var o = open === a.id;
+            return '<div class="st-item' + (o ? ' open' : '') + (a.on && !data.paused ? '' : ' off') + '" data-id="' + a.id + '"><div class="st-line"><input type="checkbox" class="st-sw" role="switch" data-v="on" aria-label="' + esc(a.name) + '"' + (a.on ? ' checked' : '') + '>' +
+              '<button type="button" class="st-name" data-do="open" aria-expanded="' + o + '">' + esc(a.name) + '<small>' + esc(sum(a)) + '</small></button><span class="st-arrow" aria-hidden="true">›</span></div>' + (o ? edit(a) : '') + '</div>';
+          }).join('') + (g.name === 'Watchlist' ? data.watch.map(function (w) { return numRow(w.label, 'data-w="' + w.key + '"', w.value, { min: 0, max: 720, unit: 'hours' }); }).join('') : '');
+        }).join('');
+      }
+    }
+    panel.innerHTML = h; panel.scrollTop = at;
+  }
+  function call(path, body) {
+    return fetch(API + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : undefined).then(function (r) {
+      if (r.status === 404) throw new Error('The helper is still the old version. Reload the page and press “Restart it now” in the orange bar.');
+      return r.json();
+    }, function () { throw new Error("Can't reach the helper (config_editor.py). Is it running?"); }).then(function (d) { if (!d.ok) throw new Error(d.error || 'Something went wrong'); return d; });
+  }
+  var queue = Promise.resolve();
+  function save(body, said) {   // one after another, so the answers arrive in order
+    queue = queue.then(function () { return call('notify-settings', body); }).then(function (d) { data = d; note = { text: said || 'Saved' }; }, function (e) { note = { text: e.message, bad: true, top: !body.id || open !== body.id }; }).then(redraw);
+  }
+  function redraw() {   // keeps the box you're typing in
+    var e = document.activeElement, p = panel && panel.contains(e) && e.dataset, key = p && (p.v ? '[data-v="' + p.v + '"]' : p.w ? '[data-w="' + p.w + '"]' : p.tag ? '[data-tag="' + p.tag + '"]' : p.all !== undefined ? '[data-all]' : p.do ? '[data-do="' + p.do + '"]' : ''),
+      id = key && e.closest('[data-id]'), typed = key && /^(text|textarea|number)$/.test(e.type) ? [e.value, e.type === 'number' ? null : e.selectionStart] : null, was = key && e.defaultValue;
+    id = id && id.dataset.id; draw();
+    var n = key && panel && panel.querySelector((id ? '[data-id="' + id + '"] ' : '') + key); if (!n) return;
+    n.focus({ preventScroll: true });
+    if (typed && typed[0] !== was) { n.value = typed[0]; if (typed[1] !== null) n.setSelectionRange(typed[1], typed[1]); }
+  }
+  function load() {
+    data = null; note = {};
+    if (!(location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) { note.text = 'These are changed on your PC: open a dashboard there, then ⚙ Settings → Phone notifications.'; draw(); return; }
+    call('notify-settings').then(function (d) { data = d; }, function (e) { note.text = e.message; }).then(draw);
+  }
+  function values(a, k, v) { var o = {}; o[k] = v; save({ id: a.id, values: o }); }
+  function change(e) {
+    var d = e.target.dataset, box = e.target.closest('[data-id]'), a = box && item(box.dataset.id), v = e.target.value;
+    note = {};
+    if (d.all !== undefined) return save({ paused: !e.target.checked });
+    if (e.target.type === 'number' && v === '') return draw();
+    if (d.w) { var w = {}; w[d.w] = Number(v); return save({ watch: w }); }
+    if (a && d.v) values(a, d.v, d.v === 'on' ? e.target.checked : e.target.type === 'number' || d.v === 'priority' ? Number(v) : v);
+  }
+  function input(e) {   // the example follows while you type
+    var d = e.target.dataset, box = e.target.closest('[data-id]');
+    if (box && (d.v === 'title' || d.v === 'text')) { var o = {}; o[d.v] = e.target.value; box.querySelector('.st-prev').innerHTML = preview(Object.assign({}, item(box.dataset.id), o)); }
+  }
+  function click(e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var d = b.dataset, box = b.closest('[data-id]'), a = box && item(box.dataset.id);
+    if (d.do === 'close') toggle();
+    else if (d.do === 'theme') { toggle(); window.themeMenu(); }
+    else if (d.do === 'notify') { view = 'notify'; open = ''; panel.scrollTop = 0; load(); draw(); }
+    else if (d.do === 'home') { view = ''; draw(); }
+    else if (d.do === 'open') { open = open === a.id ? '' : a.id; note = {}; redraw(); }
+    else if (d.do === 'reset') save({ id: a.id, reset: true }, 'Back to the original');
+    else if (d.do === 'test') {
+      var m = box.querySelector('.st-msg'), id = a.id; b.disabled = true; m.className = 'st-msg'; m.textContent = 'Sending…';
+      queue = queue.then(function () { return call('notify-test', { id: id }); }).then(function () { note = { text: 'Sent to your phone' }; }, function (x) { note = { text: x.message, bad: true }; }).then(redraw);
+    } else if (d.tag) { var t = tags(a), i = t.indexOf(d.tag); if (i >= 0) t.splice(i, 1); else if (t.length < 4) t.push(d.tag); values(a, 'tags', t.join()); }
+    else if (d.word) { var x = box.querySelector('textarea'), s = x.selectionStart; x.setRangeText('{' + d.word + '}', s, x.selectionEnd, 'end'); values(a, 'text', x.value); }
+  }
+  function toggle() {
+    if (panel) { panel.remove(); panel = null; return; }
+    view = ''; note = {};
+    panel = document.createElement('div'); panel.id = 'stPanel'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Settings');
+    panel.addEventListener('change', change); panel.addEventListener('input', input); panel.addEventListener('click', function (e) { e.stopPropagation(); click(e); });
+    document.body.appendChild(panel); draw();
+  }
+  window.settingsMenu = toggle;
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && panel) toggle(); });
 })();
 </script>
 
@@ -2085,7 +2245,7 @@ window.ginFx = (function () {
     html.pb header > .pb-when, html.pb .header__right > .pb-when, html.pb header p { grid-column: 2; grid-row: 2; align-self: start; margin: 0; font-size: 12px; }
     html.pb header:not(:has(.header__logo-link)) > :is(.pb-title, .pb-when) { grid-column: 1 / 3; }   /* sold pages have no logo */
     html.pb .pb-when b { font-weight: 600; color: var(--foil-teal); }
-    html.pb .pb-theme { display: grid; place-items: center; grid-column: 3; grid-row: 1 / 3; width: 40px; height: 40px; padding: 0; border-radius: 50%; border: 1px solid var(--surface-border); background: var(--surface); font-size: 17px; cursor: pointer; }
+    html.pb .pb-theme { display: grid; place-items: center; grid-column: 3; grid-row: 1 / 3; width: 40px; height: 40px; padding: 0; border-radius: 50%; border: 1px solid var(--surface-border); background: var(--surface); color: var(--text); font-size: 19px; cursor: pointer; }
     html.pb header h1, html.pb header .updated, html.pb header .q-updated, html.pb #thBtn, html.pb header a.header__nav-icon-link, html.pb header a.header__sold-link { display: none; }
     html.pb .header__rebuy-badge { grid-column: 1 / -1; grid-row: 3; justify-self: start; margin-top: 8px; }
     html.pb .header__refresh-icon-btn { grid-row: 4; margin-top: 8px; }   /* PC only: hidden on the published copy */
@@ -2125,7 +2285,7 @@ window.ginFx = (function () {
   window.phoneBar = function () {   // the header has just been read
     var h = document.querySelector('header'); if (!h) return;
     h.appendChild(add('div', 'pb-title', title));
-    var b = add('button', 'pb-theme', '🎨'); b.type = 'button'; b.title = 'Theme'; b.setAttribute('aria-label', 'Theme');
+    var b = add('button', 'pb-theme', '⚙'); b.type = 'button'; b.title = 'Settings'; b.setAttribute('aria-label', 'Settings');
     b.onclick = function () { var t = document.getElementById('thBtn'); if (t) t.click(); }; h.appendChild(b);
     var old = h.querySelector('.updated, .q-updated'); if (!old) return;
     var time = (old.textContent.match(/\d{1,2}:\d{2} [AP]M/) || [''])[0], d = old.textContent.match(/(\d{4})-(\d\d)-(\d\d)/), now = new Date();
@@ -2189,7 +2349,7 @@ window.ginFx = (function () {
   if (!local) document.getElementById('scrapeNowBtn').style.display = 'none';
 })();
 const SCRAPE_TARGET = 'box';
-const EXPECTED_EDITOR_VERSION = 32;
+const EXPECTED_EDITOR_VERSION = 33;
 function scrapeEditor() { try { return CONFIG_EDITOR_URL; } catch (e) { return 'http://127.0.0.1:8971'; } }
 let scrapeTimer = null;
 let scrapeSawOther = false;   // an outside scrape (e.g. scheduled) was running while this page was open
@@ -2344,7 +2504,7 @@ async function refreshDashboards() {
 }
 </script>
     </div>
-    <div class="updated">Last checked: <span class="updated__time">1:56 AM</span> on 2026-12-31</div>
+    <div class="updated">Last checked: <span class="updated__time">2:10 AM</span> on 2026-12-31</div>
   </div>
 </header>
 <script>if (window.phoneBar) phoneBar();</script>
@@ -2359,9 +2519,9 @@ async function refreshDashboards() {
       <div class="portfolio__panel" data-range-panel="1D">
         <div class="portfolio__totals">
           <span class="portfolio__value">¥107,750</span>
-          <span class="portfolio__badge profit--up">▲ +¥1,200 (+1.1%)</span>
+          <span class="portfolio__badge profit--up">▲ +¥812 (+0.8%)</span>
         </div>
-        <p class="portfolio__sub">Since Dec 30, 1:56 AM: ¥106,550 → ¥107,750</p>
+        <p class="portfolio__sub">Since Dec 30, 2:10 AM: ¥106,938 → ¥107,750</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥108,548</span><span>¥107,124</span><span>¥105,700</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -2376,19 +2536,19 @@ async function refreshDashboards() {
         </linearGradient>
       </defs>
       <line x1="0" y1="163.0" x2="1052" y2="163.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" /><line x1="0" y1="95.0" x2="1052" y2="95.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" /><line x1="0" y1="27.0" x2="1052" y2="27.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" />
-      <line x1="0" y1="122.4" x2="1052" y2="122.4" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="5 5" opacity="0.6" />
-      <path d="M 0.0,122.4 C 0.4,116.2 0.8,104.1 1.2,103.9 C 30.5,84.9 59.8,74.8 89.2,74.8 C 103.8,74.8 118.4,74.8 133.0,74.8 C 147.6,74.8 162.2,74.8 176.8,74.8 C 191.4,74.8 206.1,79.6 220.7,79.6 C 235.3,79.6 250.0,79.6 264.6,79.6 C 279.2,79.6 293.8,74.8 308.4,74.8 C 323.0,74.8 337.6,151.1 352.2,151.1 C 366.8,151.1 381.4,127.3 396.0,127.3 C 410.6,127.3 425.3,127.3 439.9,127.3 C 454.6,127.3 469.4,27.0 484.1,27.0 C 498.6,27.0 513.1,27.0 527.7,27.0 C 542.3,27.0 556.9,108.1 571.5,108.1 C 586.1,108.1 600.7,100.4 615.4,100.4 C 630.0,100.4 644.6,112.8 659.2,122.4 C 673.4,131.8 687.7,163.0 701.9,163.0 C 716.7,163.0 731.5,65.6 746.2,65.6 C 760.6,65.6 774.9,65.6 789.2,65.6 C 818.4,65.6 847.5,67.5 876.7,67.5 C 891.3,67.5 906.0,66.8 920.6,66.1 C 935.2,65.3 949.8,59.4 964.4,59.4 C 979.1,59.4 993.7,65.1 1008.4,65.1 C 1022.9,65.1 1037.5,65.1 1052.0,65.1 L 1052.0,163.0 L 0.0,163.0 Z" fill="url(#portfolioFillUp_1D)" stroke="none" />
-      <path d="M 0.0,122.4 C 0.4,116.2 0.8,104.1 1.2,103.9 C 30.5,84.9 59.8,74.8 89.2,74.8 C 103.8,74.8 118.4,74.8 133.0,74.8 C 147.6,74.8 162.2,74.8 176.8,74.8 C 191.4,74.8 206.1,79.6 220.7,79.6 C 235.3,79.6 250.0,79.6 264.6,79.6 C 279.2,79.6 293.8,74.8 308.4,74.8 C 323.0,74.8 337.6,151.1 352.2,151.1 C 366.8,151.1 381.4,127.3 396.0,127.3 C 410.6,127.3 425.3,127.3 439.9,127.3 C 454.6,127.3 469.4,27.0 484.1,27.0 C 498.6,27.0 513.1,27.0 527.7,27.0 C 542.3,27.0 556.9,108.1 571.5,108.1 C 586.1,108.1 600.7,100.4 615.4,100.4 C 630.0,100.4 644.6,112.8 659.2,122.4 C 673.4,131.8 687.7,163.0 701.9,163.0 C 716.7,163.0 731.5,65.6 746.2,65.6 C 760.6,65.6 774.9,65.6 789.2,65.6 C 818.4,65.6 847.5,67.5 876.7,67.5 C 891.3,67.5 906.0,66.8 920.6,66.1 C 935.2,65.3 949.8,59.4 964.4,59.4 C 979.1,59.4 993.7,65.1 1008.4,65.1 C 1022.9,65.1 1037.5,65.1 1052.0,65.1" fill="none" stroke="var(--t-up,#34d399)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+      <line x1="0" y1="103.9" x2="1052" y2="103.9" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="5 5" opacity="0.6" />
+      <path d="M 0.0,103.9 C 26.6,94.2 53.1,74.8 79.7,74.8 C 94.4,74.8 109.2,74.8 123.9,74.8 C 138.7,74.8 153.5,74.8 168.2,74.8 C 183.0,74.8 197.7,79.6 212.5,79.6 C 227.3,79.6 242.1,79.6 256.9,79.6 C 271.6,79.6 286.3,74.8 301.0,74.8 C 315.8,74.8 330.6,151.1 345.3,151.1 C 360.1,151.1 374.8,127.3 389.5,127.3 C 404.3,127.3 419.1,127.3 433.9,127.3 C 448.8,127.3 463.6,27.0 478.5,27.0 C 493.2,27.0 507.8,27.0 522.5,27.0 C 537.3,27.0 552.0,108.1 566.8,108.1 C 581.5,108.1 596.3,100.4 611.1,100.4 C 625.8,100.4 640.6,112.8 655.3,122.4 C 669.7,131.8 684.1,163.0 698.5,163.0 C 713.4,163.0 728.3,65.6 743.2,65.6 C 757.7,65.6 772.2,65.6 786.6,65.6 C 816.1,65.6 845.5,67.5 875.0,67.5 C 889.8,67.5 904.5,66.8 919.3,66.1 C 934.1,65.3 948.8,59.4 963.5,59.4 C 978.4,59.4 993.2,65.1 1008.0,65.1 C 1022.7,65.1 1037.3,65.1 1052.0,65.1 L 1052.0,163.0 L 0.0,163.0 Z" fill="url(#portfolioFillUp_1D)" stroke="none" />
+      <path d="M 0.0,103.9 C 26.6,94.2 53.1,74.8 79.7,74.8 C 94.4,74.8 109.2,74.8 123.9,74.8 C 138.7,74.8 153.5,74.8 168.2,74.8 C 183.0,74.8 197.7,79.6 212.5,79.6 C 227.3,79.6 242.1,79.6 256.9,79.6 C 271.6,79.6 286.3,74.8 301.0,74.8 C 315.8,74.8 330.6,151.1 345.3,151.1 C 360.1,151.1 374.8,127.3 389.5,127.3 C 404.3,127.3 419.1,127.3 433.9,127.3 C 448.8,127.3 463.6,27.0 478.5,27.0 C 493.2,27.0 507.8,27.0 522.5,27.0 C 537.3,27.0 552.0,108.1 566.8,108.1 C 581.5,108.1 596.3,100.4 611.1,100.4 C 625.8,100.4 640.6,112.8 655.3,122.4 C 669.7,131.8 684.1,163.0 698.5,163.0 C 713.4,163.0 728.3,65.6 743.2,65.6 C 757.7,65.6 772.2,65.6 786.6,65.6 C 816.1,65.6 845.5,67.5 875.0,67.5 C 889.8,67.5 904.5,66.8 919.3,66.1 C 934.1,65.3 948.8,59.4 963.5,59.4 C 978.4,59.4 993.2,65.1 1008.0,65.1 C 1022.7,65.1 1037.3,65.1 1052.0,65.1" fill="none" stroke="var(--t-up,#34d399)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
     </svg><span class="portfolio__chart-dot portfolio__chart-dot--up" style="left:100.00%; top:34.27%;"></span></div>
       </div>
-      <div class="portfolio__chart-xlabels"><span>1 AM</span><span>7 AM</span><span>1 PM</span><span>7 PM</span><span>1 AM</span></div></div>
+      <div class="portfolio__chart-xlabels"><span>2 AM</span><span>8 AM</span><span>2 PM</span><span>7 PM</span><span>1 AM</span></div></div>
       </div>
       <div class="portfolio__panel" data-range-panel="1W" style="display:none;">
         <div class="portfolio__totals">
           <span class="portfolio__value">¥107,750</span>
           <span class="portfolio__badge profit--up">▲ +¥10,971 (+11.3%)</span>
         </div>
-        <p class="portfolio__sub">Since Dec 24, 1:56 AM: ¥96,779 → ¥107,750</p>
+        <p class="portfolio__sub">Since Dec 24, 2:10 AM: ¥96,779 → ¥107,750</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥108,877</span><span>¥101,728</span><span>¥94,578</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -2404,8 +2564,8 @@ async function refreshDashboards() {
       </defs>
       <line x1="0" y1="163.0" x2="1052" y2="163.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" /><line x1="0" y1="95.0" x2="1052" y2="95.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" /><line x1="0" y1="27.0" x2="1052" y2="27.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" />
       <line x1="0" y1="142.1" x2="1052" y2="142.1" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="5 5" opacity="0.6" />
-      <path d="M 0.0,142.1 C 6.2,142.4 12.4,142.9 18.6,142.9 C 26.9,142.9 35.3,138.6 43.6,138.1 C 52.0,137.5 60.3,137.1 68.7,137.1 C 77.0,137.1 85.4,142.8 93.7,142.8 C 102.1,142.8 110.5,142.8 118.8,142.8 C 127.2,142.8 135.6,155.4 144.1,155.4 C 152.4,155.4 160.8,137.7 169.1,137.7 C 177.4,137.7 185.8,140.0 194.1,140.0 C 202.5,140.0 210.9,128.6 219.2,128.6 C 227.6,128.6 235.9,135.7 244.3,135.7 C 252.6,135.7 261.0,131.6 269.3,129.4 C 277.7,127.2 286.0,122.6 294.3,122.6 C 302.7,122.6 311.1,127.0 319.5,127.0 C 327.8,127.0 336.2,127.0 344.5,127.0 C 352.9,127.0 361.2,163.0 369.6,163.0 C 377.9,163.0 386.3,27.0 394.6,27.0 C 403.0,27.0 411.3,34.5 419.7,34.5 C 428.0,34.5 436.4,30.5 444.7,30.5 C 453.1,30.5 461.4,30.7 469.8,31.1 C 478.1,31.4 486.5,35.6 494.8,36.2 C 503.2,36.8 511.5,36.7 519.9,37.3 C 528.2,38.0 536.6,48.2 544.9,48.2 C 553.3,48.2 561.6,34.6 570.0,34.6 C 578.4,34.6 586.7,48.8 595.1,48.8 C 603.4,48.8 611.7,46.3 620.1,46.3 C 628.4,46.3 636.8,50.7 645.1,51.0 C 653.5,51.3 661.8,51.5 670.2,51.5 C 678.5,51.5 686.9,50.8 695.2,50.1 C 703.6,49.4 711.9,47.8 720.3,46.3 C 728.6,44.8 737.0,41.5 745.3,40.6 C 753.7,39.6 762.0,38.7 770.3,38.7 C 778.7,38.7 787.0,43.3 795.4,43.4 C 803.7,43.6 812.1,43.5 820.5,43.6 C 828.8,43.7 837.1,53.3 845.5,53.3 C 853.9,53.3 862.2,43.5 870.6,43.5 C 878.9,43.5 887.3,49.1 895.6,49.1 C 904.0,49.1 912.4,39.6 920.7,39.6 C 929.1,39.6 937.4,39.6 945.8,39.6 C 954.1,39.6 962.5,30.1 970.9,30.1 C 979.2,30.1 987.5,49.1 995.9,49.1 C 1002.1,49.1 1008.3,37.9 1014.5,37.8 C 1024.9,37.8 1035.3,37.7 1045.8,37.7 C 1047.8,37.7 1049.9,37.7 1052.0,37.7 L 1052.0,163.0 L 0.0,163.0 Z" fill="url(#portfolioFillUp_1W)" stroke="none" />
-      <path d="M 0.0,142.1 C 6.2,142.4 12.4,142.9 18.6,142.9 C 26.9,142.9 35.3,138.6 43.6,138.1 C 52.0,137.5 60.3,137.1 68.7,137.1 C 77.0,137.1 85.4,142.8 93.7,142.8 C 102.1,142.8 110.5,142.8 118.8,142.8 C 127.2,142.8 135.6,155.4 144.1,155.4 C 152.4,155.4 160.8,137.7 169.1,137.7 C 177.4,137.7 185.8,140.0 194.1,140.0 C 202.5,140.0 210.9,128.6 219.2,128.6 C 227.6,128.6 235.9,135.7 244.3,135.7 C 252.6,135.7 261.0,131.6 269.3,129.4 C 277.7,127.2 286.0,122.6 294.3,122.6 C 302.7,122.6 311.1,127.0 319.5,127.0 C 327.8,127.0 336.2,127.0 344.5,127.0 C 352.9,127.0 361.2,163.0 369.6,163.0 C 377.9,163.0 386.3,27.0 394.6,27.0 C 403.0,27.0 411.3,34.5 419.7,34.5 C 428.0,34.5 436.4,30.5 444.7,30.5 C 453.1,30.5 461.4,30.7 469.8,31.1 C 478.1,31.4 486.5,35.6 494.8,36.2 C 503.2,36.8 511.5,36.7 519.9,37.3 C 528.2,38.0 536.6,48.2 544.9,48.2 C 553.3,48.2 561.6,34.6 570.0,34.6 C 578.4,34.6 586.7,48.8 595.1,48.8 C 603.4,48.8 611.7,46.3 620.1,46.3 C 628.4,46.3 636.8,50.7 645.1,51.0 C 653.5,51.3 661.8,51.5 670.2,51.5 C 678.5,51.5 686.9,50.8 695.2,50.1 C 703.6,49.4 711.9,47.8 720.3,46.3 C 728.6,44.8 737.0,41.5 745.3,40.6 C 753.7,39.6 762.0,38.7 770.3,38.7 C 778.7,38.7 787.0,43.3 795.4,43.4 C 803.7,43.6 812.1,43.5 820.5,43.6 C 828.8,43.7 837.1,53.3 845.5,53.3 C 853.9,53.3 862.2,43.5 870.6,43.5 C 878.9,43.5 887.3,49.1 895.6,49.1 C 904.0,49.1 912.4,39.6 920.7,39.6 C 929.1,39.6 937.4,39.6 945.8,39.6 C 954.1,39.6 962.5,30.1 970.9,30.1 C 979.2,30.1 987.5,49.1 995.9,49.1 C 1002.1,49.1 1008.3,37.9 1014.5,37.8 C 1024.9,37.8 1035.3,37.7 1045.8,37.7 C 1047.8,37.7 1049.9,37.7 1052.0,37.7" fill="none" stroke="var(--t-up,#34d399)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M 0.0,142.1 C 5.7,142.4 11.4,142.9 17.1,142.9 C 25.5,142.9 33.9,138.6 42.2,138.1 C 50.6,137.5 59.0,137.1 67.3,137.1 C 75.7,137.1 84.1,142.8 92.4,142.8 C 100.8,142.8 109.1,142.8 117.5,142.8 C 125.9,142.8 134.4,155.4 142.8,155.4 C 151.1,155.4 159.5,137.7 167.9,137.7 C 176.2,137.7 184.6,140.0 193.0,140.0 C 201.3,140.0 209.7,128.6 218.1,128.6 C 226.4,128.6 234.8,135.7 243.2,135.7 C 251.5,135.7 259.9,131.6 268.2,129.4 C 276.6,127.2 284.9,122.6 293.3,122.6 C 301.7,122.6 310.1,127.0 318.5,127.0 C 326.8,127.0 335.2,127.0 343.5,127.0 C 351.9,127.0 360.3,163.0 368.6,163.0 C 377.0,163.0 385.3,27.0 393.7,27.0 C 402.1,27.0 410.4,34.5 418.8,34.5 C 427.2,34.5 435.5,30.5 443.9,30.5 C 452.3,30.5 460.6,30.7 469.0,31.1 C 477.3,31.4 485.7,35.6 494.1,36.2 C 502.4,36.8 510.8,36.7 519.1,37.3 C 527.5,38.0 535.9,48.2 544.2,48.2 C 552.6,48.2 560.9,34.6 569.3,34.6 C 577.7,34.6 586.1,48.8 594.5,48.8 C 602.8,48.8 611.1,46.3 619.5,46.3 C 627.8,46.3 636.2,50.7 644.5,51.0 C 652.9,51.3 661.3,51.5 669.6,51.5 C 678.0,51.5 686.4,50.8 694.7,50.1 C 703.1,49.4 711.4,47.8 719.8,46.3 C 728.2,44.8 736.5,41.5 744.9,40.6 C 753.3,39.6 761.6,38.7 770.0,38.7 C 778.3,38.7 786.7,43.3 795.0,43.4 C 803.4,43.6 811.8,43.5 820.1,43.6 C 828.5,43.7 836.8,53.3 845.2,53.3 C 853.6,53.3 861.9,43.5 870.3,43.5 C 878.7,43.5 887.1,49.1 895.4,49.1 C 903.8,49.1 912.2,39.6 920.5,39.6 C 928.9,39.6 937.3,39.6 945.6,39.6 C 954.0,39.6 962.4,30.1 970.8,30.1 C 979.1,30.1 987.5,49.1 995.8,49.1 C 1002.0,49.1 1008.2,37.9 1014.4,37.8 C 1024.9,37.8 1035.3,37.7 1045.8,37.7 C 1047.8,37.7 1049.9,37.7 1052.0,37.7 L 1052.0,163.0 L 0.0,163.0 Z" fill="url(#portfolioFillUp_1W)" stroke="none" />
+      <path d="M 0.0,142.1 C 5.7,142.4 11.4,142.9 17.1,142.9 C 25.5,142.9 33.9,138.6 42.2,138.1 C 50.6,137.5 59.0,137.1 67.3,137.1 C 75.7,137.1 84.1,142.8 92.4,142.8 C 100.8,142.8 109.1,142.8 117.5,142.8 C 125.9,142.8 134.4,155.4 142.8,155.4 C 151.1,155.4 159.5,137.7 167.9,137.7 C 176.2,137.7 184.6,140.0 193.0,140.0 C 201.3,140.0 209.7,128.6 218.1,128.6 C 226.4,128.6 234.8,135.7 243.2,135.7 C 251.5,135.7 259.9,131.6 268.2,129.4 C 276.6,127.2 284.9,122.6 293.3,122.6 C 301.7,122.6 310.1,127.0 318.5,127.0 C 326.8,127.0 335.2,127.0 343.5,127.0 C 351.9,127.0 360.3,163.0 368.6,163.0 C 377.0,163.0 385.3,27.0 393.7,27.0 C 402.1,27.0 410.4,34.5 418.8,34.5 C 427.2,34.5 435.5,30.5 443.9,30.5 C 452.3,30.5 460.6,30.7 469.0,31.1 C 477.3,31.4 485.7,35.6 494.1,36.2 C 502.4,36.8 510.8,36.7 519.1,37.3 C 527.5,38.0 535.9,48.2 544.2,48.2 C 552.6,48.2 560.9,34.6 569.3,34.6 C 577.7,34.6 586.1,48.8 594.5,48.8 C 602.8,48.8 611.1,46.3 619.5,46.3 C 627.8,46.3 636.2,50.7 644.5,51.0 C 652.9,51.3 661.3,51.5 669.6,51.5 C 678.0,51.5 686.4,50.8 694.7,50.1 C 703.1,49.4 711.4,47.8 719.8,46.3 C 728.2,44.8 736.5,41.5 744.9,40.6 C 753.3,39.6 761.6,38.7 770.0,38.7 C 778.3,38.7 786.7,43.3 795.0,43.4 C 803.4,43.6 811.8,43.5 820.1,43.6 C 828.5,43.7 836.8,53.3 845.2,53.3 C 853.6,53.3 861.9,43.5 870.3,43.5 C 878.7,43.5 887.1,49.1 895.4,49.1 C 903.8,49.1 912.2,39.6 920.5,39.6 C 928.9,39.6 937.3,39.6 945.6,39.6 C 954.0,39.6 962.4,30.1 970.8,30.1 C 979.1,30.1 987.5,49.1 995.8,49.1 C 1002.0,49.1 1008.2,37.9 1014.4,37.8 C 1024.9,37.8 1035.3,37.7 1045.8,37.7 C 1047.8,37.7 1049.9,37.7 1052.0,37.7" fill="none" stroke="var(--t-up,#34d399)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
     </svg><span class="portfolio__chart-dot portfolio__chart-dot--up" style="left:100.00%; top:19.85%;"></span></div>
       </div>
       <div class="portfolio__chart-xlabels"><span>12/24</span><span>12/25</span><span>12/27</span><span>12/29</span><span>12/31</span></div></div>
@@ -3321,12 +3481,12 @@ window.hubKit = (function () {
   </div>
 </div>
 
-        <article class="card card--profit" id="c-30th_FUTURISTIC_BOX__ships_Sep_" data-order="6" data-price="40500" data-profit-pct="34.7564" data-profit-amount="9558" data-has-profit="1" data-psa-population="-1" data-has-psa="0" data-release-date="-1" data-has-release="0" data-sales-volume="-1" data-has-volume="0" data-change24h="0" data-has-change24h="1" data-change7d="-1990" data-has-change7d="1" data-hot-mover="0" data-mover-name="30th FUTURISTIC BOX (ships Sep)" data-mover-price="40500" data-card-key="sellModal_30th_FUTURISTIC_BOX__ships_Sep_">
+        <article class="card card--profit" id="c-30th_FUTURISTIC_BOX__ships_Sep_" data-order="6" data-price="40500" data-profit-pct="34.7564" data-profit-amount="9558" data-has-profit="1" data-psa-population="-1" data-has-psa="0" data-release-date="-1" data-has-release="0" data-sales-volume="-1" data-has-volume="0" data-change24h="-388" data-has-change24h="1" data-change7d="-1990" data-has-change7d="1" data-hot-mover="0" data-mover-name="30th FUTURISTIC BOX (ships Sep)" data-mover-price="40500" data-card-key="sellModal_30th_FUTURISTIC_BOX__ships_Sep_">
           
           <div class="card__header"><h2 class="card__name"><a class="card__name-link" href="https://snkrdunk.com/apparels/881424" target="_blank" rel="noopener">30th FUTURISTIC BOX (ships Sep)</a> <button type="button" class="card__copy-add" data-card="30th FUTURISTIC BOX (ships Sep)" onclick="copyAdd(this)" title="Add another copy of this card">＋</button></h2><div class="card__header-right card__header-right--thumb"><img class="card__thumb" src="data/images/s881424.webp" alt="30th FUTURISTIC BOX (ships Sep)" loading="lazy"></div></div>
           <div class="card__price-row">
             <button type="button" class="card__price" onclick="openGenericModal('feeModal_30th_FUTURISTIC_BOX__ships_Sep_')">¥40,500</button>
-            <span class="badge badge--flat" title="vs price ~24 hours ago">— no change</span>
+            <span class="badge badge--down" title="vs price ~24 hours ago">▼ -¥388</span>
           </div>
           <p class="card__bought-cost">Bought ¥27,500</p>
           <p class="card__profit-line profit--up">▲ +¥9,558 - (+34.8%)</p>

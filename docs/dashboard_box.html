@@ -258,67 +258,10 @@
     max-width: 640px;
   }
 
-  .psa-modal--chart {
-    max-width: 990px;
-  }
-
-  .psa-modal--fullscreen {
-    max-width: 96vw;
-    max-height: 92vh;
-    width: 96vw;
-    height: 92vh;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .psa-modal--fullscreen .chart-canvas-wrap {
-    flex: 1;
-    height: auto;
-    min-height: 0;
-  }
-
   .psa-modal__header-actions {
     display: flex;
     align-items: center;
     gap: 4px;
-  }
-
-  .psa-modal__clear-drawings {
-    background: transparent;
-    border: none;
-    color: var(--text-muted);
-    font-size: 16px;
-    cursor: pointer;
-    padding: 0 8px;
-    line-height: 1;
-    transition: color 0.15s ease;
-  }
-
-  .psa-modal__clear-drawings:hover {
-    color: var(--down);
-  }
-
-  .chart-draw-hint {
-    font-size: 11px;
-    color: var(--text-muted);
-    margin-left: auto;
-    align-self: center;
-    white-space: nowrap;
-  }
-
-  .psa-modal__fullscreen {
-    background: transparent;
-    border: none;
-    color: var(--text-muted);
-    font-size: 22px;
-    cursor: pointer;
-    padding: 0 10px;
-    line-height: 1;
-    transition: color 0.15s ease;
-  }
-
-  .psa-modal__fullscreen:hover {
-    color: var(--foil-teal);
   }
 
   .psa-modal__subtitle {
@@ -326,42 +269,6 @@
     font-size: 12px;
     font-weight: 400;
     color: var(--text-muted);
-  }
-
-  .chart-range-tabs {
-    display: flex;
-    gap: 6px;
-    margin-bottom: 16px;
-  }
-
-  .chart-range-tab {
-    background: var(--bg);
-    border: 1px solid var(--surface-border);
-    color: var(--text-muted);
-    font-family: 'Inter', sans-serif;
-    font-size: 13px;
-    font-weight: 600;
-    padding: 7px 16px;
-    border-radius: 20px;
-    cursor: pointer;
-    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-  }
-
-  .chart-range-tab:hover {
-    border-color: var(--foil-teal);
-    color: var(--text);
-  }
-
-  .chart-range-tab--active {
-    background: var(--foil-teal);
-    border-color: var(--foil-teal);
-    color: var(--t-onaccent,#0a0e14);
-  }
-
-  .chart-canvas-wrap {
-    position: relative;
-    height: 340px;
-    width: 100%;
   }
 
   .psa-modal::before {
@@ -1622,7 +1529,6 @@
      above so anything you set there takes priority. This file is never
      touched or overwritten by future updates. -->
 <link rel="stylesheet" href="custom.css">
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
 </head>
 <body>
 <style>
@@ -2233,6 +2139,243 @@ window.ginFx = (function () {
 })();
 </script>
 
+<!-- 📈 The one full-screen price chart, used by every page (theme.apply() adds it where a page calls cardChart() or bigChart()).
+     One finger or the mouse reads a point, two fingers or the wheel zoom and move, ✏ turns line drawing on. -->
+<style>
+  .bc { position: fixed; inset: 0; z-index: 1000; display: flex; background: rgba(0,0,0,.7); color: var(--text); font-family: 'Inter', sans-serif; text-align: left; }
+  .bc[hidden], .bc [hidden] { display: none; }
+  .bc__box { display: flex; flex-direction: column; gap: 8px; box-sizing: border-box; width: min(1300px, 94vw); height: min(780px, 90vh); margin: auto; padding: 14px 18px; background: var(--surface); border: 1px solid var(--surface-border); border-radius: 12px; }
+  .bc__box:focus { outline: 0; }
+  .bc__row { display: flex; align-items: center; gap: 6px 12px; flex-wrap: wrap; }
+  .bc__set { display: flex; gap: 4px; }
+  .bc__title { flex: 0 1 auto; min-width: 0; margin: 0; font: 600 15px/1.3 'Inter', sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bc__btn { font: 600 11px 'Inter', sans-serif; color: var(--text-muted); background: var(--bg); border: 1px solid var(--surface-border); border-radius: 16px; padding: 6px 12px; cursor: pointer; }
+  .bc__btn[aria-pressed="true"], .bc__tool[aria-pressed="true"] { color: var(--text); border-color: var(--foil-teal); background: rgba(79,209,197,.14); }
+  .bc__tools { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+  .bc__tool { display: grid; place-items: center; width: 38px; height: 34px; padding: 0; border: 1px solid transparent; border-radius: 10px; background: none; color: var(--text); font-size: 24px; line-height: 1; cursor: pointer; }
+  .bc__tool svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .bc__read { min-height: 44px; font-size: 13px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+  .bc__read strong { font-size: 21px; margin-right: 4px; } .bc__read b { font-size: 15px; } .bc__read span, .bc__note { color: var(--text-muted); }
+  .bc__read i { display: none; font-style: normal; }
+  .bc__note { font-size: 12px; } .bc__note a { color: var(--foil-teal); }
+  .bc__plot { position: relative; flex: 1; min-height: 0; touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; }
+  .bc__plot svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .bc__plot text { fill: var(--text-muted); font: 11px 'Inter', sans-serif; }
+  .bc__up { color: var(--up); } .bc__down { color: var(--down); }
+  .bc__grid { stroke: var(--surface-border); } .bc__cross { stroke: var(--text-muted); }
+  .bc__line { fill: none; stroke: currentColor; stroke-linejoin: round; stroke-linecap: round; }
+  .bc__area { fill: currentColor; opacity: .1; } .bc__pt { fill: currentColor; } .bc__dot { fill: currentColor; stroke: var(--surface); stroke-width: 2; }
+  .bc__band { fill: var(--text-muted); opacity: .16; } .bc__mid { fill: none; stroke: var(--text-muted); opacity: .75; }
+  .bc__drawn { stroke: #fbbf24; fill: #fbbf24; stroke-width: 2; stroke-linecap: round; }
+  .bc__foot { display: flex; align-items: center; gap: 8px; }
+  .bc__foot span { flex: 1; text-align: center; font-size: 11.5px; color: var(--text-muted); }
+  .bc__key { width: 50px; height: 40px; border: 1px solid var(--surface-border); border-radius: 10px; background: var(--bg); color: var(--text); font-size: 20px; line-height: 1; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  @media (hover: hover) { .bc__key:hover, .bc__btn:hover { border-color: var(--foil-teal); } .bc__tool:hover { color: var(--foil-teal); } }   /* on a phone it would stay lit after a tap */
+  @media (max-width: 760px), (max-height: 520px) {
+    .bc__box { width: 100%; height: 100%; margin: 0; border: 0; border-radius: 0; padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+  }
+  @media (max-width: 760px) { .bc__row { flex-wrap: wrap; } .bc__title { flex: 1 1 0; } .bc__ranges { flex: 1 0 100%; order: 1; } .bc__ranges .bc__btn { flex: 1; padding: 7px 0; } }
+  @media (max-height: 520px) and (min-width: 561px) {   /* phone held sideways: give the height to the chart */
+    .bc__box { gap: 4px; } .bc__row { flex-wrap: nowrap; } .bc__ranges { flex: 0 0 auto; order: 0; } .bc__ranges .bc__btn { padding: 5px 9px; }
+    .bc__read { min-height: 0; } .bc__read br { display: none; } .bc__read i { display: inline; } .bc__key { height: 32px; }
+  }
+  /* the small ⤢ that opens it */
+  .bc-open { display: grid; place-items: center; width: 30px; height: 24px; padding: 0; border: 0; background: none; color: var(--text-muted); cursor: pointer; border-radius: 8px; }
+  .bc-open:hover { color: var(--foil-teal); } .bc-open svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  @media (max-width: 760px) { .portfolio .bc-open { position: absolute; top: 3px; right: 12px; height: 30px; margin: 0; } }   /* the period buttons fill their line */
+  @media (max-width: 760px) { .bc-open { width: 40px; height: 34px; margin: -4px -6px -4px 0; } .bc-open svg { width: 17px; height: 17px; } }
+</style>
+<div class="bc" id="bigChart" role="dialog" aria-modal="true" aria-labelledby="bcTitle" hidden><div class="bc__box" tabindex="-1">
+  <div class="bc__row"><h2 class="bc__title" id="bcTitle"></h2><div class="bc__set" id="bcTabs" role="group" aria-label="Which chart"></div><button type="button" class="bc__btn" id="bcBands">Bands</button>
+    <div class="bc__set bc__ranges" id="bcRanges" role="group" aria-label="Period"></div>
+    <div class="bc__tools"><button type="button" class="bc__tool" id="bcClear" aria-label="Remove the drawn lines" title="Remove the drawn lines" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button>
+      <button type="button" class="bc__tool" id="bcPen" aria-pressed="false" aria-label="Draw lines" title="Draw lines"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM13.5 6.5l4 4"/></svg></button>
+      <button type="button" class="bc__tool" id="bcClose" aria-label="Close">&times;</button></div></div>
+  <div class="bc__read" id="bcRead" aria-live="polite"></div>
+  <div class="bc__note" id="bcNote"></div>
+  <div class="bc__plot" id="bcPlot"></div>
+  <div class="bc__foot"><button type="button" class="bc__key" data-step="-1" aria-label="One point back">‹</button><button type="button" class="bc__key" data-step="1" aria-label="One point forward">›</button><span id="bcHint"></span>
+    <button type="button" class="bc__key" data-zoom="1.6" aria-label="Zoom out">−</button><button type="button" class="bc__key" data-zoom="0.625" aria-label="Zoom in">+</button></div>
+</div></div>
+<script>
+/* bigChart({ title, tabs: [{ key, label, points: [[ms, ¥], …], bands: [{lo, mid, hi} or null, …], info: i -> text }], and if needed:
+   tab, onTab(key), bands (shown?), onBands(shown), range, ranges: [[name, days or 0 = all]], min (fewest days shown), utc, room, note (html) }) */
+(function () {
+  var $ = function (id) { return document.getElementById(id); }, DAY = 86400000, MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+  var box = $('bigChart'), plot = $('bcPlot'), o = null, P, view, a, b, at, first, last, range, wait = 0, back = null, lines = {}, pen = false, from = null, touches = {}, pinch = null, down = null;
+  function yen(v) { return '¥' + Math.round(v).toLocaleString('en-US'); }
+  function day(t) { return o.utc ? Math.floor(t / DAY) * DAY : new Date(t).setHours(0, 0, 0, 0); }
+  function name(t, year) { var d = new Date(t), u = o.utc; return (u ? d.getUTCDate() : d.getDate()) + ' ' + MONTHS[u ? d.getUTCMonth() : d.getMonth()] + (year ? ' ' + (u ? d.getUTCFullYear() : d.getFullYear()) : ''); }
+  function clock(t, short) { var d = new Date(t), h = d.getHours(); return (h % 12 || 12) + (short ? '' : ':' + ('0' + d.getMinutes()).slice(-2)) + (h < 12 ? ' AM' : ' PM'); }
+  function tab() { return o.tabs.filter(function (x) { return x.key === o.tab; })[0] || o.tabs[0]; }
+  function mine() { return lines[tab().key] || (lines[tab().key] = []); }
+  function set(el, list, now, pick) {
+    el.textContent = '';
+    list.forEach(function (x) { var e = document.createElement('button'); e.type = 'button'; e.className = 'bc__btn'; e.textContent = x[1]; e.setAttribute('aria-pressed', x[0] === now); e.onclick = function () { pick(x[0]); var now = el.querySelector('[aria-pressed="true"]'); if (now) now.focus({ preventScroll: true }); }; el.appendChild(e); });
+  }
+  function pickRange(r) { var d = (o.ranges.filter(function (x) { return x[0] === r; })[0] || o.ranges[0])[1]; range = r; b = last; a = d ? last - d * DAY : first; at = P.length - 1; }
+  function load() {
+    P = tab().points; last = P[P.length - 1][0]; first = Math.min(P[0][0], last - o.min * DAY);
+  }
+  function draw() {
+    $('bcTitle').textContent = o.title; $('bcTitle').hidden = o.tabs.length > 1; $('bcTabs').hidden = o.tabs.length < 2;
+    set($('bcTabs'), o.tabs.map(function (x) { return [x.key, x.label]; }), tab().key, function (k) { o.tab = k; from = null; load(); if (range) pickRange(range); at = P.length - 1; if (o.onTab) o.onTab(k); draw(); });
+    set($('bcRanges'), o.ranges.map(function (x) { return [x[0], x[0]]; }), range, function (r) { from = null; pickRange(r); draw(); });
+    $('bcBands').hidden = !tab().bands; $('bcBands').setAttribute('aria-pressed', !!o.bands);
+    paint();
+  }
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function valueAt(t) {      // on the line between two points; for where it crosses the edges
+    for (var i = 1; i < P.length; i++) if (P[i][0] >= t) return P[i - 1][0] >= t ? null : P[i - 1][1] + (P[i][1] - P[i - 1][1]) * (t - P[i - 1][0]) / (P[i][0] - P[i - 1][0]);
+    return null;
+  }
+  function paint() {
+    var W = plot.clientWidth, H = plot.clientHeight, i, v; if (!W || !H) return;
+    var span = clamp(b - a, o.min * DAY, last - first); b = clamp(b, first + span, last); a = b - span;
+    var i0 = 0, i1 = P.length - 1; while (i0 < P.length && P[i0][0] < a - 1) i0++; while (i1 >= 0 && P[i1][0] > b + 1) i1--;
+    var some = i1 >= i0, B = o.bands && tab().bands, seen = []; if (some) at = clamp(at, i0, i1);
+    for (i = i0; i <= i1; i++) seen.push(P[i][1]);
+    if ((v = valueAt(a)) !== null) seen.unshift(v); if ((v = valueAt(b)) !== null) seen.push(v);
+    var c = seen[seen.length - 1] < seen[0] ? 'bc__down' : 'bc__up', lo = Math.min.apply(null, seen), hi = Math.max.apply(null, seen);
+    if (B) for (i = i0; i <= i1; i++) if (B[i]) { lo = Math.min(lo, Math.max(0, B[i].lo)); hi = Math.max(hi, B[i].hi); }
+    if (o.room) { var room = Math.max(hi - lo, hi * .04); lo = Math.max(0, lo - room * .6); hi += room * .12; }      // so an ordinary move doesn't look like a cliff
+    var T = 8, F = 20, R = 8, raw = Math.max(1, (hi - lo) / clamp(H / 48, 3, 9)), mag = Math.pow(10, Math.floor(Math.log10(raw))), step = [1, 2, 5, 10].map(function (m) { return m * mag; }).filter(function (s) { return s >= raw; })[0];
+    lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step; if (hi === lo) hi += step;
+    var L = Math.max(58, yen(hi).length * 6 + 12);
+    function x(t) { return L + (t - a) / (b - a) * (W - L - R); }
+    function y(p) { return T + (hi - p) / (hi - lo) * (H - T - F); }
+    var h = '', path = '', g0 = Math.max(0, i0 - 1), g1 = Math.min(P.length - 1, i1 + 1), xy = function (t, p) { return x(t).toFixed(1) + ',' + y(p).toFixed(1); };
+    for (v = lo; v <= hi + step / 2; v += step) h += '<line class="bc__grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '"/><text x="' + (L - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + yen(v) + '</text>';
+    var marks = clamp(Math.floor(W / 95), 3, 8), hours = b - a < 2.5 * DAY && !o.utc, used = {};
+    for (i = 0; i < marks; i++) {
+      var t = a + (b - a) * i / (marks - 1), k = hours ? Math.round(t / 3600000) * 3600000 : day(t + DAY / 2); if (k < a - 1) k = hours ? k + 3600000 : day(k + 1.5 * DAY); if (k > b + 1) k = hours ? k - 3600000 : day(k - DAY / 2);
+      if (used[k] || k < a - 1) continue; used[k] = 1;
+      var X = x(k); h += '<text x="' + X + '" y="' + (H - 4) + '" text-anchor="' + (X < L + 24 ? 'start' : X > W - R - 24 ? 'end' : 'middle') + '">' + (hours ? clock(k, true) : b - a > 366 * DAY ? name(k, true).replace(/^\d+ /, '') : name(k)) + '</text>';
+    }
+    h += '<clipPath id="bcClip"><rect x="' + L + '" y="0" width="' + (W - L - R) + '" height="' + (H - F + 2) + '"/></clipPath><g clip-path="url(#bcClip)">';
+    if (B) {
+      var top = '', low = '', mid = '';
+      for (i = g0; i <= g1; i++) if (B[i]) { top += (top ? 'L' : 'M') + xy(P[i][0], B[i].hi); low = 'L' + xy(P[i][0], Math.max(0, B[i].lo)) + low; mid += (mid ? 'L' : 'M') + xy(P[i][0], B[i].mid); }
+      if (top) h += '<path class="bc__band" d="' + top + low + 'Z"/><path class="bc__mid" d="' + mid + '"/>';
+    }
+    for (i = g0; i <= g1; i++) path += (path ? 'L' : 'M') + xy(P[i][0], P[i][1]);
+    var n = i1 - i0 + 1, room9 = (W - L - R) / Math.max(1, n) >= 9;
+    if (!B) h += '<path class="bc__area" d="' + path + 'L' + xy(P[g1][0], lo) + 'L' + xy(P[g0][0], lo) + 'Z"/>';
+    h += '<path class="bc__line" stroke-width="' + (n > 400 ? 1.4 : 2) + '" d="' + path + '"/>';
+    mine().forEach(function (l) { h += '<line class="bc__drawn" x1="' + x(l[0]) + '" y1="' + y(l[1]) + '" x2="' + x(l[2]) + '" y2="' + y(l[3]) + '"/>'; });
+    h += '<line class="bc__drawn" id="bcNew" visibility="hidden"/><circle class="bc__drawn" id="bcEnd" r="3" visibility="hidden"/></g>';
+    if (room9) for (i = i0; i <= i1; i++) h += '<circle class="bc__pt" r="2.6" cx="' + x(P[i][0]).toFixed(1) + '" cy="' + y(P[i][1]).toFixed(1) + '"/>';
+    plot.innerHTML = '<svg class="' + c + '" aria-hidden="true">' + h + '<line class="bc__cross" y1="' + T + '" y2="' + (H - F) + '"/><circle class="bc__dot" r="5"/></svg>';
+    plot.setAttribute('role', 'img'); plot.setAttribute('aria-label', o.title + ', ' + name(a, true) + ' to ' + name(b, true) + ': ' + yen(seen.length ? seen[0] : P[at][1]) + ' to ' + yen(seen.length ? seen[seen.length - 1] : P[at][1]));
+    view = { x: x, y: y, L: L, w: W - L - R, T: T, h: H - T - F, lo: lo, hi: hi, i0: i0, i1: i1, some: some };
+    $('bcClear').hidden = !mine().length; read(at); if (from) ink(from.end || from);
+  }
+  function read(i) {      // the point stays picked after the finger is lifted, so ‹ › can go on from it
+    at = i; var p = P[i], X = view.x(p[0]), on = p[0] >= a - 1 && p[0] <= b + 1, cross = plot.querySelector('.bc__cross'), dot = plot.querySelector('.bc__dot'), c = i ? p[1] - P[i - 1][1] : 0;
+    [cross, dot].forEach(function (e) { e.setAttribute('visibility', on ? 'visible' : 'hidden'); });
+    cross.setAttribute('x1', X); cross.setAttribute('x2', X); dot.setAttribute('cx', X); dot.setAttribute('cy', view.y(p[1]));
+    var timed = !o.utc && p[0] !== day(p[0]), before = i && P[i - 1][0], info = tab().info ? tab().info(i) : i ? 'compared with ' + (day(before) === day(p[0]) ? clock(before) : name(before, new Date(before).getFullYear() !== new Date(p[0]).getFullYear())) : 'the first price';
+    $('bcRead').innerHTML = '<strong>' + yen(p[1]) + '</strong> ' + (i ? '<b class="' + (c < 0 ? 'bc__down' : c ? 'bc__up' : '') + '">' + (c < 0 ? '−' : c ? '+' : '±') + yen(Math.abs(c)) + '</b> ' : '') + '<span>' + name(p[0], true) + (timed ? ', ' + clock(p[0]) : '') + '<br><i> · </i>' + info + '</span>';
+  }
+  function spot(e) { var r = plot.getBoundingClientRect(); return [clamp((e.clientX - r.left - view.L) / view.w, 0, 1), clamp((e.clientY - r.top - view.T) / view.h, 0, 1)]; }
+  function nearest(e) {
+    if (!view.some) return at; var t = a + spot(e)[0] * (b - a), i = view.i0;
+    while (i < view.i1 && Math.abs(P[i + 1][0] - t) <= Math.abs(P[i][0] - t)) i++;
+    return i;
+  }
+  function here(e) { var s = spot(e); return [a + s[0] * (b - a), view.hi - s[1] * (view.hi - view.lo)]; }      // time and price under the pencil
+  function ink(p) {      // the line being drawn
+    var l = $('bcNew'); s = $('bcEnd'); from.end = p; l.setAttribute('visibility', 'visible'); s.setAttribute('visibility', 'visible'); s.setAttribute('cx', view.x(from[0])); s.setAttribute('cy', view.y(from[1]));
+    l.setAttribute('x1', view.x(from[0])); l.setAttribute('y1', view.y(from[1])); l.setAttribute('x2', view.x(p[0])); l.setAttribute('y2', view.y(p[1]));
+  }
+  function hint() {
+    var touch = window.matchMedia('(pointer: coarse)').matches; $('bcPen').setAttribute('aria-pressed', pen);
+    $('bcHint').textContent = pen ? (from && !down ? (touch ? 'Now tap where it ends' : 'Now click where it ends') : 'Drag to draw a line') : touch ? 'Drag to read · pinch to zoom' : 'Point to read · scroll to zoom';
+  }
+  function zoom(span, t, share) {      // `t` ends up at `share` (0-1) of the width
+    span = clamp(span, o.min * DAY, last - first); b = clamp(t + (1 - share) * span, first + span, last); a = b - span;
+    if (range) { range = ''; Array.prototype.forEach.call($('bcRanges').children, function (e) { e.setAttribute('aria-pressed', false); }); }
+    if (!wait) wait = requestAnimationFrame(function () { wait = 0; if (o) paint(); });
+  }
+  function zoomBy(f) { var t = clamp(P[at][0], a, b); zoom((b - a) * f, t, (t - a) / (b - a)); }
+  function step(d) {
+    var i = clamp(at + d, 0, P.length - 1), t = P[i][0], span = b - a; at = i;
+    if (t < a - 1) { a = t; b = t + span; paint(); } else if (t > b + 1) { b = t; a = t - span; paint(); } else read(i);
+  }
+  function fingers() { return Object.keys(touches).map(function (k) { return touches[k]; }); }
+  function gap(f) { return Math.max(20, Math.hypot(f[0][0] - f[1][0], f[0][1] - f[1][1])); }
+  // the box holds on to every finger, because painting removes the element it started on
+  plot.addEventListener('pointerdown', function (e) {
+    if (e.button) return;
+    plot.setPointerCapture(e.pointerId); touches[e.pointerId] = [e.clientX, e.clientY]; var f = fingers();
+    if (f.length === 2) {
+      if (down && down.fresh) { from = null; paint(); }      // two fingers never draw
+      down = null; pinch = { gap: gap(f), span: b - a, t: a + spot({ clientX: (f[0][0] + f[1][0]) / 2, clientY: 0 })[0] * (b - a) }; hint();
+    } else if (f.length === 1) {
+      if (!pen) { read(nearest(e)); return; }
+      down = { x: e.clientX, y: e.clientY, fresh: !from }; if (!from) from = here(e); ink(here(e)); hint();
+    }
+  });
+  plot.addEventListener('pointermove', function (e) {
+    if (touches[e.pointerId]) touches[e.pointerId] = [e.clientX, e.clientY];
+    var f = fingers();
+    if (pinch) { if (f.length === 2) { var r = plot.getBoundingClientRect(); zoom(pinch.span * pinch.gap / gap(f), pinch.t, ((f[0][0] + f[1][0]) / 2 - r.left - view.L) / view.w); } return; }
+    if (pen) { if (from && (down || e.pointerType === 'mouse')) ink(here(e)); if (from || e.pointerType !== 'mouse') return; }
+    if (f.length === 1 || e.pointerType === 'mouse') read(nearest(e));
+  });
+  function lift(e) {
+    if (down && touches[e.pointerId]) {      // drag = a whole line; a tap = one end, the next tap is the other
+      if (e.type === 'pointercancel') { if (down.fresh) from = null; }
+      else if (!down.fresh || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8) { var p = here(e); mine().push([from[0], from[1], p[0], p[1]]); from = null; }
+      down = null; paint(); hint();
+    }
+    delete touches[e.pointerId]; if (!fingers().length) pinch = null;      // the finger left over after a pinch does nothing
+  }
+  plot.addEventListener('pointerup', lift); plot.addEventListener('pointercancel', lift);
+  plot.addEventListener('wheel', function (e) { e.preventDefault(); var s = spot(e)[0]; zoom((b - a) * (e.deltaY > 0 ? 1.2 : 1 / 1.2), a + s * (b - a), s); }, { passive: false });
+  var hold = 0;
+  function letGo() { clearTimeout(hold); hold = 0; }
+  Array.prototype.forEach.call(box.querySelectorAll('.bc__key'), function (k) {      // ‹ › keep going while held
+    if (k.dataset.zoom) { k.onclick = function () { zoomBy(Number(k.dataset.zoom)); }; return; }
+    var d = Number(k.dataset.step);
+    k.addEventListener('pointerdown', function (e) { if (e.button) return; letGo(); step(d); hold = setTimeout(function again() { if (!o) return; step(d); hold = setTimeout(again, 70); }, 380); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (n) { k.addEventListener(n, letGo); });
+    k.addEventListener('click', function (e) { if (!e.detail) step(d); });      // Enter or Space
+    k.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  });
+  function setPen(on) { pen = on; if (from) { from = null; down = null; paint(); } hint(); }
+  function close() { letGo(); o = null; touches = {}; pinch = down = from = null; pen = false; lines = {}; box.hidden = true; document.documentElement.style.overflow = ''; if (back && back.focus) back.focus({ preventScroll: true }); }
+  $('bcPen').onclick = function () { setPen(!pen); }; $('bcClose').onclick = close;
+  $('bcClear').onclick = function () { lines[tab().key] = []; from = null; paint(); hint(); $('bcPen').focus(); };
+  $('bcBands').onclick = function () { o.bands = !o.bands; if (o.onBands) o.onBands(o.bands); draw(); };
+  box.addEventListener('click', function (e) { if (e.target === box) close(); });
+  box.addEventListener('keydown', function (e) {
+    var d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; e.stopPropagation();
+    if (e.key === 'Escape') { if (from || pen) setPen(!!from && pen); else close(); } else if (d) { e.preventDefault(); step(d); } else if (e.key === '+' || e.key === '-') zoomBy(e.key === '+' ? .625 : 1.6);
+    else if (e.key === 'Tab') { var all = Array.prototype.filter.call(box.querySelectorAll('button, a'), function (q) { return q.offsetParent; }), end = all[all.length - 1]; if (e.shiftKey ? document.activeElement === all[0] : document.activeElement === end) { e.preventDefault(); (e.shiftKey ? end : all[0]).focus(); } }
+  });
+  if (window.ResizeObserver) new ResizeObserver(function () { if (o) paint(); }).observe(plot);
+  window.bigChart = function (opts) {
+    opts.tabs = opts.tabs.filter(function (x) { return x.points.length; }); if (!opts.tabs.length) return;
+    o = opts; o.min = o.min || 6; o.ranges = o.ranges || [['1W', 7], ['1M', 30], ['3M', 90], ['6M', 182], ['1Y', 365], ['All', 0]];
+    back = document.activeElement; document.body.appendChild(box); box.hidden = false; document.documentElement.style.overflow = 'hidden';      // last in the page, so nothing covers it
+    $('bcNote').innerHTML = o.note || ''; $('bcNote').hidden = !o.note;
+    lines = {}; load(); pickRange(o.range || '1W'); draw(); hint(); box.firstElementChild.focus({ preventScroll: true });
+  };
+  // a chart whose points stand in the page: <script type="application/json" id="chartdata_ID" data-title="…">[[ms, ¥], …]
+  window.cardChart = function (id, more) {
+    var d = $('chartdata_' + id); if (!d) return;
+    var opts = { title: d.dataset.title || '', tabs: [{ key: id, points: JSON.parse(d.textContent) }], room: true };
+    for (var k in more) opts[k] = more[k];
+    window.bigChart(opts);
+  };
+  window.portfolioChart = function () {
+    var r = document.querySelector('.range-btn.active');
+    window.cardChart('portfolio', { room: false, min: .25, range: r ? r.dataset.range : '1D', ranges: [['1D', 1], ['1W', 7], ['1M', 30], ['3M', 90], ['1Y', 365], ['All', 0]] });
+  };
+})();
+</script>
+
 <!-- Phone layout (760 px and narrower): a slim header, and the page icons in a bar fixed to the bottom.
      theme.apply() adds this to every page with a <header> of the dashboards or sold pages, and calls phoneBar() right after </header>.
      Wider screens are not touched. Without scripts the old header stays. -->
@@ -2546,7 +2689,7 @@ async function refreshDashboards() {
 }
 </script>
     </div>
-    <div class="updated">Last checked: <span class="updated__time">2:56 PM</span> on 2026-12-31</div>
+    <div class="updated">Last checked: <span class="updated__time">3:39 PM</span> on 2026-12-31</div>
   </div>
 </header>
 <script>if (window.phoneBar) phoneBar();</script>
@@ -2555,17 +2698,17 @@ async function refreshDashboards() {
     <section class="portfolio">
       <div class="portfolio__header-row">
         <p class="portfolio__eyebrow">Portfolio value</p>
-        <div class="range-bar"><button class="range-btn active" data-range="1D" onclick="selectRange('1D')">1D</button><button class="range-btn" data-range="1W" onclick="selectRange('1W')">1W</button><button class="range-btn" data-range="1M" onclick="selectRange('1M')">1M</button><button class="range-btn" data-range="3M" onclick="selectRange('3M')">3M</button><button class="range-btn" data-range="1Y" onclick="selectRange('1Y')">1Y</button><button class="range-btn" data-range="All" onclick="selectRange('All')">All</button></div>
+        <div class="range-bar"><button class="range-btn active" data-range="1D" onclick="selectRange('1D')">1D</button><button class="range-btn" data-range="1W" onclick="selectRange('1W')">1W</button><button class="range-btn" data-range="1M" onclick="selectRange('1M')">1M</button><button class="range-btn" data-range="3M" onclick="selectRange('3M')">3M</button><button class="range-btn" data-range="1Y" onclick="selectRange('1Y')">1Y</button><button class="range-btn" data-range="All" onclick="selectRange('All')">All</button><button type="button" class="bc-open" onclick="portfolioChart()" aria-label="Enlarge the chart" title="Enlarge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button></div>
       </div>
       
       <div class="portfolio__panel" data-range-panel="1D">
         <div class="portfolio__totals">
           <span class="portfolio__value">¥106,326</span>
-          <span class="portfolio__badge profit--down">▼ -¥2,222 (-2.0%)</span>
+          <span class="portfolio__badge profit--down">▼ -¥524 (-0.5%)</span>
         </div>
-        <p class="portfolio__sub">Since Dec 30, 2:56 PM: ¥108,548 → ¥106,326</p>
+        <p class="portfolio__sub">Since Dec 30, 3:39 PM: ¥106,850 → ¥106,326</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
-        <div class="portfolio__chart-ylabels"><span>¥108,548</span><span>¥107,124</span><span>¥105,700</span></div>
+        <div class="portfolio__chart-ylabels"><span>¥107,870</span><span>¥106,785</span><span>¥105,700</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
       <defs>
         <linearGradient id="portfolioFillUp_1D" x1="0" y1="0" x2="0" y2="1">
@@ -2578,19 +2721,19 @@ async function refreshDashboards() {
         </linearGradient>
       </defs>
       <line x1="0" y1="163.0" x2="1052" y2="163.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" /><line x1="0" y1="95.0" x2="1052" y2="95.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" /><line x1="0" y1="27.0" x2="1052" y2="27.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" />
-      <line x1="0" y1="27.0" x2="1052" y2="27.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="5 5" opacity="0.6" />
-      <path d="M 0.0,27.0 C 0.6,54.0 1.1,108.1 1.7,108.1 C 16.3,108.1 30.9,100.4 45.5,100.4 C 60.1,100.4 74.8,112.8 89.4,122.4 C 103.6,131.8 117.9,163.0 132.1,163.0 C 146.9,163.0 161.6,65.6 176.4,65.6 C 190.7,65.6 205.1,65.6 219.4,65.6 C 248.6,65.6 277.7,67.5 306.9,67.5 C 321.5,67.5 336.2,66.8 350.8,66.1 C 365.4,65.3 380.0,59.4 394.6,59.4 C 409.3,59.4 423.9,65.1 438.6,65.1 C 453.1,65.1 467.7,65.1 482.2,65.1 C 496.8,65.1 511.4,93.8 526.0,93.8 C 540.6,93.8 555.2,93.8 569.8,93.8 C 584.4,93.8 599.0,93.8 613.7,93.8 C 628.3,93.8 642.9,93.8 657.5,93.8 C 672.1,93.8 686.7,100.9 701.3,100.9 C 715.9,100.9 730.5,96.2 745.2,96.2 C 759.8,96.2 774.4,120.1 789.0,120.1 C 803.6,120.1 818.2,103.5 832.8,103.5 C 862.0,103.5 891.3,104.5 920.5,105.4 C 935.2,105.8 949.8,107.6 964.4,107.7 C 979.0,107.7 993.6,107.7 1008.1,107.8 C 1022.8,107.8 1037.4,124.7 1052.0,133.1 L 1052.0,163.0 L 0.0,163.0 Z" fill="url(#portfolioFillDown_1D)" stroke="none" />
-      <path d="M 0.0,27.0 C 0.6,54.0 1.1,108.1 1.7,108.1 C 16.3,108.1 30.9,100.4 45.5,100.4 C 60.1,100.4 74.8,112.8 89.4,122.4 C 103.6,131.8 117.9,163.0 132.1,163.0 C 146.9,163.0 161.6,65.6 176.4,65.6 C 190.7,65.6 205.1,65.6 219.4,65.6 C 248.6,65.6 277.7,67.5 306.9,67.5 C 321.5,67.5 336.2,66.8 350.8,66.1 C 365.4,65.3 380.0,59.4 394.6,59.4 C 409.3,59.4 423.9,65.1 438.6,65.1 C 453.1,65.1 467.7,65.1 482.2,65.1 C 496.8,65.1 511.4,93.8 526.0,93.8 C 540.6,93.8 555.2,93.8 569.8,93.8 C 584.4,93.8 599.0,93.8 613.7,93.8 C 628.3,93.8 642.9,93.8 657.5,93.8 C 672.1,93.8 686.7,100.9 701.3,100.9 C 715.9,100.9 730.5,96.2 745.2,96.2 C 759.8,96.2 774.4,120.1 789.0,120.1 C 803.6,120.1 818.2,103.5 832.8,103.5 C 862.0,103.5 891.3,104.5 920.5,105.4 C 935.2,105.8 949.8,107.6 964.4,107.7 C 979.0,107.7 993.6,107.7 1008.1,107.8 C 1022.8,107.8 1037.4,124.7 1052.0,133.1" fill="none" stroke="var(--t-down,#f87171)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-    </svg><span class="portfolio__chart-dot portfolio__chart-dot--down" style="left:100.00%; top:70.06%;"></span></div>
+      <line x1="0" y1="90.9" x2="1052" y2="90.9" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="5 5" opacity="0.6" />
+      <path d="M 0.0,90.9 C 4.8,87.6 9.7,80.9 14.5,80.9 C 29.6,80.9 44.6,97.2 59.7,109.7 C 74.4,122.0 89.1,163.0 103.8,163.0 C 119.0,163.0 134.2,35.1 149.4,35.1 C 164.2,35.1 179.0,35.1 193.7,35.1 C 223.8,35.1 253.9,37.7 283.9,37.7 C 299.0,37.7 314.1,36.8 329.2,35.8 C 344.2,34.7 359.3,27.0 374.3,27.0 C 389.4,27.0 404.6,34.5 419.7,34.5 C 434.7,34.5 449.6,34.5 464.6,34.5 C 479.7,34.5 494.7,72.1 509.8,72.1 C 524.8,72.1 539.9,72.1 555.0,72.1 C 570.0,72.1 585.1,72.1 600.1,72.1 C 615.2,72.1 630.3,72.1 645.3,72.1 C 660.4,72.1 675.5,81.5 690.5,81.5 C 705.6,81.5 720.6,75.3 735.7,75.3 C 750.8,75.3 765.8,106.7 780.9,106.7 C 795.9,106.7 811.0,84.8 826.0,84.8 C 856.2,84.8 886.3,86.2 916.5,87.4 C 931.6,87.9 946.6,90.3 961.7,90.4 C 976.7,90.4 991.8,90.4 1006.8,90.5 C 1021.9,90.6 1036.9,112.7 1052.0,123.8 L 1052.0,163.0 L 0.0,163.0 Z" fill="url(#portfolioFillDown_1D)" stroke="none" />
+      <path d="M 0.0,90.9 C 4.8,87.6 9.7,80.9 14.5,80.9 C 29.6,80.9 44.6,97.2 59.7,109.7 C 74.4,122.0 89.1,163.0 103.8,163.0 C 119.0,163.0 134.2,35.1 149.4,35.1 C 164.2,35.1 179.0,35.1 193.7,35.1 C 223.8,35.1 253.9,37.7 283.9,37.7 C 299.0,37.7 314.1,36.8 329.2,35.8 C 344.2,34.7 359.3,27.0 374.3,27.0 C 389.4,27.0 404.6,34.5 419.7,34.5 C 434.7,34.5 449.6,34.5 464.6,34.5 C 479.7,34.5 494.7,72.1 509.8,72.1 C 524.8,72.1 539.9,72.1 555.0,72.1 C 570.0,72.1 585.1,72.1 600.1,72.1 C 615.2,72.1 630.3,72.1 645.3,72.1 C 660.4,72.1 675.5,81.5 690.5,81.5 C 705.6,81.5 720.6,75.3 735.7,75.3 C 750.8,75.3 765.8,106.7 780.9,106.7 C 795.9,106.7 811.0,84.8 826.0,84.8 C 856.2,84.8 886.3,86.2 916.5,87.4 C 931.6,87.9 946.6,90.3 961.7,90.4 C 976.7,90.4 991.8,90.4 1006.8,90.5 C 1021.9,90.6 1036.9,112.7 1052.0,123.8" fill="none" stroke="var(--t-down,#f87171)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+    </svg><span class="portfolio__chart-dot portfolio__chart-dot--down" style="left:100.00%; top:65.14%;"></span></div>
       </div>
-      <div class="portfolio__chart-xlabels"><span>2 PM</span><span>8 PM</span><span>2 AM</span><span>8 AM</span><span>2 PM</span></div></div>
+      <div class="portfolio__chart-xlabels"><span>3 PM</span><span>9 PM</span><span>3 AM</span><span>9 AM</span><span>2 PM</span></div></div>
       </div>
       <div class="portfolio__panel" data-range-panel="1W" style="display:none;">
         <div class="portfolio__totals">
           <span class="portfolio__value">¥106,326</span>
           <span class="portfolio__badge profit--up">▲ +¥9,437 (+9.7%)</span>
         </div>
-        <p class="portfolio__sub">Since Dec 24, 2:56 PM: ¥96,889 → ¥106,326</p>
+        <p class="portfolio__sub">Since Dec 24, 3:39 PM: ¥96,889 → ¥106,326</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥108,877</span><span>¥101,728</span><span>¥94,578</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -2606,8 +2749,8 @@ async function refreshDashboards() {
       </defs>
       <line x1="0" y1="163.0" x2="1052" y2="163.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" /><line x1="0" y1="95.0" x2="1052" y2="95.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" /><line x1="0" y1="27.0" x2="1052" y2="27.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" />
       <line x1="0" y1="141.0" x2="1052" y2="141.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="5 5" opacity="0.6" />
-      <path d="M 0.0,141.0 C 4.1,141.6 8.2,142.8 12.3,142.8 C 20.7,142.8 29.1,142.8 37.4,142.8 C 45.8,142.8 54.2,155.4 62.7,155.4 C 71.0,155.4 79.3,137.7 87.7,137.7 C 96.0,137.7 104.4,140.0 112.7,140.0 C 121.1,140.0 129.5,128.6 137.8,128.6 C 146.2,128.6 154.5,135.7 162.9,135.7 C 171.2,135.7 179.6,131.6 187.9,129.4 C 196.3,127.2 204.6,122.6 212.9,122.6 C 221.3,122.6 229.7,127.0 238.1,127.0 C 246.4,127.0 254.8,127.0 263.1,127.0 C 271.5,127.0 279.8,163.0 288.2,163.0 C 296.5,163.0 304.9,27.0 313.2,27.0 C 321.6,27.0 329.9,34.5 338.3,34.5 C 346.6,34.5 355.0,30.5 363.3,30.5 C 371.7,30.5 380.0,30.7 388.4,31.1 C 396.7,31.4 405.1,35.6 413.4,36.2 C 421.8,36.8 430.1,36.7 438.5,37.3 C 446.8,38.0 455.2,48.2 463.5,48.2 C 471.9,48.2 480.2,34.6 488.6,34.6 C 497.0,34.6 505.3,48.8 513.7,48.8 C 522.0,48.8 530.3,46.3 538.7,46.3 C 547.0,46.3 555.4,50.7 563.7,51.0 C 572.1,51.3 580.4,51.5 588.8,51.5 C 597.1,51.5 605.5,50.8 613.8,50.1 C 622.2,49.4 630.5,47.8 638.9,46.3 C 647.2,44.8 655.6,41.5 663.9,40.6 C 672.3,39.6 680.6,38.7 688.9,38.7 C 697.3,38.7 705.6,43.3 714.0,43.4 C 722.3,43.6 730.7,43.5 739.1,43.6 C 747.4,43.7 755.7,53.3 764.1,53.3 C 772.5,53.3 780.8,43.5 789.2,43.5 C 797.5,43.5 805.9,49.1 814.2,49.1 C 822.6,49.1 831.0,39.6 839.3,39.6 C 847.7,39.6 856.0,39.6 864.4,39.6 C 872.7,39.6 881.1,30.1 889.5,30.1 C 897.8,30.1 906.1,49.1 914.5,49.1 C 920.7,49.1 926.9,37.9 933.1,37.8 C 943.5,37.8 953.9,37.7 964.4,37.7 C 972.7,37.7 981.0,41.6 989.4,43.4 C 997.7,45.2 1006.1,48.7 1014.4,48.7 C 1022.8,48.7 1031.1,46.2 1039.5,46.2 C 1043.7,46.2 1047.8,49.6 1052.0,51.3 L 1052.0,163.0 L 0.0,163.0 Z" fill="url(#portfolioFillUp_1W)" stroke="none" />
-      <path d="M 0.0,141.0 C 4.1,141.6 8.2,142.8 12.3,142.8 C 20.7,142.8 29.1,142.8 37.4,142.8 C 45.8,142.8 54.2,155.4 62.7,155.4 C 71.0,155.4 79.3,137.7 87.7,137.7 C 96.0,137.7 104.4,140.0 112.7,140.0 C 121.1,140.0 129.5,128.6 137.8,128.6 C 146.2,128.6 154.5,135.7 162.9,135.7 C 171.2,135.7 179.6,131.6 187.9,129.4 C 196.3,127.2 204.6,122.6 212.9,122.6 C 221.3,122.6 229.7,127.0 238.1,127.0 C 246.4,127.0 254.8,127.0 263.1,127.0 C 271.5,127.0 279.8,163.0 288.2,163.0 C 296.5,163.0 304.9,27.0 313.2,27.0 C 321.6,27.0 329.9,34.5 338.3,34.5 C 346.6,34.5 355.0,30.5 363.3,30.5 C 371.7,30.5 380.0,30.7 388.4,31.1 C 396.7,31.4 405.1,35.6 413.4,36.2 C 421.8,36.8 430.1,36.7 438.5,37.3 C 446.8,38.0 455.2,48.2 463.5,48.2 C 471.9,48.2 480.2,34.6 488.6,34.6 C 497.0,34.6 505.3,48.8 513.7,48.8 C 522.0,48.8 530.3,46.3 538.7,46.3 C 547.0,46.3 555.4,50.7 563.7,51.0 C 572.1,51.3 580.4,51.5 588.8,51.5 C 597.1,51.5 605.5,50.8 613.8,50.1 C 622.2,49.4 630.5,47.8 638.9,46.3 C 647.2,44.8 655.6,41.5 663.9,40.6 C 672.3,39.6 680.6,38.7 688.9,38.7 C 697.3,38.7 705.6,43.3 714.0,43.4 C 722.3,43.6 730.7,43.5 739.1,43.6 C 747.4,43.7 755.7,53.3 764.1,53.3 C 772.5,53.3 780.8,43.5 789.2,43.5 C 797.5,43.5 805.9,49.1 814.2,49.1 C 822.6,49.1 831.0,39.6 839.3,39.6 C 847.7,39.6 856.0,39.6 864.4,39.6 C 872.7,39.6 881.1,30.1 889.5,30.1 C 897.8,30.1 906.1,49.1 914.5,49.1 C 920.7,49.1 926.9,37.9 933.1,37.8 C 943.5,37.8 953.9,37.7 964.4,37.7 C 972.7,37.7 981.0,41.6 989.4,43.4 C 997.7,45.2 1006.1,48.7 1014.4,48.7 C 1022.8,48.7 1031.1,46.2 1039.5,46.2 C 1043.7,46.2 1047.8,49.6 1052.0,51.3" fill="none" stroke="var(--t-up,#34d399)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M 0.0,141.0 C 2.6,141.6 5.3,142.8 7.9,142.8 C 16.3,142.8 24.7,142.8 33.1,142.8 C 41.5,142.8 50.0,155.4 58.4,155.4 C 66.8,155.4 75.2,137.7 83.6,137.7 C 91.9,137.7 100.3,140.0 108.7,140.0 C 117.1,140.0 125.5,128.6 133.9,128.6 C 142.3,128.6 150.7,135.7 159.1,135.7 C 167.5,135.7 175.8,131.6 184.2,129.4 C 192.6,127.2 201.0,122.6 209.3,122.6 C 217.8,122.6 226.2,127.0 234.6,127.0 C 243.0,127.0 251.4,127.0 259.7,127.0 C 268.1,127.0 276.5,163.0 284.9,163.0 C 293.3,163.0 301.7,27.0 310.1,27.0 C 318.4,27.0 326.8,34.5 335.2,34.5 C 343.6,34.5 352.0,30.5 360.4,30.5 C 368.8,30.5 377.1,30.7 385.5,31.1 C 393.9,31.4 402.3,35.6 410.7,36.2 C 419.1,36.8 427.5,36.7 435.8,37.3 C 444.2,38.0 452.6,48.2 461.0,48.2 C 469.4,48.2 477.8,34.6 486.2,34.6 C 494.6,34.6 503.0,48.8 511.4,48.8 C 519.8,48.8 528.1,46.3 536.5,46.3 C 544.8,46.3 553.2,50.7 561.6,51.0 C 570.0,51.3 578.4,51.5 586.8,51.5 C 595.2,51.5 603.6,50.8 611.9,50.1 C 620.3,49.4 628.7,47.8 637.1,46.3 C 645.5,44.8 653.9,41.5 662.3,40.6 C 670.6,39.6 679.0,38.7 687.4,38.7 C 695.8,38.7 704.2,43.3 712.5,43.4 C 720.9,43.6 729.3,43.5 737.7,43.6 C 746.1,43.7 754.5,53.3 762.9,53.3 C 771.3,53.3 779.6,43.5 788.0,43.5 C 796.4,43.5 804.8,49.1 813.2,49.1 C 821.6,49.1 830.0,39.6 838.4,39.6 C 846.8,39.6 855.2,39.6 863.6,39.6 C 872.0,39.6 880.4,30.1 888.8,30.1 C 897.1,30.1 905.5,49.1 913.9,49.1 C 920.1,49.1 926.3,37.9 932.5,37.8 C 943.0,37.8 953.5,37.7 964.0,37.7 C 972.4,37.7 980.7,41.6 989.1,43.4 C 997.5,45.2 1005.9,48.7 1014.3,48.7 C 1022.7,48.7 1031.0,46.2 1039.4,46.2 C 1043.6,46.2 1047.8,49.6 1052.0,51.3 L 1052.0,163.0 L 0.0,163.0 Z" fill="url(#portfolioFillUp_1W)" stroke="none" />
+      <path d="M 0.0,141.0 C 2.6,141.6 5.3,142.8 7.9,142.8 C 16.3,142.8 24.7,142.8 33.1,142.8 C 41.5,142.8 50.0,155.4 58.4,155.4 C 66.8,155.4 75.2,137.7 83.6,137.7 C 91.9,137.7 100.3,140.0 108.7,140.0 C 117.1,140.0 125.5,128.6 133.9,128.6 C 142.3,128.6 150.7,135.7 159.1,135.7 C 167.5,135.7 175.8,131.6 184.2,129.4 C 192.6,127.2 201.0,122.6 209.3,122.6 C 217.8,122.6 226.2,127.0 234.6,127.0 C 243.0,127.0 251.4,127.0 259.7,127.0 C 268.1,127.0 276.5,163.0 284.9,163.0 C 293.3,163.0 301.7,27.0 310.1,27.0 C 318.4,27.0 326.8,34.5 335.2,34.5 C 343.6,34.5 352.0,30.5 360.4,30.5 C 368.8,30.5 377.1,30.7 385.5,31.1 C 393.9,31.4 402.3,35.6 410.7,36.2 C 419.1,36.8 427.5,36.7 435.8,37.3 C 444.2,38.0 452.6,48.2 461.0,48.2 C 469.4,48.2 477.8,34.6 486.2,34.6 C 494.6,34.6 503.0,48.8 511.4,48.8 C 519.8,48.8 528.1,46.3 536.5,46.3 C 544.8,46.3 553.2,50.7 561.6,51.0 C 570.0,51.3 578.4,51.5 586.8,51.5 C 595.2,51.5 603.6,50.8 611.9,50.1 C 620.3,49.4 628.7,47.8 637.1,46.3 C 645.5,44.8 653.9,41.5 662.3,40.6 C 670.6,39.6 679.0,38.7 687.4,38.7 C 695.8,38.7 704.2,43.3 712.5,43.4 C 720.9,43.6 729.3,43.5 737.7,43.6 C 746.1,43.7 754.5,53.3 762.9,53.3 C 771.3,53.3 779.6,43.5 788.0,43.5 C 796.4,43.5 804.8,49.1 813.2,49.1 C 821.6,49.1 830.0,39.6 838.4,39.6 C 846.8,39.6 855.2,39.6 863.6,39.6 C 872.0,39.6 880.4,30.1 888.8,30.1 C 897.1,30.1 905.5,49.1 913.9,49.1 C 920.1,49.1 926.3,37.9 932.5,37.8 C 943.0,37.8 953.5,37.7 964.0,37.7 C 972.4,37.7 980.7,41.6 989.1,43.4 C 997.5,45.2 1005.9,48.7 1014.3,48.7 C 1022.7,48.7 1031.0,46.2 1039.4,46.2 C 1043.6,46.2 1047.8,49.6 1052.0,51.3" fill="none" stroke="var(--t-up,#34d399)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
     </svg><span class="portfolio__chart-dot portfolio__chart-dot--up" style="left:100.00%; top:26.98%;"></span></div>
       </div>
       <div class="portfolio__chart-xlabels"><span>12/24</span><span>12/26</span><span>12/28</span><span>12/29</span><span>12/31</span></div></div>
@@ -2719,7 +2862,7 @@ async function refreshDashboards() {
     </svg><span class="portfolio__chart-dot portfolio__chart-dot--up" style="left:100.00%; top:15.64%;"></span></div>
       </div>
       <div class="portfolio__chart-xlabels"><span>12/4</span><span>12/11</span><span>12/18</span><span>12/24</span><span>12/31</span></div></div>
-      </div>
+      </div><script type="application/json" id="chartdata_portfolio" data-title="Portfolio value">[[1796395980430, 9696], [1796482388618, 58470], [1796568784872, 55900], [1796655186846, 56880], [1796741587656, 57860], [1796827986067, 59225], [1796914398971, 59168], [1797000808808, 58174], [1797087219702, 56975], [1797173619313, 57755], [1797260029192, 57072], [1797346418475, 56254], [1797432827526, 55564], [1797519233242, 98564], [1797605637164, 99924], [1797692050563, 98080], [1797778449744, 98284], [1797864844794, 98507], [1797947660770, 97983], [1798005264436, 98334], [1798008852978, 97954], [1798012458990, 94354], [1798016059133, 97129], [1798019662987, 96330], [1798023245815, 95990], [1798026855779, 96200], [1798030456256, 96096], [1798034056690, 95997], [1798037654982, 97180], [1798041254359, 96779], [1798044853359, 96779], [1798048477858, 96689], [1798052049909, 96689], [1798055652682, 96689], [1798059264689, 96689], [1798062853746, 96689], [1798066463878, 96699], [1798070056197, 97200], [1798073668850, 97200], [1798077263458, 97100], [1798080859834, 96600], [1798084460556, 97297], [1798088069209, 96777], [1798091668681, 96889], [1798095261917, 96398], [1798098861460, 96698], [1798102459753, 96798], [1798106062189, 96800], [1798109663179, 96700], [1798113269298, 96700], [1798116884881, 96580], [1798124114227, 96878], [1798127783080, 95379], [1798131380205, 97301], [1798134987375, 97100], [1798138583886, 97240], [1798142181695, 97240], [1798145796168, 97240], [1798149385227, 97240], [1798152986122, 97000], [1798156582549, 97000], [1798160190738, 98190], [1798163787031, 98100], [1798167387771, 98000], [1798170992549, 98194], [1798174602224, 98249], [1798178192280, 97800], [1798181824756, 97498], [1798185409234, 97448], [1798189005711, 97497], [1798192632190, 97248], [1798199794647, 98108], [1798203409682, 98828], [1798207072337, 98510], [1798210596287, 98149], [1798214188682, 98829], [1798217848248, 98829], [1798221431943, 98367], [1798225030799, 98367], [1798228633402, 98367], [1798232233801, 98367], [1798235841780, 98367], [1798239433584, 98367], [1798243036576, 98367], [1798246640288, 98437], [1798250228787, 96556], [1798253841120, 96398], [1798257434542, 94578], [1798261039962, 96091], [1798264637308, 97747], [1798268232233, 97339], [1798271839398, 108877], [1798275447653, 108976], [1798279047310, 106489], [1798282648825, 107890], [1798286247417, 108089], [1798289846504, 108208], [1798293475507, 108508], [1798297043455, 108509], [1798300649821, 108507], [1798304255560, 108507], [1798307840421, 108507], [1798311447644, 108447], [1798315043816, 108447], [1798318641231, 108447], [1798322240880, 108447], [1798325840969, 108507], [1798329450520, 107907], [1798333077579, 108208], [1798336652548, 107890], [1798340246887, 107630], [1798343844042, 107790], [1798347454561, 107610], [1798351053473, 107110], [1798354643819, 106708], [1798358250079, 106650], [1798361845904, 107529], [1798365451518, 107529], [1798369059181, 107380], [1798372651048, 108080], [1798376249901, 107150], [1798379854225, 107190], [1798383462608, 106490], [1798387100213, 106590], [1798390644901, 106650], [1798394243694, 106850], [1798397839542, 106850], [1798401442454, 106850], [1798405040318, 106350], [1798408640350, 106449], [1798412251635, 106449], [1798415841903, 106350], [1798419483731, 106650], [1798423071854, 105950], [1798426665802, 106350], [1798430252903, 106300], [1798433864845, 106300], [1798437471283, 106150], [1798441050506, 106350], [1798444650283, 106450], [1798448245166, 106450], [1798451851077, 106350], [1798455448333, 106700], [1798459047689, 106850], [1798462675834, 106580], [1798466285574, 107029], [1798469851399, 107247], [1798473458224, 107449], [1798477051674, 107449], [1798487841279, 107649], [1798491472586, 107649], [1798495039592, 107749], [1798498641562, 107749], [1798502240751, 107149], [1798505844155, 107649], [1798509444509, 107649], [1798513042903, 107349], [1798516648469, 107129], [1798520241716, 103860], [1798527442936, 104110], [1798531045879, 106110], [1798534714882, 107050], [1798538280186, 106530], [1798541856676, 107647], [1798545458120, 107142], [1798549096885, 106947], [1798552725770, 106848], [1798556255449, 106550], [1798559878569, 106550], [1798563465680, 106938], [1798570688429, 107548], [1798574286342, 107548], [1798577888153, 107548], [1798581489459, 107447], [1798585098362, 107447], [1798588690757, 107548], [1798592293076, 105950], [1798595888348, 106448], [1798599495999, 106448], [1798603121699, 108548], [1798606701612, 108548], [1798610302618, 106850], [1798613904491, 107010], [1798617503206, 106550], [1798621015077, 105700], [1798624652120, 107740], [1798628183138, 107740], [1798635367290, 107700], [1798638975738, 107730], [1798642571165, 107870], [1798646185007, 107750], [1798649765449, 107750], [1798653362219, 107150], [1798656962558, 107150], [1798660563040, 107150], [1798664162648, 107150], [1798667763164, 107000], [1798671362656, 107099], [1798674963516, 106599], [1798678559231, 106947], [1798685766811, 106907], [1798689369809, 106859], [1798692962526, 106857], [1798696563934, 106326]]</script>
     </section>
 
 
@@ -3003,7 +3146,7 @@ window.hubKit = (function () {
           <p class="card__profit-line profit--down">▼ -¥290 - (-16.1%)</p>
           <p class="card__fee-note">After 8.5% fee, net profit</p>
           <p class="card__trend-label trend--up">▲ +¥350 (+26.9%) vs 7d ago</p>
-          <div class="card__spark"><svg class="spark" viewBox="0 0 220 48" preserveAspectRatio="none">
+          <div class="card__spark" onclick="cardChart('chartModal_Eevee_ex_MEGA_Starter_Set')" style="cursor:pointer" title="Click for price history from this tracker&#39;s checks"><svg class="spark" viewBox="0 0 220 48" preserveAspectRatio="none">
       <defs>
         <linearGradient id="sparkFillUp" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="var(--t-up,#34d399)" stop-opacity="0.25" />
@@ -3071,7 +3214,7 @@ window.hubKit = (function () {
     <p id="sellStatus_sellModal_Eevee_ex_MEGA_Starter_Set" class="status"></p>
     <p class="psa-modal__view-link"><a href="box_sold_portfolio.html" target="_blank" rel="noopener">View Sold Portfolio →</a></p>
   </div>
-</div>
+</div><script type="application/json" id="chartdata_chartModal_Eevee_ex_MEGA_Starter_Set" data-title="Eevee ex MEGA Starter Set">[[1796395973342, 1996], [1796482370798, 1800], [1796568767014, 1800], [1796655168516, 1800], [1796741569958, 1600], [1796827967702, 1700], [1796914380996, 1799], [1797000776702, 1500], [1797087187550, 1500], [1797173587012, 1480], [1797259995959, 1600], [1797346386161, 1600], [1797432795429, 1699], [1797519194167, 1690], [1797605598686, 1599], [1797692010412, 1599], [1797778410769, 1599], [1797864806099, 1400], [1797947621959, 1599], [1798037616519, 1300], [1798124075306, 1300], [1798210558245, 1650], [1798297003337, 1650], [1798383422117, 1650], [1798469811130, 1650], [1798556214540, 1650], [1798642531181, 1650], [1798696523956, 1650]]</script>
 
         <article class="card card--loss" id="c-Hadou_Seeker" data-order="1" data-price="5980" data-profit-pct="-6.4615" data-profit-amount="-756" data-has-profit="1" data-psa-population="-1" data-has-psa="0" data-release-date="-1" data-has-release="0" data-sales-volume="-1" data-has-volume="0" data-change24h="180" data-has-change24h="1" data-change7d="280" data-has-change7d="1" data-hot-mover="0" data-mover-name="Hadou Seeker" data-mover-price="5980" data-card-key="sellModal_Hadou_Seeker">
           
@@ -3084,7 +3227,7 @@ window.hubKit = (function () {
           <p class="card__profit-line profit--down">▼ -¥756 - (-6.5%)</p>
           <p class="card__fee-note">After 8.5% fee, net profit</p><p class="card__copies-more">See each copy ›</p></div>
           <p class="card__trend-label trend--up">▲ +¥280 (+4.9%) vs 7d ago</p>
-          <div class="card__spark"><svg class="spark" viewBox="0 0 220 48" preserveAspectRatio="none">
+          <div class="card__spark" onclick="cardChart('chartModal_Hadou_Seeker')" style="cursor:pointer" title="Click for price history from this tracker&#39;s checks"><svg class="spark" viewBox="0 0 220 48" preserveAspectRatio="none">
       <defs>
         <linearGradient id="sparkFillUp" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="var(--t-up,#34d399)" stop-opacity="0.25" />
@@ -3152,7 +3295,7 @@ window.hubKit = (function () {
     <p id="sellStatus_sellModal_Hadou_Seeker" class="status"></p>
     <p class="psa-modal__view-link"><a href="box_sold_portfolio.html" target="_blank" rel="noopener">View Sold Portfolio →</a></p>
   </div>
-</div>
+</div><script type="application/json" id="chartdata_chartModal_Hadou_Seeker" data-title="Hadou Seeker">[[1798297010002, 5730], [1798383429107, 5700], [1798469817998, 5800], [1798556221357, 5600], [1798642537914, 6300], [1798696530513, 5980]]</script>
 <div id="copiesModal_Hadou_Seeker" class="psa-modal-overlay" onclick="closeGenericModalOnOverlay(event, 'copiesModal_Hadou_Seeker')">
   <div class="psa-modal">
     <div class="psa-modal__header">
@@ -3180,7 +3323,7 @@ window.hubKit = (function () {
           <p class="card__profit-line profit--down">▼ -¥2,595 - (-28.8%)</p>
           <p class="card__fee-note">After 8.5% fee, net profit</p><p class="card__copies-more">See each copy ›</p></div>
           <p class="card__trend-label trend--flat">● +¥0 (+0.0%) vs 7d ago</p>
-          <div class="card__spark"><svg class="spark" viewBox="0 0 220 48" preserveAspectRatio="none">
+          <div class="card__spark" onclick="cardChart('chartModal_MEGA_Gengar_ex_Starter_Set')" style="cursor:pointer" title="Click for price history from this tracker&#39;s checks"><svg class="spark" viewBox="0 0 220 48" preserveAspectRatio="none">
       <defs>
         <linearGradient id="sparkFillFlat" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="var(--t-muted,#6b6e7d)" stop-opacity="0.25" />
@@ -3248,7 +3391,7 @@ window.hubKit = (function () {
     <p id="sellStatus_sellModal_MEGA_Gengar_ex_Starter_Set" class="status"></p>
     <p class="psa-modal__view-link"><a href="box_sold_portfolio.html" target="_blank" rel="noopener">View Sold Portfolio →</a></p>
   </div>
-</div>
+</div><script type="application/json" id="chartdata_chartModal_MEGA_Gengar_ex_Starter_Set" data-title="MEGA Gengar ex Starter Set">[[1796395980430, 1540], [1796482377954, 1540], [1796568774301, 1200], [1796655175571, 1200], [1796741577116, 1200], [1796827974903, 1555], [1796914388230, 1555], [1797000789723, 1555], [1797087200536, 1555], [1797173599925, 1555], [1797260009153, 1555], [1797346398922, 1555], [1797432808152, 1555], [1797519207072, 1555], [1797605611534, 1555], [1797692023162, 1555], [1797778424108, 1555], [1797864818883, 1555], [1797947634780, 1555], [1798037629277, 1400], [1798124088359, 1400], [1798210571031, 1400], [1798297016521, 1400], [1798383435573, 1400], [1798469824795, 1400], [1798556228155, 1400], [1798642544529, 1400], [1798696537230, 1400]]</script>
 <div id="copiesModal_MEGA_Gengar_ex_Starter_Set" class="psa-modal-overlay" onclick="closeGenericModalOnOverlay(event, 'copiesModal_MEGA_Gengar_ex_Starter_Set')">
   <div class="psa-modal">
     <div class="psa-modal__header">
@@ -3276,7 +3419,7 @@ window.hubKit = (function () {
           <p class="card__profit-line profit--up">▲ +¥8 - (+0.1%)</p>
           <p class="card__fee-note">After 8.5% fee, net profit</p><p class="card__copies-more">See each copy ›</p></div>
           <p class="card__trend-label trend--up">▲ +¥301 (+4.6%) vs 7d ago</p>
-          <div class="card__spark"><svg class="spark" viewBox="0 0 220 48" preserveAspectRatio="none">
+          <div class="card__spark" onclick="cardChart('chartModal_Storm_Emeralda')" style="cursor:pointer" title="Click for price history from this tracker&#39;s checks"><svg class="spark" viewBox="0 0 220 48" preserveAspectRatio="none">
       <defs>
         <linearGradient id="sparkFillUp" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="var(--t-up,#34d399)" stop-opacity="0.25" />
@@ -3344,7 +3487,7 @@ window.hubKit = (function () {
     <p id="sellStatus_sellModal_Storm_Emeralda" class="status"></p>
     <p class="psa-modal__view-link"><a href="box_sold_portfolio.html" target="_blank" rel="noopener">View Sold Portfolio →</a></p>
   </div>
-</div>
+</div><script type="application/json" id="chartdata_chartModal_Storm_Emeralda" data-title="Storm Emeralda">[[1796482381543, 7390], [1796568777850, 7200], [1796655179132, 7290], [1796741580627, 7460], [1796827978600, 7300], [1796914391840, 7097], [1797000795966, 6900], [1797087206904, 6850], [1797173606322, 6900], [1797260016027, 6899], [1797346405286, 6700], [1797432814509, 6750], [1797519213435, 6700], [1797605618069, 6700], [1797692030249, 6629], [1797778430417, 6780], [1797864825123, 6900], [1797947641129, 6780], [1798037635699, 6700], [1798124094679, 6590], [1798210577313, 6600], [1798297023258, 6600], [1798383442428, 6500], [1798469831433, 6499], [1798556235398, 7000], [1798642551114, 6900], [1798696543932, 6900]]</script>
 <div id="copiesModal_Storm_Emeralda" class="psa-modal-overlay" onclick="closeGenericModalOnOverlay(event, 'copiesModal_Storm_Emeralda')">
   <div class="psa-modal">
     <div class="psa-modal__header">
@@ -3361,18 +3504,18 @@ window.hubKit = (function () {
   </div>
 </div>
 
-        <article class="card card--profit" id="c-30th_CELEBRATION_BOX" data-order="4" data-price="17400" data-profit-pct="121.1250" data-profit-amount="8721" data-has-profit="1" data-psa-population="-1" data-has-psa="0" data-release-date="-1" data-has-release="0" data-sales-volume="-1" data-has-volume="0" data-change24h="-99" data-has-change24h="1" data-change7d="-500" data-has-change7d="1" data-hot-mover="0" data-mover-name="30th CELEBRATION BOX" data-mover-price="17400" data-card-key="sellModal_30th_CELEBRATION_BOX">
+        <article class="card card--profit" id="c-30th_CELEBRATION_BOX" data-order="4" data-price="17400" data-profit-pct="121.1250" data-profit-amount="8721" data-has-profit="1" data-psa-population="-1" data-has-psa="0" data-release-date="-1" data-has-release="0" data-sales-volume="-1" data-has-volume="0" data-change24h="100" data-has-change24h="1" data-change7d="-500" data-has-change7d="1" data-hot-mover="0" data-mover-name="30th CELEBRATION BOX" data-mover-price="17400" data-card-key="sellModal_30th_CELEBRATION_BOX">
           
           <div class="card__header"><h2 class="card__name"><a class="card__name-link" href="https://snkrdunk.com/apparels/881421" target="_blank" rel="noopener">30th CELEBRATION BOX</a> <button type="button" class="card__copy-add" data-card="30th CELEBRATION BOX" onclick="copyAdd(this)" title="Add another copy of this card">＋</button></h2><div class="card__header-right card__header-right--thumb"><img class="card__thumb" src="data/images/s881421.webp" alt="30th CELEBRATION BOX" loading="lazy"></div></div>
           <div class="card__price-row">
             <button type="button" class="card__price" onclick="openGenericModal('feeModal_30th_CELEBRATION_BOX')">¥17,400</button>
-            <span class="badge badge--down" title="vs price ~24 hours ago">▼ -¥99</span>
+            <span class="badge badge--up" title="vs price ~24 hours ago">▲ +¥100</span>
           </div>
           <p class="card__bought-cost">Bought ¥7,200</p>
           <p class="card__profit-line profit--up">▲ +¥8,721 - (+121.1%)</p>
           <p class="card__fee-note">After 8.5% fee, net profit</p>
           <p class="card__trend-label trend--down">▼ -¥500 (-2.8%) vs 7d ago</p>
-          <div class="card__spark"><svg class="spark" viewBox="0 0 220 48" preserveAspectRatio="none">
+          <div class="card__spark" onclick="cardChart('chartModal_30th_CELEBRATION_BOX')" style="cursor:pointer" title="Click for price history from this tracker&#39;s checks"><svg class="spark" viewBox="0 0 220 48" preserveAspectRatio="none">
       <defs>
         <linearGradient id="sparkFillDown" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="var(--t-down,#f87171)" stop-opacity="0.25" />
@@ -3440,7 +3583,7 @@ window.hubKit = (function () {
     <p id="sellStatus_sellModal_30th_CELEBRATION_BOX" class="status"></p>
     <p class="psa-modal__view-link"><a href="box_sold_portfolio.html" target="_blank" rel="noopener">View Sold Portfolio →</a></p>
   </div>
-</div>
+</div><script type="application/json" id="chartdata_chartModal_30th_CELEBRATION_BOX" data-title="30th CELEBRATION BOX">[[1796482385063, 18000], [1796568781377, 17900], [1796655182684, 18500], [1796741584149, 19400], [1796827982513, 19150], [1796914395394, 19500], [1797000802231, 19999], [1797087213298, 18800], [1797173612674, 18900], [1797260022898, 19000], [1797346411984, 18499], [1797432821060, 17990], [1797519219863, 18200], [1797605624454, 17950], [1797692037178, 16999], [1797778436823, 18000], [1797864831532, 17999], [1797947647656, 17999], [1798037642145, 17900], [1798124101107, 17900], [1798210583709, 17999], [1798297030079, 17999], [1798383449101, 17200], [1798469838066, 17500], [1798556242429, 17600], [1798642557935, 17420], [1798696550599, 17400]]</script>
 
         <article class="card card--profit" id="c-Inferno_X" data-order="5" data-price="14516" data-profit-pct="145.9630" data-profit-amount="7882" data-has-profit="1" data-psa-population="-1" data-has-psa="0" data-release-date="-1" data-has-release="0" data-sales-volume="-1" data-has-volume="0" data-change24h="-484" data-has-change24h="1" data-change7d="-484" data-has-change7d="1" data-hot-mover="0" data-mover-name="Inferno X" data-mover-price="14516" data-card-key="sellModal_Inferno_X">
           
@@ -3453,7 +3596,7 @@ window.hubKit = (function () {
           <p class="card__profit-line profit--up">▲ +¥7,882 - (+146.0%)</p>
           <p class="card__fee-note">After 8.5% fee, net profit</p>
           <p class="card__trend-label trend--down">▼ -¥484 (-3.2%) vs 7d ago</p>
-          <div class="card__spark"><svg class="spark" viewBox="0 0 220 48" preserveAspectRatio="none">
+          <div class="card__spark" onclick="cardChart('chartModal_Inferno_X')" style="cursor:pointer" title="Click for price history from this tracker&#39;s checks"><svg class="spark" viewBox="0 0 220 48" preserveAspectRatio="none">
       <defs>
         <linearGradient id="sparkFillDown" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="var(--t-down,#f87171)" stop-opacity="0.25" />
@@ -3521,20 +3664,20 @@ window.hubKit = (function () {
     <p id="sellStatus_sellModal_Inferno_X" class="status"></p>
     <p class="psa-modal__view-link"><a href="box_sold_portfolio.html" target="_blank" rel="noopener">View Sold Portfolio →</a></p>
   </div>
-</div>
+</div><script type="application/json" id="chartdata_chartModal_Inferno_X" data-title="Inferno X">[[1796482388618, 16190], [1796568784872, 15800], [1796655186846, 16000], [1796741587656, 15940], [1796827986067, 16000], [1796914398971, 15900], [1797000808808, 15100], [1797087219702, 15200], [1797173619313, 15800], [1797260029192, 14899], [1797346418475, 14980], [1797432827526, 14600], [1797519226788, 14499], [1797605630806, 14700], [1797692044265, 14450], [1797778443264, 14250], [1797864838283, 14100], [1797947654333, 14250], [1798037648604, 15000], [1798124107565, 15000], [1798210590075, 15800], [1798297036911, 15300], [1798383455909, 14800], [1798469844876, 14999], [1798556248934, 14600], [1798642564615, 14900], [1798696557280, 14516]]</script>
 
-        <article class="card card--profit" id="c-30th_FUTURISTIC_BOX__ships_Sep_" data-order="6" data-price="40000" data-profit-pct="33.0909" data-profit-amount="9100" data-has-profit="1" data-psa-population="-1" data-has-psa="0" data-release-date="-1" data-has-release="0" data-sales-volume="-1" data-has-volume="0" data-change24h="-1999" data-has-change24h="1" data-change7d="-2000" data-has-change7d="1" data-hot-mover="0" data-mover-name="30th FUTURISTIC BOX (ships Sep)" data-mover-price="40000" data-card-key="sellModal_30th_FUTURISTIC_BOX__ships_Sep_">
+        <article class="card card--profit" id="c-30th_FUTURISTIC_BOX__ships_Sep_" data-order="6" data-price="40000" data-profit-pct="33.0909" data-profit-amount="9100" data-has-profit="1" data-psa-population="-1" data-has-psa="0" data-release-date="-1" data-has-release="0" data-sales-volume="-1" data-has-volume="0" data-change24h="-500" data-has-change24h="1" data-change7d="-2000" data-has-change7d="1" data-hot-mover="0" data-mover-name="30th FUTURISTIC BOX (ships Sep)" data-mover-price="40000" data-card-key="sellModal_30th_FUTURISTIC_BOX__ships_Sep_">
           
           <div class="card__header"><h2 class="card__name"><a class="card__name-link" href="https://snkrdunk.com/apparels/881424" target="_blank" rel="noopener">30th FUTURISTIC BOX (ships Sep)</a> <button type="button" class="card__copy-add" data-card="30th FUTURISTIC BOX (ships Sep)" onclick="copyAdd(this)" title="Add another copy of this card">＋</button></h2><div class="card__header-right card__header-right--thumb"><img class="card__thumb" src="data/images/s881424.webp" alt="30th FUTURISTIC BOX (ships Sep)" loading="lazy"></div></div>
           <div class="card__price-row">
             <button type="button" class="card__price" onclick="openGenericModal('feeModal_30th_FUTURISTIC_BOX__ships_Sep_')">¥40,000</button>
-            <span class="badge badge--down" title="vs price ~24 hours ago">▼ -¥1,999</span>
+            <span class="badge badge--down" title="vs price ~24 hours ago">▼ -¥500</span>
           </div>
           <p class="card__bought-cost">Bought ¥27,500</p>
           <p class="card__profit-line profit--up">▲ +¥9,100 - (+33.1%)</p>
           <p class="card__fee-note">After 8.5% fee, net profit</p>
           <p class="card__trend-label trend--down">▼ -¥2,000 (-4.8%) vs 7d ago</p>
-          <div class="card__spark"><svg class="spark" viewBox="0 0 220 48" preserveAspectRatio="none">
+          <div class="card__spark" onclick="cardChart('chartModal_30th_FUTURISTIC_BOX__ships_Sep_')" style="cursor:pointer" title="Click for price history from this tracker&#39;s checks"><svg class="spark" viewBox="0 0 220 48" preserveAspectRatio="none">
       <defs>
         <linearGradient id="sparkFillDown" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="var(--t-down,#f87171)" stop-opacity="0.25" />
@@ -3602,7 +3745,7 @@ window.hubKit = (function () {
     <p id="sellStatus_sellModal_30th_FUTURISTIC_BOX__ships_Sep_" class="status"></p>
     <p class="psa-modal__view-link"><a href="box_sold_portfolio.html" target="_blank" rel="noopener">View Sold Portfolio →</a></p>
   </div>
-</div>
+</div><script type="application/json" id="chartdata_chartModal_30th_FUTURISTIC_BOX__ships_Sep_" data-title="30th FUTURISTIC BOX (ships Sep)">[[1797519233242, 43000], [1797605637164, 44500], [1797692050563, 43999], [1797778449744, 43100], [1797864844794, 43433], [1797947660770, 42800], [1798037654982, 42580], [1798124114227, 42498], [1798210596287, 42500], [1798297043455, 41900], [1798383462608, 41440], [1798469851399, 41500], [1798556255449, 40500], [1798642571165, 40500], [1798696563934, 40000]]</script>
 </div>
 
 <footer>
@@ -3640,350 +3783,7 @@ function closeGenericModalOnOverlay(event, id) {
   if (event.target.id === id) closeGenericModal(id);
 }
 
-// SNKRDUNK's own official price chart, embedded per-card as raw
-// [timestamp_ms, price] points captured straight from their own API
-// during scraping (see extract_official_chart_data in scraper.py) —
-// this renders it with the same 4 range tabs and hover behavior as
-// SNKRDUNK's own site, filtering client-side rather than needing
-// separate data per range.
-const officialChartInstances = {};
-const officialChartRanges = {};
-
-// User-drawn annotation lines (trend lines etc.), per modal. Stored in
-// DATA coordinates (x = category-scale index, which may be fractional;
-// y = price) rather than raw pixels, so a line stays correctly anchored
-// to the same point on the chart even after a resize (e.g. toggling
-// fullscreen) or a range-tab switch changes the canvas dimensions.
-const chartDrawings = {};       // modalId -> array of {x1,y1,x2,y2} in data space
-const pendingLineStart = {};    // modalId -> {x,y} in data space, or absent if no line in progress
-const previewPixelPos = {};     // modalId -> {x,y} in pixel space, for the live preview end-point
-const drawingListenersAttached = new Set();
-
-const userDrawingPlugin = {
-  id: 'userLineDrawings',
-  // afterDatasetsDraw (not afterDraw) so the tooltip — drawn after this —
-  // still renders on top of any line it happens to cross, staying readable.
-  afterDatasetsDraw: function (chart) {
-    const modalId = chart.canvas.id.replace('canvas_', '');
-    const lines = chartDrawings[modalId] || [];
-    const pending = pendingLineStart[modalId];
-    const previewPos = previewPixelPos[modalId];
-    if (!lines.length && !(pending && previewPos)) return;
-
-    const ctx = chart.ctx;
-    ctx.save();
-    ctx.strokeStyle = themeColor('rgba(248, 113, 113, 0.75)');
-    ctx.lineWidth = 2;
-    lines.forEach(function (line) {
-      ctx.beginPath();
-      ctx.moveTo(chart.scales.x.getPixelForValue(line.x1), chart.scales.y.getPixelForValue(line.y1));
-      ctx.lineTo(chart.scales.x.getPixelForValue(line.x2), chart.scales.y.getPixelForValue(line.y2));
-      ctx.stroke();
-    });
-    if (pending && previewPos) {
-      ctx.beginPath();
-      ctx.moveTo(chart.scales.x.getPixelForValue(pending.x), chart.scales.y.getPixelForValue(pending.y));
-      ctx.lineTo(previewPos.x, previewPos.y);
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-};
-if (typeof Chart !== 'undefined') Chart.register(userDrawingPlugin);
-
-function clearChartDrawings(modalId) {
-  chartDrawings[modalId] = [];
-  delete pendingLineStart[modalId];
-  delete previewPixelPos[modalId];
-  setTooltipEnabled(modalId, true);
-  const chart = officialChartInstances[modalId];
-  if (chart) chart.draw();
-}
-
-function setTooltipEnabled(modalId, enabled) {
-  const chart = officialChartInstances[modalId];
-  if (!chart) return;
-  chart.options.plugins.tooltip.enabled = enabled;
-  chart.update('none'); // 'none' skips animation — this needs to feel instant, not eased
-}
-
-function setupDrawingForCanvas(modalId, canvas) {
-  if (drawingListenersAttached.has(modalId)) return;
-  drawingListenersAttached.add(modalId);
-
-  let mouseDownPixel = null;
-
-  function getPos(evt) {
-    const rect = canvas.getBoundingClientRect();
-    return { x: evt.clientX - rect.left, y: evt.clientY - rect.top };
-  }
-
-  function pixelToData(pos) {
-    const chart = officialChartInstances[modalId];
-    return { x: chart.scales.x.getValueForPixel(pos.x), y: chart.scales.y.getValueForPixel(pos.y) };
-  }
-
-  canvas.addEventListener('mousedown', function (evt) {
-    if (evt.button !== 0) return; // left-click only — don't hijack right/middle click
-    mouseDownPixel = getPos(evt);
-    // Disabled for the whole draw session (not just while the button is
-    // physically held) — the tooltip would otherwise still pop up and
-    // cover the preview line while waiting for a click-click line's
-    // second click, which is exactly the "blocks my view" complaint.
-    setTooltipEnabled(modalId, false);
-  });
-
-  canvas.addEventListener('mousemove', function (evt) {
-    const chart = officialChartInstances[modalId];
-    if (!chart) return;
-    if (pendingLineStart[modalId] || mouseDownPixel) {
-      if (!pendingLineStart[modalId] && mouseDownPixel) {
-        pendingLineStart[modalId] = pixelToData(mouseDownPixel);
-      }
-      // The x-axis is a category scale, which snaps getValueForPixel()
-      // to the nearest whole category index rather than a continuous
-      // position — with few categories (e.g. 8 points on a 1-week view)
-      // that snap can be 50+ pixels, which is exactly why the line used
-      // to visibly "jump" the instant it was released: the preview was
-      // following the raw cursor, but the finalized line snapped to its
-      // nearest category. Running the preview through the same
-      // data-then-back-to-pixel round trip means what you see while
-      // dragging already matches exactly where the line will land.
-      const snapped = pixelToData(getPos(evt));
-      previewPixelPos[modalId] = {
-        x: chart.scales.x.getPixelForValue(snapped.x),
-        y: chart.scales.y.getPixelForValue(snapped.y)
-      };
-      chart.draw();
-    }
-  });
-
-  canvas.addEventListener('mouseup', function (evt) {
-    const chart = officialChartInstances[modalId];
-    const downPixel = mouseDownPixel;
-    mouseDownPixel = null;
-    if (!chart || !downPixel) return;
-    const upPos = getPos(evt);
-
-    if (pendingLineStart[modalId]) {
-      const start = pendingLineStart[modalId];
-      const end = pixelToData(upPos);
-      (chartDrawings[modalId] = chartDrawings[modalId] || []).push({ x1: start.x, y1: start.y, x2: end.x, y2: end.y });
-      delete pendingLineStart[modalId];
-      delete previewPixelPos[modalId];
-      setTooltipEnabled(modalId, true);
-      chart.draw();
-      return;
-    }
-
-    const dist = Math.hypot(upPos.x - downPixel.x, upPos.y - downPixel.y);
-    if (dist > 6) {
-      const start = pixelToData(downPixel);
-      const end = pixelToData(upPos);
-      (chartDrawings[modalId] = chartDrawings[modalId] || []).push({ x1: start.x, y1: start.y, x2: end.x, y2: end.y });
-      setTooltipEnabled(modalId, true);
-      chart.draw();
-    } else {
-      // Still mid-draw (waiting for the second click) — tooltip stays off.
-      pendingLineStart[modalId] = pixelToData(downPixel);
-      previewPixelPos[modalId] = upPos;
-      chart.draw();
-    }
-  });
-}
-
-document.addEventListener('keydown', function (evt) {
-  if (evt.key !== 'Escape') return;
-  Object.keys(pendingLineStart).forEach(function (modalId) {
-    delete pendingLineStart[modalId];
-    delete previewPixelPos[modalId];
-    setTooltipEnabled(modalId, true);
-    const chart = officialChartInstances[modalId];
-    if (chart) chart.draw();
-  });
-});
-
-function filterPointsByRange(points, rangeKey) {
-  if (!points.length || rangeKey === 'all') return points;
-  const dayMs = 24 * 60 * 60 * 1000;
-  const windowDays = { oneWeek: 7, oneMonth: 30, threeMonths: 90, sixMonths: 182 }[rangeKey] || 7;
-  // Filtered relative to the LATEST point we actually have, not the
-  // browser's real current time — otherwise a chart viewed a few days
-  // after the last scrape would show a confusing gap at the end instead
-  // of a clean, full window of the most recent data available.
-  const cutoff = points[points.length - 1][0] - windowDays * dayMs;
-  return points.filter(function (p) { return p[0] >= cutoff; });
-}
-
-function formatChartDate(ts) {
-  const d = new Date(ts);
-  return String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getDate()).padStart(2, '0');
-}
-
-function formatChartTime(ts) {
-  const d = new Date(ts);
-  return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
-}
-
-function formatChartDateFull(ts) {
-  const d = new Date(ts);
-  return d.getFullYear() + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getDate()).padStart(2, '0');
-}
-
-function renderOfficialChart(modalId, rangeKey) {
-  const dataEl = document.getElementById('chartdata_' + modalId);
-  const canvas = document.getElementById('canvas_' + modalId);
-  if (!dataEl || !canvas || typeof Chart === 'undefined') return;
-
-  const allPoints = JSON.parse(dataEl.textContent);
-  const filtered = filterPointsByRange(allPoints, rangeKey);
-  // x = the real time of each point (not its position in the list), so a month of daily sales and a day of hourly
-  // checks take the width their time deserves — no stretched-out flat stretches
-  const values = filtered.map(function (p) { return { x: p[0], y: p[1] }; });
-  const spanDays = filtered.length > 1 ? (filtered[filtered.length - 1][0] - filtered[0][0]) / 86400000 : 0;
-
-  if (officialChartInstances[modalId]) {
-    officialChartInstances[modalId].destroy();
-  }
-
-  const ctx = canvas.getContext('2d');
-  // the fill fades from the line's colour down to the bottom of the plot, whatever size the chart is
-  const gradient = function (c) {
-    const area = c.chart.chartArea; if (!area) return themeColor('rgba(79, 209, 197, 0.2)');
-    const g = c.chart.ctx.createLinearGradient(0, area.top, 0, area.bottom);
-    g.addColorStop(0, themeColor('rgba(79, 209, 197, 0.45)'));
-    g.addColorStop(1, themeColor('rgba(79, 209, 197, 0.02)'));
-    return g;
-  };
-
-  // Drawn like SNKRDUNK's own chart: plain lines from day to day with rounded corners (curves invent bulges between the
-  // real prices). Thinner as the points get denser, so years of history don't turn into a solid blob.
-  const pointCount = values.length;
-  const lineWidth = pointCount > 400 ? 1.25 : (pointCount > 120 ? 1.6 : 2.25);
-
-  // Room above and below the prices, so an ordinary move doesn't look like a cliff
-  const prices = values.map(function (v) { return v.y; });
-  const lo = Math.min.apply(null, prices), hi = Math.max.apply(null, prices);
-  const pad = Math.max(hi - lo, hi * 0.04);
-
-  // Evenly spaced dates, always on a midnight
-  function dayTicks(axis) {
-    if (spanDays <= 2) return;
-    const first = new Date(axis.min); first.setHours(0, 0, 0, 0);
-    if (first.getTime() < axis.min) first.setDate(first.getDate() + 1);
-    const step = Math.max(1, Math.ceil(spanDays / (axis.width < 420 ? 4 : 7))), out = [];
-    for (const d = first; d.getTime() <= axis.max; d.setDate(d.getDate() + step)) out.push({ value: d.getTime() });
-    if (out.length) axis.ticks = out;
-  }
-
-  officialChartInstances[modalId] = new Chart(ctx, {
-    type: 'line',
-    data: {
-      datasets: [{
-        data: values,
-        borderColor: themeColor('#4fd1c5'),
-        backgroundColor: gradient,
-        fill: true,
-        borderWidth: lineWidth,
-        pointRadius: 0,
-        pointHoverRadius: 5,
-        pointHoverBackgroundColor: themeColor('#4fd1c5'),
-        pointHoverBorderColor: themeColor('#0a0e14'),
-        pointHoverBorderWidth: 2,
-        borderJoinStyle: 'round',
-        borderCapStyle: 'round',
-        tension: 0
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      layout: { padding: { left: 15, right: 15, top: 15, bottom: 15 } },
-      interaction: { mode: 'nearest', axis: 'x', intersect: false },
-      scales: {
-        x: {
-          type: 'linear',
-          afterBuildTicks: dayTicks,
-          min: filtered.length ? filtered[0][0] : undefined,
-          max: filtered.length ? filtered[filtered.length - 1][0] : undefined,
-          ticks: { color: themeColor('#8b8d9a'), maxTicksLimit: 8, maxRotation: 0, font: { family: 'Inter', size: 11 },
-                   callback: function (v) { return spanDays <= 2 ? formatChartTime(v) : formatChartDate(v); } },
-          grid: { color: themeColor('rgba(255,255,255,0.05)') }
-        },
-        y: {
-          suggestedMin: Math.max(0, lo - pad * 0.6),
-          suggestedMax: hi + pad * 0.12,
-          ticks: {
-            maxTicksLimit: 8,
-            color: themeColor('#8b8d9a'),
-            font: { family: 'Inter', size: 11 },
-            callback: function (value) { return '¥' + value.toLocaleString(); }
-          },
-          grid: { color: themeColor('rgba(255,255,255,0.08)') }
-        }
-      },
-      plugins: {
-        legend: { display: false },
-        tooltip: {
-          backgroundColor: themeColor('#1c1e28'),
-          borderColor: themeColor('#2b2e3b'),
-          borderWidth: 1,
-          titleColor: themeColor('#f2efe8'),
-          bodyColor: themeColor('#f2efe8'),
-          padding: 10,
-          displayColors: false,
-          // Chart.js repositions the tooltip box to keep it on-screen
-          // when a point sits near the chart's edge — without enough
-          // caret padding, that repositioned box lands right on top of
-          // the point marker itself, visually looking like the dot got
-          // clipped even though it rendered completely fine underneath.
-          caretPadding: 20,
-          callbacks: {
-            title: function (items) { return formatChartDateFull(items[0].parsed.x) + (spanDays <= 2 ? ' ' + formatChartTime(items[0].parsed.x) : ''); },
-            label: function (item) { return '¥' + item.parsed.y.toLocaleString(); }
-          }
-        }
-      }
-    }
-  });
-  setupDrawingForCanvas(modalId, canvas);
-}
-
-function openOfficialChartModal(modalId) {
-  openGenericModal(modalId);
-  // Fullscreen is a transient viewing preference, not something that
-  // should carry over to a different card's chart — always start fresh.
-  const modalBox = document.getElementById('modalBox_' + modalId);
-  if (modalBox) modalBox.classList.remove('psa-modal--fullscreen');
-  clearChartDrawings(modalId);
-  const activeRange = officialChartRanges[modalId] || 'oneWeek';
-  officialChartRanges[modalId] = activeRange;
-  renderOfficialChart(modalId, activeRange);
-}
-
-function toggleChartFullscreen(modalId) {
-  const modalBox = document.getElementById('modalBox_' + modalId);
-  if (!modalBox) return;
-  modalBox.classList.toggle('psa-modal--fullscreen');
-  const chart = officialChartInstances[modalId];
-  if (chart) chart.resize();
-}
-
-function setChartRange(modalId, rangeKey) {
-  officialChartRanges[modalId] = rangeKey;
-  const modal = document.getElementById(modalId);
-  if (modal) {
-    modal.querySelectorAll('.chart-range-tab').forEach(function (btn) {
-      btn.classList.toggle('chart-range-tab--active', btn.dataset.range === rangeKey);
-    });
-  }
-  // The x-axis scale is completely different at a different range (a
-  // different set of points spanning a different date window), so a
-  // line's data-space position from the old range wouldn't land anywhere
-  // meaningful on the new one.
-  clearChartDrawings(modalId);
-  renderOfficialChart(modalId, rangeKey);
-}
+// Price charts: cardChart() in templates/big_chart.html, one for all pages
 
 // Selling a card requires modifying config.json (to stop tracking it) and
 // writing to the sold-portfolio ledger — both real file changes that only

@@ -1065,13 +1065,13 @@
       padding: 5px max(6px, calc(50% - 240px)) calc(6px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--surface-border); }
     .pb-bar a { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 5px 0 4px; border-radius: 12px; font: 500 11px/1.2 Inter, system-ui, sans-serif; color: var(--text-muted); text-decoration: none; -webkit-tap-highlight-color: transparent; }
     .pb-pic { position: relative; display: block; width: min(52px, 100%); aspect-ratio: 1; }
-    .pb-pic img { width: 100%; height: 100%; display: block; object-fit: contain; }   /* round set made for this size: data/images/*-bar.png */
-    /* the blue and pink lights of the ring breathe in turn, like a slow night light. One sheet: a column per picture, blue on top, pink below */
-    .pb-pic i { position: absolute; inset: -18%; pointer-events: none; background: url(data/images/bar-lights.webp) calc(var(--n) * 20%) 0 / 600% 200%; opacity: .7; }
+    .pb-pic img { position: relative; width: 100%; height: 100%; display: block; object-fit: contain; }   /* round set drawn for exactly this size at 3x: data/images/*-ring.png */
+    /* the blue and pink lights of the ring breathe in turn, like neon. One sheet: a column per picture (the tubes, in front) and a 7th (the halo, behind); blue on top, pink below */
+    .pb-pic i { position: absolute; inset: -25%; pointer-events: none; background: url(data/images/bar-neon.webp) calc(var(--n) * 100% / 6) 0 / 700% 200%; opacity: .8; }
     .pb-pic.old i { display: none; }
-    .pb-pic i + i { background-position-y: 100%; }
+    .pb-pic i.back { --n: 6; } .pb-pic i.pink { background-position-y: 100%; }
     .pb-bar.glow i { animation: pbGlow 5s ease-in-out infinite; }
-    @keyframes pbGlow { 0%, 100% { opacity: .12; } 50% { opacity: 1; } }
+    @keyframes pbGlow { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
     .pb-bar a:active { transform: scale(.95); }
     .pb-bar a.on { color: var(--foil-teal); font-weight: 600; background: color-mix(in srgb, var(--foil-teal) 14%, transparent); }
   }
@@ -1118,11 +1118,12 @@
   var beat = Date.now() / 1000 % 5;   // by the clock, so the glow carries on when you change page
   pages.forEach(function (p, n) {
     var a = add('a', ''), img = document.createElement('img');
-    a.href = p[0]; img.src = 'data/images/' + p[1] + '-bar.png'; img.alt = '';
+    a.href = p[0]; img.src = 'data/images/' + p[1] + '-ring.png'; img.alt = '';
     img.onerror = function () { img.onerror = function () { img.remove(); }; pic.classList.add('old'); img.src = 'data/images/' + p[1] + '-icon.png'; };
     if (p[0] === page) { a.className = 'on'; a.setAttribute('aria-current', 'page'); title = title || p[2]; }
-    var pic = add('span', 'pb-pic'); pic.style.setProperty('--n', n); pic.appendChild(img);
-    [0, 2.5].forEach(function (late) { var i = add('i', ''); i.style.animationDelay = -(beat + late + n * .3) + 's'; pic.appendChild(i); });
+    var pic = add('span', 'pb-pic'); pic.style.setProperty('--n', n);
+    function light(cls, late) { var i = add('i', cls); i.style.animationDelay = -(beat + late + n * .3) + 's'; pic.appendChild(i); }
+    light('back', 0); light('back pink', 2.5); pic.appendChild(img); light('', 0); light('pink', 2.5);
     a.appendChild(pic); a.appendChild(document.createTextNode(p[2])); bar.appendChild(a);
   });
   document.body.appendChild(bar);
@@ -1147,7 +1148,7 @@
 
 <header>
   <h1>SOLD <span>PORTFOLIO</span></h1>
-  <div class="updated">Last checked: <span class="updated__time">9:38 PM</span> on 2026-12-31</div>
+  <div class="updated">Last checked: <span class="updated__time">9:45 PM</span> on 2026-12-31</div>
 </header>
 <script>if (window.phoneBar) phoneBar();</script>
 

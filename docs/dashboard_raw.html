@@ -2139,6 +2139,217 @@ window.ginFx = (function () {
 })();
 </script>
 
+<!-- Hover effect of the picture buttons in the header (PC): the button jumps out, tilts towards the mouse with a holographic shine,
+     and each one has its own show (KIND). theme.apply() adds this to every dashboard. Drawn here, no picture files.
+     With "✨ Effects" off on the About page, or the system's "reduce motion", the button only grows a little. -->
+<style>
+  .header__nav-icon-link, .header__nav-icon-link:hover { opacity: 1; transform: none; }
+  .header__nav-icon-link { position: relative; outline: none; }
+  .header__nav-icon-link.nfx { z-index: 30; }
+  .nfx-pic { position: relative; display: block; pointer-events: none; }
+  .nfx-pic canvas { position: fixed; }   /* laid out at full size (BIG), so it stays sharp; fixed: never makes the page wider */
+  .nfx-air { position: fixed; pointer-events: none; width: 280px; height: 280px; }
+  .header__nav-icon-link:focus-visible .header__nav-icon { outline: 2px solid var(--foil-teal, #4fd1c5); outline-offset: 3px; }
+</style>
+<script>
+(function () {
+  var KIND = { psa10: 'mew', raw: 'fire', box: 'treasure', watchlist: 'volt', quick: 'psy', sold: 'coins', scrape: 'beat', refresh: 'orbit' };
+  var TINT = { mew: ['255,120,205', '150,220,255'], fire: ['255,130,30', '255,215,90'], treasure: ['255,205,70', '110,235,255'], volt: ['255,225,50', '255,255,210'],
+    psy: ['165,120,255', '100,225,255'], coins: ['255,195,50', '255,240,170'], beat: ['255,70,170', '70,225,255'], orbit: ['70,225,255', '255,80,180'] };
+  var R = 140, TAU = Math.PI * 2, BIG = 1.5, live = [], raf = 0, last = 0;
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function rgba(c, a) { return 'rgba(' + c + ',' + Math.max(0, a) + ')'; }
+  function lively() { return window.ginFx ? ginFx.on() : !matchMedia('(prefers-reduced-motion: reduce)').matches; }
+
+  // ---- drawing (0,0 = middle of the button) ----
+  function glow(c, x, y, r, col, a) {
+    if (r <= 0) return;
+    var g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, rgba(col, a)); g.addColorStop(.45, rgba(col, a * .45)); g.addColorStop(1, rgba(col, 0));
+    c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill();
+  }
+  function star(c, x, y, r, col, a, turn, points) {
+    var n = points || 4, inner = n === 4 ? .2 : .48;
+    c.beginPath();
+    for (var i = 0; i < n * 2; i++) { var g = (turn || 0) - Math.PI / 2 + i * Math.PI / n, q = i % 2 ? r * inner : r; c.lineTo(x + Math.cos(g) * q, y + Math.sin(g) * q); }
+    c.closePath(); c.fillStyle = rgba(col, a); c.fill();
+  }
+  function bolt(c, p, col, w, a) {
+    c.lineJoin = 'miter'; c.lineCap = 'round'; c.beginPath(); p.forEach(function (q) { c.lineTo(q[0], q[1]); });
+    [[w * 5, .16, col], [w * 2.3, .5, col], [w, 1, '255,255,255']].forEach(function (s) { c.lineWidth = s[0]; c.strokeStyle = rgba(s[2], a * s[1]); c.stroke(); });
+  }
+  function zig(x1, y1, x2, y2, rough) {
+    var n = Math.max(3, Math.round(Math.hypot(x2 - x1, y2 - y1) / 9)), p = [[x1, y1]], a = Math.atan2(y2 - y1, x2 - x1) + Math.PI / 2;
+    for (var i = 1; i < n; i++) { var o = rnd(-rough, rough); p.push([x1 + (x2 - x1) * i / n + Math.cos(a) * o, y1 + (y2 - y1) * i / n + Math.sin(a) * o]); }
+    p.push([x2, y2]); return p;
+  }
+  function comet(c, at, col, r) {   // a light with a tail; at(j) = place j steps ago
+    for (var j = 16; j >= 0; j--) { var q = at(j); glow(c, q[0], q[1], r * (1 - j / 18), col, .75 * (1 - j / 17)); }
+    var h = at(0); glow(c, h[0], h[1], r * .5, '255,255,255', 1);
+  }
+
+  // ---- loose pieces: k runs from 1 to 0 ----
+  var PIECE = {
+    spark: function (c, p, k) { c.lineCap = 'round'; c.lineWidth = p.r * k + .4; c.strokeStyle = rgba(p.c, k); c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x - p.vx * .06, p.y - p.vy * .06); c.stroke(); },
+    ring: function (c, p, k) { c.lineWidth = p.w * k + .3; c.strokeStyle = rgba(p.c, k); c.beginPath(); c.arc(0, 0, 30 + p.r * (1 - k * k), 0, TAU); c.stroke(); },
+    flame: function (c, p, k) { glow(c, p.x, p.y, p.r * (.35 + k * .9), k > .82 ? '255,232,130' : k > .4 ? '255,140,30' : '225,45,30', Math.min(1, k * 1.5)); },
+    star: function (c, p, k) { star(c, p.x, p.y, p.r * Math.sin(k * Math.PI), p.c, 1, p.turn); glow(c, p.x, p.y, p.r * k, p.c, .4); },
+    bolt: function (c, p, k) { bolt(c, p.z, p.c, p.r, k); },
+    wave: function (c, p, k) {   // Psyduck's headache
+      var r = 30 + 92 * (1 - k); c.beginPath();
+      for (var i = 0; i <= 60; i++) { var a = i / 60 * TAU, q = r + Math.sin(a * 7 + p.t * 9 + p.turn) * 5 * (1.2 - k); c.lineTo(Math.cos(a) * q, Math.sin(a) * q); }
+      c.lineWidth = 5 * k; c.strokeStyle = rgba(p.c, k * .35); c.stroke(); c.lineWidth = 1.8; c.strokeStyle = rgba(p.c, k); c.stroke();
+    },
+    coin: function (c, p, k) {
+      var f = Math.cos(p.turn + p.t * p.spin), w = Math.max(.14, Math.abs(f)) * p.r; c.save(); c.translate(p.x, p.y); c.globalAlpha = Math.min(1, k * 3);
+      c.fillStyle = '#a86508'; c.beginPath(); c.ellipse(1, .8, w, p.r, 0, 0, TAU); c.fill();
+      c.fillStyle = f > .7 ? '#fff0a0' : '#ffc933'; c.beginPath(); c.ellipse(0, 0, w, p.r, 0, 0, TAU); c.fill();
+      c.lineWidth = 1; c.strokeStyle = '#c98410'; c.beginPath(); c.ellipse(0, 0, w * .66, p.r * .66, 0, 0, TAU); c.stroke(); c.restore();
+    },
+    note: function (c, p, k) { c.font = '700 ' + p.r + 'px system-ui, sans-serif'; c.textAlign = 'center'; c.fillStyle = rgba(p.c, Math.min(1, k * 2)); c.fillText(p.s, p.x + Math.sin(p.t * 6 + p.turn) * 5, p.y); }
+  };
+  function put(s, kind, o) { o.kind = kind; o.t = 0; o.max = o.max || .6; o.vx = o.vx || 0; o.vy = o.vy || 0; o.turn = rnd(0, TAU); if (s.p.length < 260) s.p.push(o); }
+  function some(s, name, rate, dt, make) { s.due[name] = (s.due[name] || 0) + rate * dt; while (s.due[name] >= 1) { s.due[name]--; make(); } }
+  function sparks(s, n, speed) {
+    for (var i = 0; i < n; i++) { var a = rnd(0, TAU), v = rnd(.4, 1) * speed; put(s, 'spark', { x: Math.cos(a) * 26, y: Math.sin(a) * 26, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: 1, r: rnd(1.4, 2.8), c: s.tint[i % 2], max: rnd(.3, .6), front: i % 2 }); }
+  }
+  function flame(s) { var x = rnd(-50, 50); put(s, 'flame', { x: x, y: 36 - Math.abs(x) * .35, vx: -x * .35 + rnd(-12, 12), vy: -rnd(110, 235), r: rnd(9, 17), max: rnd(.4, .85), front: Math.random() < .06 }); }
+  function coin(s) { put(s, 'coin', { x: rnd(-18, 18), y: -14, vx: rnd(-105, 105), vy: -rnd(130, 235), g: 460, r: rnd(5, 8), spin: rnd(7, 15), max: rnd(.8, 1.1), front: Math.random() < .5 }); }
+  function strike(s, col, w) {
+    var a = rnd(0, TAU), b = a + rnd(-.5, .5), l = rnd(74, 112);
+    put(s, 'bolt', { z: zig(Math.cos(a) * 34, Math.sin(a) * 34, Math.cos(b) * l, Math.sin(b) * l, 8), c: col, r: w, max: rnd(.1, .22), front: Math.random() < .5 });
+  }
+
+  // ---- one show per button: hi = the jump out, go = while the mouse stays ----
+  var SHOW = {
+    fire: { hi: function (s) { for (var i = 0; i < 26; i++) flame(s); },
+      go: function (s, dt) { some(s, 'f', 130, dt, function () { flame(s); });
+        some(s, 'e', 16, dt, function () { put(s, 'spark', { x: rnd(-40, 40), y: rnd(-10, 34), vx: rnd(-26, 26), vy: -rnd(70, 150), r: 1.8, c: '255,205,90', max: rnd(.5, .9), front: 1 }); }); } },
+    treasure: { hi: function (s) { for (var i = 0; i < 16; i++) put(s, 'star', { x: rnd(-16, 16), y: -8, vx: rnd(-130, 130), vy: -rnd(90, 230), g: 300, r: rnd(6, 11), c: s.tint[i % 3 ? 0 : 1], max: rnd(.6, 1), front: 1 }); },
+      go: function (s, dt) { some(s, 's', 20, dt, function () { put(s, 'star', { x: rnd(-22, 22), y: -10, vx: rnd(-75, 75), vy: -rnd(70, 170), g: 200, r: rnd(5, 9), c: s.tint[Math.random() < .7 ? 0 : 1], max: rnd(.6, 1), front: Math.random() < .6 }); }); },
+      back: function (c, s, e) {   // light pouring out of the chest
+        for (var i = 0; i < 14; i++) {
+          var a = i / 14 * TAU + s.t * .55, l = (92 + 26 * Math.sin(s.t * 3 + i * 2.1)) * e, w = i % 2 ? .1 : .055, g = c.createRadialGradient(0, 0, 20, 0, 0, l + 1);
+          g.addColorStop(0, rgba(s.tint[0], .75 * e)); g.addColorStop(1, rgba(s.tint[0], 0)); c.fillStyle = g;
+          c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(a - w) * l, Math.sin(a - w) * l); c.lineTo(Math.cos(a + w) * l, Math.sin(a + w) * l); c.fill();
+        } } },
+    volt: { hi: function (s) { for (var i = 0; i < 9; i++) strike(s, s.tint[0], 2.2); },
+      go: function (s, dt) { some(s, 'b', 17, dt, function () { strike(s, s.tint[0], 1.7); }); some(s, 'k', 26, dt, function () { sparks(s, 1, 170); }); } },
+    psy: { hi: function (s) { put(s, 'wave', { c: s.tint[1], max: .7 }); },
+      go: function (s, dt) { some(s, 'w', 3.6, dt, function () { put(s, 'wave', { c: s.tint[s.n = 1 - (s.n || 0)], max: 1.05 }); }); },
+      ring: function (c, s, e, front) {   // dizzy stars round the head
+        for (var i = 0; i < 5; i++) { var a = s.t * 4.2 + i * TAU / 5, d = Math.sin(a); if ((d > 0) === front) star(c, Math.cos(a) * 42 * e, -37 + d * 11, (5.5 + d * 1.6) * e, '255,226,70', 1, s.t * 3 + i, 5); } } },
+    mew: { hi: function (s) { put(s, 'ring', { c: s.tint[0], r: 95, w: 5, max: .7 }); },
+      go: function (s, dt) { some(s, 'r', 1.5, dt, function () { put(s, 'ring', { c: s.tint[0], r: 80, w: 5, max: .9 }); });
+        some(s, 's', 18, dt, function () { var a = rnd(0, TAU), l = rnd(36, 88); put(s, 'star', { x: Math.cos(a) * l, y: Math.sin(a) * l, vy: -14, r: rnd(5, 10), c: ['255,150,215', '150,225,255', '255,240,150', '190,160,255'][Math.floor(rnd(0, 4))], max: rnd(.5, .9), front: Math.random() < .5 }); }); },
+      ring: function (c, s, e, front) {
+        [0, 1, 2].forEach(function (i) {
+          var tip = i * Math.PI / 3 + .3, ph = s.t * 4 + i * TAU / 3; if ((Math.sin(ph) > 0) !== front) return;
+          comet(c, function (j) { var a = ph - j * .075, x = Math.cos(a) * 64 * e, y = Math.sin(a) * 20 * e; return [x * Math.cos(tip) - y * Math.sin(tip), x * Math.sin(tip) + y * Math.cos(tip)]; }, s.tint[i % 2], 9);
+        }); } },
+    coins: { hi: function (s) { for (var i = 0; i < 16; i++) coin(s); },
+      go: function (s, dt) { some(s, 'c', 17, dt, function () { coin(s); }); some(s, 's', 7, dt, function () { put(s, 'star', { x: rnd(-46, 46), y: rnd(-46, 40), r: rnd(5, 9), c: '255,244,190', max: .5, front: 1 }); }); } },
+    beat: { hi: function (s) { put(s, 'ring', { c: s.tint[1], r: 90, w: 5 }); },
+      go: function (s, dt) { some(s, 'n', 5, dt, function () { put(s, 'note', { s: Math.random() < .5 ? '♪' : '♫', x: rnd(-46, 46), y: rnd(-34, 4), vy: -rnd(45, 85), r: rnd(13, 19), c: s.tint[Math.random() < .5 ? 0 : 1], max: rnd(.7, 1.1), front: 1 }); });
+        if (Math.floor(s.t * 2.2) !== s.n) { s.n = Math.floor(s.t * 2.2); put(s, 'ring', { c: s.tint[s.n % 2], r: 78, w: 5 }); } },
+      pulse: function (s) { return .09 * Math.pow(1 - (s.t * 2.2) % 1, 3); },
+      back: function (c, s, e) {
+        var hit = .45 + .55 * Math.pow(1 - (s.t * 2.2) % 1, 2); c.lineCap = 'round'; c.lineWidth = 3.4;
+        for (var i = 0; i < 48; i++) {
+          var a = i / 48 * TAU - Math.PI / 2, m = Math.abs(i - 24) / 24, l = (7 + 34 * hit * Math.abs(Math.sin(i * 1.7 + s.t * 7) * Math.cos(i * .6 - s.t * 4))) * e, mix = [255 - 185 * m, 70 + 155 * m, 170 + 85 * m].map(Math.round).join();
+          c.strokeStyle = rgba(mix, .95 * e); c.beginPath(); c.moveTo(Math.cos(a) * 50, Math.sin(a) * 50); c.lineTo(Math.cos(a) * (50 + l), Math.sin(a) * (50 + l)); c.stroke();
+        } } },
+    orbit: { hi: function (s) { for (var i = 0; i < 5; i++) strike(s, '255,225,50', 1.8); },
+      go: function (s, dt) { some(s, 'b', 6, dt, function () { strike(s, '255,225,50', 1.4); });
+        some(s, 'k', 40, dt, function () { var i = Math.random() < .5 ? 0 : 1, a = s.t * 7 + i * Math.PI; put(s, 'spark', { x: Math.cos(a) * 60, y: Math.sin(a) * 60, vx: -Math.sin(a) * 120 + Math.cos(a) * 50, vy: Math.cos(a) * 120 + Math.sin(a) * 50, drag: 1, r: 2, c: s.tint[i], max: rnd(.25, .5), front: 1 }); }); },
+      spin: 1,
+      back: function (c, s, e) { [0, 1].forEach(function (i) { comet(c, function (j) { var a = s.t * 7 + i * Math.PI - j * .13; return [Math.cos(a) * 60 * e, Math.sin(a) * 60 * e]; }, s.tint[i], 15); }); } }
+  };
+
+  // ---- the button itself ----
+  function air() { var c = document.createElement('canvas'), d = Math.min(devicePixelRatio || 1, 2); c.className = 'nfx-air'; c.setAttribute('aria-hidden', 'true'); c.width = c.height = R * 2 * d; c.d = d; return c; }
+  function start(a) {
+    var s = live.filter(function (x) { return x.a === a; })[0]; if (s) return s;
+    var img = a.querySelector('.header__nav-icon'); if (!img) return;
+    var pic = a.querySelector('.nfx-pic');
+    if (!pic) {   // once: a layer round the picture that can tilt
+      pic = document.createElement('span'); pic.className = 'nfx-pic'; img.before(pic); pic.appendChild(img);
+      if (img.title && !a.title) { a.title = img.title; img.removeAttribute('title'); }
+    }
+    var kind = KIND[(img.src.match(/([a-z0-9]+)-icon\.png/) || [])[1]] || 'treasure';
+    s = { a: a, img: img, pic: pic, kind: kind, show: SHOW[kind], tint: TINT[kind], full: lively(), p: [], due: {}, t: 0, on: false, size: 1, vs: 0, e: 0, rx: 0, ry: 0, tx: 0, ty: 0, turn: 0 };
+    if (s.full) {
+      s.back = air(); s.front = air(); a.insertBefore(s.back, pic); a.appendChild(s.front);
+      var q = BIG * 1.25 * Math.min(devicePixelRatio || 1, 2);
+      s.foil = document.createElement('canvas'); s.foil.width = Math.round(img.offsetWidth * q); s.foil.height = Math.round(img.offsetHeight * q); s.foil.style.width = img.offsetWidth * BIG + 'px'; s.foil.style.height = img.offsetHeight * BIG + 'px'; pic.appendChild(s.foil);
+      s.print = s.foil.cloneNode(); var c = s.print.getContext('2d'); c.imageSmoothingQuality = 'high'; if (img.naturalWidth) c.drawImage(img, 0, 0, s.print.width, s.print.height);
+    }
+    a.classList.add('nfx'); live.push(s);
+    if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+    return s;
+  }
+  function stop(s) { [s.back, s.front, s.foil].forEach(function (c) { if (c) c.remove(); }); s.pic.style.transform = s.img.style.visibility = ''; s.a.classList.remove('nfx'); }
+  function foil(s) {   // rainbow light over the picture only: a quick sweep first, then it follows the mouse
+    var c = s.foil.getContext('2d'), w = s.foil.width, h = s.foil.height, sweep = s.t < .55 ? s.t / .55 * 2.4 - .7 : null, m = sweep === null ? .5 + s.ry / 44 - s.rx / 60 : sweep;
+    c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, w, h); c.drawImage(s.print, 0, 0); c.globalCompositeOperation = 'screen';
+    var x = w * m, g = c.createLinearGradient(x - w * .5, h * .1, x + w * .5, h * .9), a = s.e * (sweep === null ? .34 : .95);
+    [[0, '255,60,170', 0], [.22, '255,80,190', .5], [.38, '255,225,110', .6], [.5, '255,255,255', 1], [.62, '90,240,255', .6], [.78, '150,110,255', .5], [1, '110,90,255', 0]].forEach(function (q) { g.addColorStop(q[0], rgba(q[1], q[2] * a)); });
+    c.fillStyle = g; c.fillRect(0, 0, w, h); c.globalCompositeOperation = 'destination-in';
+    c.drawImage(s.print, 0, 0);
+  }
+  function step(s, dt) {
+    var on = s.a.isConnected && (s.a.matches(':hover') || s.a.matches(':focus-visible'));   // asked every time: a button switched off under the mouse sends no "leave"
+    if (on && !s.on) { s.t = 0; s.due = {}; s.vs = Math.max(s.vs, 5); if (s.full) { put(s, 'ring', { c: s.tint[0], r: 90, w: 4.5, max: .45 }); put(s, 'ring', { c: '255,255,255', r: 60, w: 2, max: .3, front: 1 }); sparks(s, 26, 330); s.show.hi(s); if (s.show.spin) s.turn = -360; } }
+    s.on = on; s.t += dt;
+    if (!on) s.tx = s.ty = 0;
+    var goal = on ? (s.full ? BIG : 1.15) + (s.full && s.show.pulse ? s.show.pulse(s) : 0) : 1;
+    if (s.down && on) goal *= .86;
+    s.vs += ((goal - s.size) * 330 - s.vs * (s.full ? 17 : 34)) * dt; s.size += s.vs * dt;
+    s.e += ((on ? 1 : 0) - s.e) * Math.min(1, dt * 11);
+    s.rx += (s.tx - s.rx) * Math.min(1, dt * 13); s.ry += (s.ty - s.ry) * Math.min(1, dt * 13); s.turn *= Math.pow(.0012, dt);
+    if (!s.full) { s.pic.style.transform = 'scale(' + s.size.toFixed(3) + ')'; return on || Math.abs(s.size - 1) > .004 || Math.abs(s.vs) > .02; }
+    var spins = s.a.classList.contains('is-refreshing'); s.img.style.visibility = spins ? '' : 'hidden'; s.foil.style.visibility = spins ? 'hidden' : '';   // while it works the picture itself turns
+    s.foil.style.transform = 'perspective(420px) translateY(' + (-3 * s.e + Math.sin(s.t * 3) * 1.4 * s.e).toFixed(2) + 'px) rotateX(' + s.rx.toFixed(2) + 'deg) rotateY(' + s.ry.toFixed(2) + 'deg) rotate(' + s.turn.toFixed(1) + 'deg) scale(' + (s.size / BIG).toFixed(4) + ')';
+    s.foil.style.filter = s.e > .03 ? 'drop-shadow(0 0 ' + (4 * s.e).toFixed(1) + 'px ' + rgba(s.tint[0], .9 * s.e) + ') drop-shadow(0 5px 7px rgba(0,0,0,' + (.5 * s.e).toFixed(2) + '))' : '';
+    if (on) s.show.go(s, dt);
+    foil(s);
+    var b = s.a.getBoundingClientRect(), cs = [s.back, s.front].map(function (c) {
+      c.style.left = (b.left + b.width / 2 - R) + 'px'; c.style.top = (b.top + b.height / 2 - R) + 'px';
+      var x = c.getContext('2d'); x.setTransform(c.d, 0, 0, c.d, 0, 0); x.clearRect(0, 0, R * 2, R * 2); x.translate(R, R); return x;
+    });
+    s.foil.style.left = (b.left + b.width / 2 - s.img.offsetWidth * BIG / 2) + 'px'; s.foil.style.top = (b.top + b.height / 2 - s.img.offsetHeight * BIG / 2) + 'px';
+    cs[0].globalCompositeOperation = 'lighter';
+    glow(cs[0], 0, 0, 92 * s.e, s.tint[0], (.42 + .08 * Math.sin(s.t * 9)) * s.e);
+    if (s.show.back && s.e > .02) s.show.back(cs[0], s, s.e);
+    if (s.show.ring && s.e > .02) { s.show.ring(cs[0], s, s.e, false); s.show.ring(cs[1], s, s.e, true); }
+    s.p = s.p.filter(function (p) {
+      if ((p.t += dt) >= p.max) return false;
+      if (p.drag) { p.vx *= Math.pow(.05, dt); p.vy *= Math.pow(.05, dt); }
+      p.vy += (p.g || 0) * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+      PIECE[p.kind](cs[p.front ? 1 : 0], p, 1 - p.t / p.max); return true;
+    });
+    return on || s.p.length || s.e > .01 || Math.abs(s.size - 1) > .004;
+  }
+  function frame(now) {
+    var dt = Math.min((now - last) / 1000, .034); last = now;
+    live = live.filter(function (s) { if (step(s, dt)) return true; stop(s); return false; });
+    raf = live.length ? requestAnimationFrame(frame) : 0;
+  }
+
+  function button(e) { return e.target.closest && e.target.closest('.header__nav-icon-link'); }
+  document.addEventListener('pointerover', function (e) { var a = e.pointerType !== 'touch' && button(e); if (a) start(a); });
+  document.addEventListener('focusin', function (e) { var a = button(e); if (a && a.matches(':focus-visible')) start(a); });
+  document.addEventListener('pointermove', function (e) {
+    if (!live.length || e.pointerType === 'touch') return;
+    var a = button(e); if (!a) return;
+    var s = start(a), b = a.getBoundingClientRect(); if (!s) return;
+    s.ty = ((e.clientX - b.left) / b.width - .5) * 44; s.tx = -((e.clientY - b.top) / b.height - .5) * 40;
+  });
+  document.addEventListener('pointerdown', function (e) { var a = e.pointerType !== 'touch' && !e.button && button(e), s = a && start(a); if (s) { s.down = true; if (s.full) { sparks(s, 34, 460); put(s, 'ring', { c: s.tint[1], r: 105, w: 10, max: .45 }); } } });
+  addEventListener('pointerup', function () { live.forEach(function (s) { s.down = false; }); });
+  addEventListener('pageshow', function (e) { if (e.persisted) { live.forEach(stop); live = []; } });
+})();
+</script>
+
 <!-- 📈 The one full-screen price chart, used by every page (theme.apply() adds it where a page calls cardChart() or bigChart()).
      One finger or the mouse reads a point, two fingers or the wheel zoom and move, ✏ turns line drawing on,
      Gin-chan's head asks Claude, through the scanner on the user's PC (ask_claude.py). Professor Gin-chan (gin_teacher.js) gives the answer beside the chart. -->
@@ -2911,7 +3122,7 @@ async function refreshDashboards() {
 }
 </script>
     </div>
-    <div class="updated">Last checked: <span class="updated__time">5:20 PM</span> on 2026-12-31</div>
+    <div class="updated">Last checked: <span class="updated__time">5:31 PM</span> on 2026-12-31</div>
   </div>
 </header>
 <script>if (window.phoneBar) phoneBar();</script>
@@ -2976,7 +3187,7 @@ async function refreshDashboards() {
           <span class="portfolio__value">¥560,179</span>
           <span class="portfolio__badge profit--down">▼ -¥6,899 (-1.2%)</span>
         </div>
-        <p class="portfolio__sub">Since Dec 30, 5:20 PM: ¥567,078 → ¥560,179</p>
+        <p class="portfolio__sub">Since Dec 30, 5:31 PM: ¥567,078 → ¥560,179</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥567,678</span><span>¥563,928</span><span>¥560,179</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -2992,8 +3203,8 @@ async function refreshDashboards() {
       </defs>
       <line x1="0" y1="163.0" x2="1052" y2="163.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" /><line x1="0" y1="95.0" x2="1052" y2="95.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" /><line x1="0" y1="27.0" x2="1052" y2="27.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" />
       <line x1="0" y1="37.9" x2="1052" y2="37.9" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="5 5" opacity="0.6" />
-      <path d="M 0.0,37.9 C 8.9,37.9 17.7,37.9 26.6,37.9 C 41.6,37.9 56.6,27.0 71.6,27.0 C 86.2,27.0 100.7,27.0 115.3,27.0 C 130.3,27.0 145.4,27.0 160.4,27.0 C 175.1,27.0 189.7,44.6 204.4,45.2 C 219.3,45.7 234.2,46.1 249.1,46.1 C 264.0,46.1 278.8,46.1 293.7,46.1 C 308.6,46.1 323.5,46.1 338.4,46.1 C 353.2,46.1 368.0,46.1 382.8,46.1 C 397.7,46.1 412.5,46.1 427.4,46.1 C 442.3,46.1 457.1,140.3 472.0,140.3 C 486.9,140.3 501.7,140.3 516.6,140.3 C 531.5,140.3 546.4,125.7 561.2,125.7 C 576.1,125.7 591.0,125.7 605.8,125.7 C 620.7,125.7 635.6,125.7 650.4,125.7 C 665.3,125.7 680.2,125.7 695.0,125.7 C 709.9,125.7 724.8,125.8 739.6,125.8 C 754.5,125.8 769.4,125.8 784.4,125.8 C 799.2,125.8 814.1,125.8 828.9,125.8 C 843.8,125.8 858.7,125.8 873.6,125.8 C 888.4,125.8 903.2,125.8 918.1,125.8 C 932.9,125.8 947.8,162.1 962.7,162.1 C 977.2,162.1 991.7,162.1 1006.3,162.1 C 1021.5,162.1 1036.8,162.7 1052.0,163.0 L 1052.0,163.0 L 0.0,163.0 Z" fill="url(#portfolioFillDown_1D)" stroke="none" />
-      <path d="M 0.0,37.9 C 8.9,37.9 17.7,37.9 26.6,37.9 C 41.6,37.9 56.6,27.0 71.6,27.0 C 86.2,27.0 100.7,27.0 115.3,27.0 C 130.3,27.0 145.4,27.0 160.4,27.0 C 175.1,27.0 189.7,44.6 204.4,45.2 C 219.3,45.7 234.2,46.1 249.1,46.1 C 264.0,46.1 278.8,46.1 293.7,46.1 C 308.6,46.1 323.5,46.1 338.4,46.1 C 353.2,46.1 368.0,46.1 382.8,46.1 C 397.7,46.1 412.5,46.1 427.4,46.1 C 442.3,46.1 457.1,140.3 472.0,140.3 C 486.9,140.3 501.7,140.3 516.6,140.3 C 531.5,140.3 546.4,125.7 561.2,125.7 C 576.1,125.7 591.0,125.7 605.8,125.7 C 620.7,125.7 635.6,125.7 650.4,125.7 C 665.3,125.7 680.2,125.7 695.0,125.7 C 709.9,125.7 724.8,125.8 739.6,125.8 C 754.5,125.8 769.4,125.8 784.4,125.8 C 799.2,125.8 814.1,125.8 828.9,125.8 C 843.8,125.8 858.7,125.8 873.6,125.8 C 888.4,125.8 903.2,125.8 918.1,125.8 C 932.9,125.8 947.8,162.1 962.7,162.1 C 977.2,162.1 991.7,162.1 1006.3,162.1 C 1021.5,162.1 1036.8,162.7 1052.0,163.0" fill="none" stroke="var(--t-down,#f87171)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M 0.0,37.9 C 6.0,37.9 12.0,37.9 18.0,37.9 C 33.1,37.9 48.3,27.0 63.4,27.0 C 78.1,27.0 92.7,27.0 107.4,27.0 C 122.6,27.0 137.7,27.0 152.9,27.0 C 167.7,27.0 182.5,44.6 197.3,45.2 C 212.3,45.7 227.4,46.1 242.4,46.1 C 257.4,46.1 272.3,46.1 287.3,46.1 C 302.4,46.1 317.4,46.1 332.5,46.1 C 347.4,46.1 362.3,46.1 377.2,46.1 C 392.2,46.1 407.2,46.1 422.2,46.1 C 437.1,46.1 452.1,140.3 467.1,140.3 C 482.1,140.3 497.1,140.3 512.1,140.3 C 527.1,140.3 542.1,125.7 557.1,125.7 C 572.1,125.7 587.1,125.7 602.1,125.7 C 617.1,125.7 632.1,125.7 647.1,125.7 C 662.1,125.7 677.1,125.7 692.1,125.7 C 707.0,125.7 722.0,125.8 737.0,125.8 C 752.0,125.8 767.1,125.8 782.1,125.8 C 797.1,125.8 812.1,125.8 827.0,125.8 C 842.0,125.8 857.0,125.8 872.1,125.8 C 887.0,125.8 902.0,125.8 916.9,125.8 C 931.9,125.8 946.9,162.1 961.9,162.1 C 976.6,162.1 991.2,162.1 1005.9,162.1 C 1021.2,162.1 1036.6,162.7 1052.0,163.0 L 1052.0,163.0 L 0.0,163.0 Z" fill="url(#portfolioFillDown_1D)" stroke="none" />
+      <path d="M 0.0,37.9 C 6.0,37.9 12.0,37.9 18.0,37.9 C 33.1,37.9 48.3,27.0 63.4,27.0 C 78.1,27.0 92.7,27.0 107.4,27.0 C 122.6,27.0 137.7,27.0 152.9,27.0 C 167.7,27.0 182.5,44.6 197.3,45.2 C 212.3,45.7 227.4,46.1 242.4,46.1 C 257.4,46.1 272.3,46.1 287.3,46.1 C 302.4,46.1 317.4,46.1 332.5,46.1 C 347.4,46.1 362.3,46.1 377.2,46.1 C 392.2,46.1 407.2,46.1 422.2,46.1 C 437.1,46.1 452.1,140.3 467.1,140.3 C 482.1,140.3 497.1,140.3 512.1,140.3 C 527.1,140.3 542.1,125.7 557.1,125.7 C 572.1,125.7 587.1,125.7 602.1,125.7 C 617.1,125.7 632.1,125.7 647.1,125.7 C 662.1,125.7 677.1,125.7 692.1,125.7 C 707.0,125.7 722.0,125.8 737.0,125.8 C 752.0,125.8 767.1,125.8 782.1,125.8 C 797.1,125.8 812.1,125.8 827.0,125.8 C 842.0,125.8 857.0,125.8 872.1,125.8 C 887.0,125.8 902.0,125.8 916.9,125.8 C 931.9,125.8 946.9,162.1 961.9,162.1 C 976.6,162.1 991.2,162.1 1005.9,162.1 C 1021.2,162.1 1036.6,162.7 1052.0,163.0" fill="none" stroke="var(--t-down,#f87171)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
     </svg><span class="portfolio__chart-dot portfolio__chart-dot--down" style="left:100.00%; top:85.79%;"></span></div>
       </div>
       <div class="portfolio__chart-xlabels"><span>5 PM</span><span>11 PM</span><span>5 AM</span><span>11 AM</span><span>4 PM</span></div></div>
@@ -3003,7 +3214,7 @@ async function refreshDashboards() {
           <span class="portfolio__value">¥560,179</span>
           <span class="portfolio__badge profit--up">▲ +¥130,742 (+30.4%)</span>
         </div>
-        <p class="portfolio__sub">Since Dec 24, 5:20 PM: ¥429,437 → ¥560,179</p>
+        <p class="portfolio__sub">Since Dec 24, 5:31 PM: ¥429,437 → ¥560,179</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥575,309</span><span>¥484,960</span><span>¥394,610</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -3019,8 +3230,8 @@ async function refreshDashboards() {
       </defs>
       <line x1="0" y1="163.0" x2="1052" y2="163.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" /><line x1="0" y1="95.0" x2="1052" y2="95.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" /><line x1="0" y1="27.0" x2="1052" y2="27.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" />
       <line x1="0" y1="136.8" x2="1052" y2="136.8" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="5 5" opacity="0.6" />
-      <path d="M 0.0,136.8 C 7.4,136.8 14.9,136.8 22.3,136.8 C 30.7,136.8 39.2,162.5 47.6,162.5 C 55.9,162.5 64.3,162.5 72.7,162.5 C 81.0,162.5 89.4,162.5 97.8,162.5 C 106.2,162.5 114.5,162.6 122.9,162.6 C 131.3,162.6 139.7,162.9 148.0,162.9 C 156.4,163.0 164.8,163.0 173.1,163.0 C 181.5,163.0 189.9,163.0 198.2,163.0 C 206.6,163.0 215.0,163.0 223.4,163.0 C 231.8,163.0 240.2,163.0 248.5,163.0 C 256.9,163.0 265.3,162.9 273.6,162.9 C 282.0,162.9 290.4,162.9 298.8,162.9 C 307.1,162.9 315.5,149.7 323.9,149.7 C 332.2,149.6 340.6,149.6 349.0,149.6 C 357.4,149.6 365.7,149.6 374.1,149.6 C 382.5,149.6 390.8,158.4 399.2,158.4 C 407.6,158.4 415.9,158.4 424.3,158.4 C 432.7,158.4 441.1,158.3 449.4,158.3 C 457.8,158.3 466.2,158.3 474.5,158.3 C 482.9,158.3 491.3,158.7 499.7,158.7 C 508.0,158.7 516.4,158.7 524.7,158.7 C 533.1,158.7 541.5,158.7 549.9,158.7 C 558.2,158.7 566.6,158.7 575.0,158.7 C 583.3,158.7 591.7,158.7 600.1,158.7 C 608.5,158.7 616.8,158.4 625.2,158.4 C 633.6,158.4 641.9,158.4 650.3,158.4 C 658.7,158.4 667.0,158.4 675.4,158.4 C 683.8,158.4 692.1,158.4 700.5,158.4 C 708.9,158.4 717.3,158.4 725.6,158.4 C 734.0,158.4 742.4,158.4 750.7,158.3 C 759.1,158.3 767.5,157.9 775.9,157.9 C 784.2,157.9 792.6,158.3 801.0,158.3 C 809.4,158.3 817.8,27.0 826.2,27.0 C 834.6,27.0 843.0,27.0 851.3,27.0 C 859.7,27.0 868.1,27.0 876.5,27.0 C 884.8,27.0 893.2,33.2 901.6,33.2 C 909.9,33.2 918.2,32.7 926.5,32.7 C 934.9,32.7 943.2,33.1 951.6,33.5 C 959.9,34.0 968.3,37.4 976.7,37.4 C 985.0,37.4 993.4,36.8 1001.8,36.8 C 1010.1,36.8 1018.5,36.8 1026.9,36.8 C 1035.3,36.8 1043.6,37.9 1052.0,38.4 L 1052.0,163.0 L 0.0,163.0 Z" fill="url(#portfolioFillUp_1W)" stroke="none" />
-      <path d="M 0.0,136.8 C 7.4,136.8 14.9,136.8 22.3,136.8 C 30.7,136.8 39.2,162.5 47.6,162.5 C 55.9,162.5 64.3,162.5 72.7,162.5 C 81.0,162.5 89.4,162.5 97.8,162.5 C 106.2,162.5 114.5,162.6 122.9,162.6 C 131.3,162.6 139.7,162.9 148.0,162.9 C 156.4,163.0 164.8,163.0 173.1,163.0 C 181.5,163.0 189.9,163.0 198.2,163.0 C 206.6,163.0 215.0,163.0 223.4,163.0 C 231.8,163.0 240.2,163.0 248.5,163.0 C 256.9,163.0 265.3,162.9 273.6,162.9 C 282.0,162.9 290.4,162.9 298.8,162.9 C 307.1,162.9 315.5,149.7 323.9,149.7 C 332.2,149.6 340.6,149.6 349.0,149.6 C 357.4,149.6 365.7,149.6 374.1,149.6 C 382.5,149.6 390.8,158.4 399.2,158.4 C 407.6,158.4 415.9,158.4 424.3,158.4 C 432.7,158.4 441.1,158.3 449.4,158.3 C 457.8,158.3 466.2,158.3 474.5,158.3 C 482.9,158.3 491.3,158.7 499.7,158.7 C 508.0,158.7 516.4,158.7 524.7,158.7 C 533.1,158.7 541.5,158.7 549.9,158.7 C 558.2,158.7 566.6,158.7 575.0,158.7 C 583.3,158.7 591.7,158.7 600.1,158.7 C 608.5,158.7 616.8,158.4 625.2,158.4 C 633.6,158.4 641.9,158.4 650.3,158.4 C 658.7,158.4 667.0,158.4 675.4,158.4 C 683.8,158.4 692.1,158.4 700.5,158.4 C 708.9,158.4 717.3,158.4 725.6,158.4 C 734.0,158.4 742.4,158.4 750.7,158.3 C 759.1,158.3 767.5,157.9 775.9,157.9 C 784.2,157.9 792.6,158.3 801.0,158.3 C 809.4,158.3 817.8,27.0 826.2,27.0 C 834.6,27.0 843.0,27.0 851.3,27.0 C 859.7,27.0 868.1,27.0 876.5,27.0 C 884.8,27.0 893.2,33.2 901.6,33.2 C 909.9,33.2 918.2,32.7 926.5,32.7 C 934.9,32.7 943.2,33.1 951.6,33.5 C 959.9,34.0 968.3,37.4 976.7,37.4 C 985.0,37.4 993.4,36.8 1001.8,36.8 C 1010.1,36.8 1018.5,36.8 1026.9,36.8 C 1035.3,36.8 1043.6,37.9 1052.0,38.4" fill="none" stroke="var(--t-up,#34d399)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M 0.0,136.8 C 7.0,136.8 14.1,136.8 21.1,136.8 C 29.5,136.8 38.0,162.5 46.4,162.5 C 54.8,162.5 63.1,162.5 71.5,162.5 C 79.9,162.5 88.3,162.5 96.7,162.5 C 105.0,162.5 113.4,162.6 121.8,162.6 C 130.2,162.6 138.6,162.9 147.0,162.9 C 155.4,163.0 163.7,163.0 172.1,163.0 C 180.5,163.0 188.9,163.0 197.2,163.0 C 205.6,163.0 214.0,163.0 222.4,163.0 C 230.8,163.0 239.2,163.0 247.6,163.0 C 256.0,163.0 264.3,162.9 272.7,162.9 C 281.1,162.9 289.5,162.9 297.9,162.9 C 306.3,162.9 314.6,149.7 323.0,149.7 C 331.4,149.6 339.8,149.6 348.2,149.6 C 356.5,149.6 364.9,149.6 373.3,149.6 C 381.7,149.6 390.1,158.4 398.4,158.4 C 406.8,158.4 415.2,158.4 423.6,158.4 C 432.0,158.4 440.3,158.3 448.7,158.3 C 457.1,158.3 465.5,158.3 473.9,158.3 C 482.3,158.3 490.7,158.7 499.0,158.7 C 507.4,158.7 515.8,158.7 524.1,158.7 C 532.5,158.7 540.9,158.7 549.3,158.7 C 557.6,158.7 566.0,158.7 574.4,158.7 C 582.8,158.7 591.2,158.7 599.6,158.7 C 607.9,158.7 616.3,158.4 624.7,158.4 C 633.1,158.4 641.5,158.4 649.8,158.4 C 658.2,158.4 666.6,158.4 675.0,158.4 C 683.3,158.4 691.7,158.4 700.1,158.4 C 708.5,158.4 716.9,158.4 725.2,158.4 C 733.6,158.4 742.0,158.4 750.4,158.3 C 758.8,158.3 767.2,157.9 775.5,157.9 C 783.9,157.9 792.3,158.3 800.7,158.3 C 809.1,158.3 817.5,27.0 826.0,27.0 C 834.3,27.0 842.7,27.0 851.1,27.0 C 859.5,27.0 867.9,27.0 876.3,27.0 C 884.7,27.0 893.0,33.2 901.4,33.2 C 909.7,33.2 918.0,32.7 926.4,32.7 C 934.7,32.7 943.1,33.1 951.5,33.5 C 959.8,34.0 968.2,37.4 976.6,37.4 C 984.9,37.4 993.3,36.8 1001.7,36.8 C 1010.1,36.8 1018.5,36.8 1026.9,36.8 C 1035.2,36.8 1043.6,37.9 1052.0,38.4 L 1052.0,163.0 L 0.0,163.0 Z" fill="url(#portfolioFillUp_1W)" stroke="none" />
+      <path d="M 0.0,136.8 C 7.0,136.8 14.1,136.8 21.1,136.8 C 29.5,136.8 38.0,162.5 46.4,162.5 C 54.8,162.5 63.1,162.5 71.5,162.5 C 79.9,162.5 88.3,162.5 96.7,162.5 C 105.0,162.5 113.4,162.6 121.8,162.6 C 130.2,162.6 138.6,162.9 147.0,162.9 C 155.4,163.0 163.7,163.0 172.1,163.0 C 180.5,163.0 188.9,163.0 197.2,163.0 C 205.6,163.0 214.0,163.0 222.4,163.0 C 230.8,163.0 239.2,163.0 247.6,163.0 C 256.0,163.0 264.3,162.9 272.7,162.9 C 281.1,162.9 289.5,162.9 297.9,162.9 C 306.3,162.9 314.6,149.7 323.0,149.7 C 331.4,149.6 339.8,149.6 348.2,149.6 C 356.5,149.6 364.9,149.6 373.3,149.6 C 381.7,149.6 390.1,158.4 398.4,158.4 C 406.8,158.4 415.2,158.4 423.6,158.4 C 432.0,158.4 440.3,158.3 448.7,158.3 C 457.1,158.3 465.5,158.3 473.9,158.3 C 482.3,158.3 490.7,158.7 499.0,158.7 C 507.4,158.7 515.8,158.7 524.1,158.7 C 532.5,158.7 540.9,158.7 549.3,158.7 C 557.6,158.7 566.0,158.7 574.4,158.7 C 582.8,158.7 591.2,158.7 599.6,158.7 C 607.9,158.7 616.3,158.4 624.7,158.4 C 633.1,158.4 641.5,158.4 649.8,158.4 C 658.2,158.4 666.6,158.4 675.0,158.4 C 683.3,158.4 691.7,158.4 700.1,158.4 C 708.5,158.4 716.9,158.4 725.2,158.4 C 733.6,158.4 742.0,158.4 750.4,158.3 C 758.8,158.3 767.2,157.9 775.5,157.9 C 783.9,157.9 792.3,158.3 800.7,158.3 C 809.1,158.3 817.5,27.0 826.0,27.0 C 834.3,27.0 842.7,27.0 851.1,27.0 C 859.5,27.0 867.9,27.0 876.3,27.0 C 884.7,27.0 893.0,33.2 901.4,33.2 C 909.7,33.2 918.0,32.7 926.4,32.7 C 934.7,32.7 943.1,33.1 951.5,33.5 C 959.8,34.0 968.2,37.4 976.6,37.4 C 984.9,37.4 993.3,36.8 1001.7,36.8 C 1010.1,36.8 1018.5,36.8 1026.9,36.8 C 1035.2,36.8 1043.6,37.9 1052.0,38.4" fill="none" stroke="var(--t-up,#34d399)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
     </svg><span class="portfolio__chart-dot portfolio__chart-dot--up" style="left:100.00%; top:20.20%;"></span></div>
       </div>
       <div class="portfolio__chart-xlabels"><span>12/24</span><span>12/26</span><span>12/28</span><span>12/29</span><span>12/31</span></div></div>
@@ -3030,7 +3241,7 @@ async function refreshDashboards() {
           <span class="portfolio__value">¥560,179</span>
           <span class="portfolio__badge profit--up">▲ +¥375,343 (+203.1%)</span>
         </div>
-        <p class="portfolio__sub">Since Dec 01, 5:20 PM: ¥184,836 → ¥560,179</p>
+        <p class="portfolio__sub">Since Dec 01, 5:31 PM: ¥184,836 → ¥560,179</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥575,309</span><span>¥343,572</span><span>¥111,836</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -3046,8 +3257,8 @@ async function refreshDashboards() {
       </defs>
       <line x1="0" y1="163.0" x2="1052" y2="163.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" /><line x1="0" y1="95.0" x2="1052" y2="95.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" /><line x1="0" y1="27.0" x2="1052" y2="27.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" />
       <line x1="0" y1="141.6" x2="1052" y2="141.6" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="5 5" opacity="0.6" />
-      <path d="M 0.0,141.6 C 7.6,141.6 15.1,141.6 22.7,141.5 C 34.4,141.5 46.1,141.0 57.8,141.0 C 69.5,141.0 81.2,141.5 92.9,141.5 C 104.6,141.5 116.3,140.9 128.0,140.9 C 139.7,140.9 151.4,161.3 163.1,161.6 C 174.8,161.8 186.5,162.0 198.2,162.0 C 209.8,162.0 221.5,161.9 233.2,161.9 C 244.9,161.9 256.6,161.4 268.3,161.4 C 280.0,161.4 291.7,161.7 303.4,161.7 C 315.1,161.7 326.8,160.3 338.5,160.3 C 350.2,160.3 361.9,160.3 373.6,160.3 C 385.3,160.3 397.0,160.5 408.7,160.8 C 420.4,161.1 432.1,163.0 443.8,163.0 C 455.5,163.0 467.2,162.4 478.9,162.4 C 490.6,162.4 502.2,162.8 513.9,162.8 C 525.6,162.8 537.3,162.6 549.0,162.5 C 560.7,162.4 572.4,162.3 584.1,162.2 C 595.8,162.0 607.5,162.0 619.2,161.7 C 630.9,161.3 642.6,82.5 654.3,82.5 C 666.0,82.5 677.7,82.5 689.4,82.5 C 701.1,82.5 712.8,83.1 724.5,83.1 C 736.2,83.1 747.9,69.7 759.6,69.7 C 771.3,69.7 783.0,69.7 794.7,69.9 C 806.4,70.0 818.1,79.7 829.8,79.8 C 841.5,80.0 853.2,80.0 864.9,80.0 C 876.6,80.0 888.3,78.2 900.0,78.2 C 911.7,78.2 923.4,78.4 935.1,78.4 C 946.8,78.4 958.4,78.3 970.1,78.2 C 981.8,78.1 993.6,27.0 1005.3,27.0 C 1016.9,27.0 1028.6,30.0 1040.3,30.8 C 1044.2,31.1 1048.1,31.2 1052.0,31.4 L 1052.0,163.0 L 0.0,163.0 Z" fill="url(#portfolioFillUp_1M)" stroke="none" />
-      <path d="M 0.0,141.6 C 7.6,141.6 15.1,141.6 22.7,141.5 C 34.4,141.5 46.1,141.0 57.8,141.0 C 69.5,141.0 81.2,141.5 92.9,141.5 C 104.6,141.5 116.3,140.9 128.0,140.9 C 139.7,140.9 151.4,161.3 163.1,161.6 C 174.8,161.8 186.5,162.0 198.2,162.0 C 209.8,162.0 221.5,161.9 233.2,161.9 C 244.9,161.9 256.6,161.4 268.3,161.4 C 280.0,161.4 291.7,161.7 303.4,161.7 C 315.1,161.7 326.8,160.3 338.5,160.3 C 350.2,160.3 361.9,160.3 373.6,160.3 C 385.3,160.3 397.0,160.5 408.7,160.8 C 420.4,161.1 432.1,163.0 443.8,163.0 C 455.5,163.0 467.2,162.4 478.9,162.4 C 490.6,162.4 502.2,162.8 513.9,162.8 C 525.6,162.8 537.3,162.6 549.0,162.5 C 560.7,162.4 572.4,162.3 584.1,162.2 C 595.8,162.0 607.5,162.0 619.2,161.7 C 630.9,161.3 642.6,82.5 654.3,82.5 C 666.0,82.5 677.7,82.5 689.4,82.5 C 701.1,82.5 712.8,83.1 724.5,83.1 C 736.2,83.1 747.9,69.7 759.6,69.7 C 771.3,69.7 783.0,69.7 794.7,69.9 C 806.4,70.0 818.1,79.7 829.8,79.8 C 841.5,80.0 853.2,80.0 864.9,80.0 C 876.6,80.0 888.3,78.2 900.0,78.2 C 911.7,78.2 923.4,78.4 935.1,78.4 C 946.8,78.4 958.4,78.3 970.1,78.2 C 981.8,78.1 993.6,27.0 1005.3,27.0 C 1016.9,27.0 1028.6,30.0 1040.3,30.8 C 1044.2,31.1 1048.1,31.2 1052.0,31.4" fill="none" stroke="var(--t-up,#34d399)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M 0.0,141.6 C 7.5,141.6 15.0,141.6 22.4,141.5 C 34.1,141.5 45.8,141.0 57.5,141.0 C 69.2,141.0 80.9,141.5 92.6,141.5 C 104.3,141.5 116.0,140.9 127.7,140.9 C 139.4,140.9 151.1,161.3 162.8,161.6 C 174.5,161.8 186.2,162.0 197.9,162.0 C 209.6,162.0 221.3,161.9 233.0,161.9 C 244.7,161.9 256.4,161.4 268.1,161.4 C 279.8,161.4 291.5,161.7 303.2,161.7 C 314.9,161.7 326.6,160.3 338.3,160.3 C 350.0,160.3 361.7,160.3 373.4,160.3 C 385.1,160.3 396.8,160.5 408.5,160.8 C 420.2,161.1 431.9,163.0 443.6,163.0 C 455.3,163.0 467.0,162.4 478.7,162.4 C 490.4,162.4 502.1,162.8 513.8,162.8 C 525.5,162.8 537.2,162.6 548.9,162.5 C 560.6,162.4 572.3,162.3 584.0,162.2 C 595.7,162.0 607.4,162.0 619.1,161.7 C 630.8,161.3 642.5,82.5 654.2,82.5 C 665.9,82.5 677.6,82.5 689.3,82.5 C 701.0,82.5 712.7,83.1 724.4,83.1 C 736.1,83.1 747.8,69.7 759.5,69.7 C 771.2,69.7 782.9,69.7 794.6,69.9 C 806.3,70.0 818.0,79.7 829.7,79.8 C 841.4,80.0 853.1,80.0 864.8,80.0 C 876.5,80.0 888.2,78.2 899.9,78.2 C 911.6,78.2 923.3,78.4 935.0,78.4 C 946.7,78.4 958.4,78.3 970.1,78.2 C 981.8,78.1 993.5,27.0 1005.3,27.0 C 1016.9,27.0 1028.6,30.0 1040.3,30.8 C 1044.2,31.1 1048.1,31.2 1052.0,31.4 L 1052.0,163.0 L 0.0,163.0 Z" fill="url(#portfolioFillUp_1M)" stroke="none" />
+      <path d="M 0.0,141.6 C 7.5,141.6 15.0,141.6 22.4,141.5 C 34.1,141.5 45.8,141.0 57.5,141.0 C 69.2,141.0 80.9,141.5 92.6,141.5 C 104.3,141.5 116.0,140.9 127.7,140.9 C 139.4,140.9 151.1,161.3 162.8,161.6 C 174.5,161.8 186.2,162.0 197.9,162.0 C 209.6,162.0 221.3,161.9 233.0,161.9 C 244.7,161.9 256.4,161.4 268.1,161.4 C 279.8,161.4 291.5,161.7 303.2,161.7 C 314.9,161.7 326.6,160.3 338.3,160.3 C 350.0,160.3 361.7,160.3 373.4,160.3 C 385.1,160.3 396.8,160.5 408.5,160.8 C 420.2,161.1 431.9,163.0 443.6,163.0 C 455.3,163.0 467.0,162.4 478.7,162.4 C 490.4,162.4 502.1,162.8 513.8,162.8 C 525.5,162.8 537.2,162.6 548.9,162.5 C 560.6,162.4 572.3,162.3 584.0,162.2 C 595.7,162.0 607.4,162.0 619.1,161.7 C 630.8,161.3 642.5,82.5 654.2,82.5 C 665.9,82.5 677.6,82.5 689.3,82.5 C 701.0,82.5 712.7,83.1 724.4,83.1 C 736.1,83.1 747.8,69.7 759.5,69.7 C 771.2,69.7 782.9,69.7 794.6,69.9 C 806.3,70.0 818.0,79.7 829.7,79.8 C 841.4,80.0 853.1,80.0 864.8,80.0 C 876.5,80.0 888.2,78.2 899.9,78.2 C 911.6,78.2 923.3,78.4 935.0,78.4 C 946.7,78.4 958.4,78.3 970.1,78.2 C 981.8,78.1 993.5,27.0 1005.3,27.0 C 1016.9,27.0 1028.6,30.0 1040.3,30.8 C 1044.2,31.1 1048.1,31.2 1052.0,31.4" fill="none" stroke="var(--t-up,#34d399)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
     </svg><span class="portfolio__chart-dot portfolio__chart-dot--up" style="left:100.00%; top:16.55%;"></span></div>
       </div>
       <div class="portfolio__chart-xlabels"><span>12/1</span><span>12/9</span><span>12/16</span><span>12/24</span><span>12/31</span></div></div>
@@ -3057,7 +3268,7 @@ async function refreshDashboards() {
           <span class="portfolio__value">¥560,179</span>
           <span class="portfolio__badge profit--up">▲ +¥517,229 (+1204.3%)</span>
         </div>
-        <p class="portfolio__sub">Since Oct 02, 5:20 PM: ¥42,950 → ¥560,179</p>
+        <p class="portfolio__sub">Since Oct 02, 5:31 PM: ¥42,950 → ¥560,179</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥562,237</span><span>¥299,324</span><span>¥36,410</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -3073,8 +3284,8 @@ async function refreshDashboards() {
       </defs>
       <line x1="0" y1="163.0" x2="1052" y2="163.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" /><line x1="0" y1="95.0" x2="1052" y2="95.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" /><line x1="0" y1="27.0" x2="1052" y2="27.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" />
       <line x1="0" y1="161.3" x2="1052" y2="161.3" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="5 5" opacity="0.6" />
-      <path d="M 0.0,161.3 C 6.4,161.7 12.8,162.4 19.3,162.4 C 27.0,162.4 34.8,161.3 42.6,161.3 C 50.4,161.3 58.2,162.0 66.0,162.0 C 73.8,162.0 81.6,161.5 89.4,161.5 C 97.2,161.4 105.0,161.4 112.8,161.4 C 120.6,161.4 128.4,161.6 136.2,161.6 C 144.0,161.6 151.8,161.2 159.6,161.2 C 167.3,161.2 175.1,161.3 182.9,161.4 C 190.7,161.6 198.5,162.0 206.3,162.0 C 214.1,162.0 221.9,162.0 229.7,162.0 C 237.5,162.0 245.3,162.0 253.1,161.9 C 260.9,161.9 268.7,161.6 276.5,161.6 C 284.3,161.6 292.0,161.7 299.8,161.7 C 307.6,161.7 315.4,161.2 323.2,161.2 C 331.0,161.2 338.8,161.9 346.6,161.9 C 354.4,161.9 362.2,161.8 370.0,161.7 C 377.8,161.5 385.6,161.0 393.4,161.0 C 401.0,161.0 408.6,161.7 416.3,162.0 C 424.2,162.2 432.2,162.6 440.1,162.6 C 447.9,162.6 455.7,161.5 463.5,161.5 C 471.3,161.5 479.1,161.7 486.9,161.8 C 494.7,161.8 502.5,161.8 510.3,161.9 C 518.1,162.0 525.9,162.3 533.7,162.4 C 541.5,162.4 549.3,162.4 557.0,162.5 C 564.8,162.6 572.6,163.0 580.4,163.0 C 588.2,163.0 596.0,142.2 603.8,142.2 C 611.6,142.2 619.4,142.4 627.2,142.4 C 635.0,142.4 642.8,142.4 650.6,142.4 C 658.4,142.4 666.2,142.7 674.0,142.7 C 681.8,142.7 689.6,125.1 697.3,124.7 C 705.1,124.3 712.9,124.1 720.7,124.1 C 728.5,124.1 736.3,124.0 744.1,124.0 C 751.9,124.0 759.7,142.6 767.5,142.6 C 775.3,142.6 783.1,142.3 790.9,142.1 C 798.7,141.9 806.5,141.1 814.3,141.1 C 822.1,141.1 829.9,141.3 837.6,141.6 C 845.4,141.8 853.2,142.9 861.0,142.9 C 868.8,143.0 876.6,143.0 884.4,143.0 C 892.2,143.0 900.0,142.8 907.8,142.3 C 915.6,141.8 923.4,79.1 931.2,72.6 C 939.0,66.1 946.8,61.2 954.6,61.2 C 962.4,61.2 970.2,70.2 978.0,70.2 C 985.7,70.2 993.5,68.8 1001.3,68.8 C 1009.1,68.8 1016.9,68.8 1024.7,68.8 C 1032.5,68.8 1040.3,27.0 1048.1,27.0 C 1049.4,27.0 1050.7,27.4 1052.0,27.5 L 1052.0,163.0 L 0.0,163.0 Z" fill="url(#portfolioFillUp_3M)" stroke="none" />
-      <path d="M 0.0,161.3 C 6.4,161.7 12.8,162.4 19.3,162.4 C 27.0,162.4 34.8,161.3 42.6,161.3 C 50.4,161.3 58.2,162.0 66.0,162.0 C 73.8,162.0 81.6,161.5 89.4,161.5 C 97.2,161.4 105.0,161.4 112.8,161.4 C 120.6,161.4 128.4,161.6 136.2,161.6 C 144.0,161.6 151.8,161.2 159.6,161.2 C 167.3,161.2 175.1,161.3 182.9,161.4 C 190.7,161.6 198.5,162.0 206.3,162.0 C 214.1,162.0 221.9,162.0 229.7,162.0 C 237.5,162.0 245.3,162.0 253.1,161.9 C 260.9,161.9 268.7,161.6 276.5,161.6 C 284.3,161.6 292.0,161.7 299.8,161.7 C 307.6,161.7 315.4,161.2 323.2,161.2 C 331.0,161.2 338.8,161.9 346.6,161.9 C 354.4,161.9 362.2,161.8 370.0,161.7 C 377.8,161.5 385.6,161.0 393.4,161.0 C 401.0,161.0 408.6,161.7 416.3,162.0 C 424.2,162.2 432.2,162.6 440.1,162.6 C 447.9,162.6 455.7,161.5 463.5,161.5 C 471.3,161.5 479.1,161.7 486.9,161.8 C 494.7,161.8 502.5,161.8 510.3,161.9 C 518.1,162.0 525.9,162.3 533.7,162.4 C 541.5,162.4 549.3,162.4 557.0,162.5 C 564.8,162.6 572.6,163.0 580.4,163.0 C 588.2,163.0 596.0,142.2 603.8,142.2 C 611.6,142.2 619.4,142.4 627.2,142.4 C 635.0,142.4 642.8,142.4 650.6,142.4 C 658.4,142.4 666.2,142.7 674.0,142.7 C 681.8,142.7 689.6,125.1 697.3,124.7 C 705.1,124.3 712.9,124.1 720.7,124.1 C 728.5,124.1 736.3,124.0 744.1,124.0 C 751.9,124.0 759.7,142.6 767.5,142.6 C 775.3,142.6 783.1,142.3 790.9,142.1 C 798.7,141.9 806.5,141.1 814.3,141.1 C 822.1,141.1 829.9,141.3 837.6,141.6 C 845.4,141.8 853.2,142.9 861.0,142.9 C 868.8,143.0 876.6,143.0 884.4,143.0 C 892.2,143.0 900.0,142.8 907.8,142.3 C 915.6,141.8 923.4,79.1 931.2,72.6 C 939.0,66.1 946.8,61.2 954.6,61.2 C 962.4,61.2 970.2,70.2 978.0,70.2 C 985.7,70.2 993.5,68.8 1001.3,68.8 C 1009.1,68.8 1016.9,68.8 1024.7,68.8 C 1032.5,68.8 1040.3,27.0 1048.1,27.0 C 1049.4,27.0 1050.7,27.4 1052.0,27.5" fill="none" stroke="var(--t-up,#34d399)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M 0.0,161.3 C 6.4,161.7 12.8,162.4 19.2,162.4 C 27.0,162.4 34.7,161.3 42.5,161.3 C 50.3,161.3 58.1,162.0 65.9,162.0 C 73.7,162.0 81.5,161.5 89.3,161.5 C 97.1,161.4 104.9,161.4 112.7,161.4 C 120.5,161.4 128.3,161.6 136.1,161.6 C 143.9,161.6 151.7,161.2 159.5,161.2 C 167.3,161.2 175.1,161.3 182.8,161.4 C 190.6,161.6 198.4,162.0 206.2,162.0 C 214.0,162.0 221.8,162.0 229.6,162.0 C 237.4,162.0 245.2,162.0 253.0,161.9 C 260.8,161.9 268.6,161.6 276.4,161.6 C 284.2,161.6 292.0,161.7 299.8,161.7 C 307.6,161.7 315.4,161.2 323.2,161.2 C 331.0,161.2 338.7,161.9 346.5,161.9 C 354.3,161.9 362.1,161.8 369.9,161.7 C 377.7,161.5 385.5,161.0 393.3,161.0 C 400.9,161.0 408.6,161.7 416.2,162.0 C 424.2,162.2 432.1,162.6 440.1,162.6 C 447.9,162.6 455.7,161.5 463.5,161.5 C 471.3,161.5 479.1,161.7 486.8,161.8 C 494.6,161.8 502.4,161.8 510.2,161.9 C 518.0,162.0 525.8,162.3 533.6,162.4 C 541.4,162.4 549.2,162.4 557.0,162.5 C 564.8,162.6 572.6,163.0 580.4,163.0 C 588.2,163.0 596.0,142.2 603.8,142.2 C 611.6,142.2 619.4,142.4 627.2,142.4 C 635.0,142.4 642.8,142.4 650.5,142.4 C 658.3,142.4 666.1,142.7 673.9,142.7 C 681.7,142.7 689.5,125.1 697.3,124.7 C 705.1,124.3 712.9,124.1 720.7,124.1 C 728.5,124.1 736.3,124.0 744.1,124.0 C 751.9,124.0 759.7,142.6 767.5,142.6 C 775.3,142.6 783.1,142.3 790.9,142.1 C 798.6,141.9 806.4,141.1 814.2,141.1 C 822.0,141.1 829.8,141.3 837.6,141.6 C 845.4,141.8 853.2,142.9 861.0,142.9 C 868.8,143.0 876.6,143.0 884.4,143.0 C 892.2,143.0 900.0,142.8 907.8,142.3 C 915.6,141.8 923.4,79.1 931.2,72.6 C 939.0,66.1 946.8,61.2 954.5,61.2 C 962.3,61.2 970.1,70.2 977.9,70.2 C 985.7,70.2 993.5,68.8 1001.3,68.8 C 1009.1,68.8 1016.9,68.8 1024.7,68.8 C 1032.5,68.8 1040.3,27.0 1048.1,27.0 C 1049.4,27.0 1050.7,27.4 1052.0,27.5 L 1052.0,163.0 L 0.0,163.0 Z" fill="url(#portfolioFillUp_3M)" stroke="none" />
+      <path d="M 0.0,161.3 C 6.4,161.7 12.8,162.4 19.2,162.4 C 27.0,162.4 34.7,161.3 42.5,161.3 C 50.3,161.3 58.1,162.0 65.9,162.0 C 73.7,162.0 81.5,161.5 89.3,161.5 C 97.1,161.4 104.9,161.4 112.7,161.4 C 120.5,161.4 128.3,161.6 136.1,161.6 C 143.9,161.6 151.7,161.2 159.5,161.2 C 167.3,161.2 175.1,161.3 182.8,161.4 C 190.6,161.6 198.4,162.0 206.2,162.0 C 214.0,162.0 221.8,162.0 229.6,162.0 C 237.4,162.0 245.2,162.0 253.0,161.9 C 260.8,161.9 268.6,161.6 276.4,161.6 C 284.2,161.6 292.0,161.7 299.8,161.7 C 307.6,161.7 315.4,161.2 323.2,161.2 C 331.0,161.2 338.7,161.9 346.5,161.9 C 354.3,161.9 362.1,161.8 369.9,161.7 C 377.7,161.5 385.5,161.0 393.3,161.0 C 400.9,161.0 408.6,161.7 416.2,162.0 C 424.2,162.2 432.1,162.6 440.1,162.6 C 447.9,162.6 455.7,161.5 463.5,161.5 C 471.3,161.5 479.1,161.7 486.8,161.8 C 494.6,161.8 502.4,161.8 510.2,161.9 C 518.0,162.0 525.8,162.3 533.6,162.4 C 541.4,162.4 549.2,162.4 557.0,162.5 C 564.8,162.6 572.6,163.0 580.4,163.0 C 588.2,163.0 596.0,142.2 603.8,142.2 C 611.6,142.2 619.4,142.4 627.2,142.4 C 635.0,142.4 642.8,142.4 650.5,142.4 C 658.3,142.4 666.1,142.7 673.9,142.7 C 681.7,142.7 689.5,125.1 697.3,124.7 C 705.1,124.3 712.9,124.1 720.7,124.1 C 728.5,124.1 736.3,124.0 744.1,124.0 C 751.9,124.0 759.7,142.6 767.5,142.6 C 775.3,142.6 783.1,142.3 790.9,142.1 C 798.6,141.9 806.4,141.1 814.2,141.1 C 822.0,141.1 829.8,141.3 837.6,141.6 C 845.4,141.8 853.2,142.9 861.0,142.9 C 868.8,143.0 876.6,143.0 884.4,143.0 C 892.2,143.0 900.0,142.8 907.8,142.3 C 915.6,141.8 923.4,79.1 931.2,72.6 C 939.0,66.1 946.8,61.2 954.5,61.2 C 962.3,61.2 970.1,70.2 977.9,70.2 C 985.7,70.2 993.5,68.8 1001.3,68.8 C 1009.1,68.8 1016.9,68.8 1024.7,68.8 C 1032.5,68.8 1040.3,27.0 1048.1,27.0 C 1049.4,27.0 1050.7,27.4 1052.0,27.5" fill="none" stroke="var(--t-up,#34d399)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
     </svg><span class="portfolio__chart-dot portfolio__chart-dot--up" style="left:100.00%; top:14.49%;"></span></div>
       </div>
       <div class="portfolio__chart-xlabels"><span>10/2</span><span>10/25</span><span>11/16</span><span>12/9</span><span>12/31</span></div></div>

@@ -1176,6 +1176,7 @@ window.ginFx = (function () {
   .bc__pick { display: grid; gap: 8px; margin-top: 4px; } .bc__pick .bc__set { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 4px; } .bc__pick .bc__btn { padding: 9px 6px; font-size: 13px; }
   .bc__q { display: block; width: 100%; padding: 11px 14px; border: 1px solid var(--surface-border); border-radius: 12px; background: var(--bg); color: var(--text); font: 600 14px/1.35 'Inter', sans-serif; text-align: left; cursor: pointer; touch-action: manipulation; }
   .bc__q small { display: block; margin-top: 2px; font-weight: 400; font-size: 12.5px; color: var(--text-muted); } .bc__q small b { white-space: nowrap; } .bc__q:disabled { opacity: .6; cursor: default; } @media (hover: hover) { .bc__q:not(:disabled):hover { border-color: var(--foil-teal); } }
+  .bc__join { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; } .bc__join input { flex: 1 1 180px; min-width: 0; padding: 10px 12px; font: 16px 'Inter', sans-serif; color: var(--text); background: var(--bg); border: 1px solid var(--surface-border); border-radius: 10px; } .bc__join .bc__btn { padding: 9px 16px; font-size: 13px; color: var(--text); } .bc__join p { flex: 1 0 100%; margin: 0; font-size: 13px; }
   .bc__offer { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 2px 0 8px; font-size: 13px; } .bc__offer[hidden], .bc__acts[hidden] { display: none; } .bc__offer span { flex: 1 1 auto; } .bc__offer .bc__btn { padding: 8px 13px; font-size: 12.5px; color: var(--text); }
   .bc__acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; } .bc__acts .bc__btn { padding: 9px 14px; font-size: 12.5px; color: var(--text); }
   .bc-told { position: fixed; z-index: 1001; bottom: 90px; background: var(--surface); color: var(--text); font-family: 'Inter', sans-serif; }
@@ -1555,6 +1556,17 @@ window.ginFx = (function () {
     function under(e, s, gain) { var m = document.createElement('small'); m.textContent = s; if (gain !== undefined) { var g = document.createElement('b'); g.className = gain < 0 ? 'bc__down' : 'bc__up'; g.textContent = (gain < 0 ? '−' : '+') + yen(Math.abs(gain)); m.appendChild(g); m.appendChild(document.createTextNode(' after the fee')); } e.appendChild(m); }
     var qs = el.querySelectorAll('.bc__q'); under(qs[0], 'The trend, key prices and what to watch'); if (own) { if (own.none) { qs[1].disabled = true; under(qs[1], T.paid.all ? 'No bought prices are saved here' : 'No bought price is saved for this one'); } else under(qs[1], own.text + ' · ', own.gain); }
   }
+  function connect(el) {      // saves the PC's address right where it is needed: each browser and home-screen app keeps its own
+    var f = document.createElement('form'), i = document.createElement('input'), b = document.createElement('button'), m = document.createElement('p'); f.className = 'bc__join'; f.noValidate = true;
+    i.type = 'url'; i.placeholder = 'https://….ts.net'; i.autocomplete = 'off'; i.setAttribute('autocapitalize', 'off'); i.spellcheck = false; i.setAttribute('aria-label', "Your card scanner's address"); b.className = 'bc__btn'; b.textContent = 'Connect'; m.setAttribute('role', 'status');
+    f.onsubmit = function (e) {
+      e.preventDefault(); var g = /(?:^|\/\/|\s)([a-z0-9-]+\.[a-z0-9-]+\.ts\.net)(?![a-z0-9.-])/i.exec(i.value.trim()), me = asked; if (!g) { m.textContent = "That isn't the scanner's address. It ends in .ts.net or .ts.net/connect."; return; }
+      var to = 'https://' + g[1].toLowerCase(); b.disabled = true; m.textContent = 'Connecting… If the phone asks about devices on your network, choose Allow.';
+      fetch(to + '/api/ask?id=hello', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; pc = to; if (kept('askPc', to) !== to) say("Connected for now, but this browser doesn't keep it."); else if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {}); if (me === asked) choose(); })
+        .catch(function () { b.disabled = false; m.textContent = "Your PC didn't answer. Check the address, that your PC is on and that Tailscale is on in this phone."; });
+    };
+    f.appendChild(i); f.appendChild(b); f.appendChild(m); el.appendChild(f);
+  }
   function ask(again, a1, s1) {
     if (a1) { about = a1; short = s1; } if (about === 'paid' && !(owned() || {}).text) about = 'chart';
     var me = ++asked, most = 150, q = question(most, about, short), have = 0, missed = 0, T = tab(), el = $('bcAnsText');
@@ -1565,11 +1577,11 @@ window.ginFx = (function () {
     say(''); $('bcAns').hidden = false; $('bcAsk').setAttribute('aria-pressed', 'true'); el.scrollTop = 0;
     if (el.contains(document.activeElement)) el.focus({ preventScroll: true });      // the button just pressed goes away: keep Esc working
     function wait(s) { write(s); mood('look'); $('bcBub').firstChild.className = 'bc__wait'; el.setAttribute('aria-busy', 'true'); }
-    function stop(s, retry) {      // what went wrong, and what they can do
-      el.setAttribute('aria-busy', 'false'); write(s); mood('sorry'); var acts = document.createElement('div'); acts.className = 'bc__acts'; $('bcRest').appendChild(acts);
+    function stop(s, retry, join) {      // what went wrong, and what they can do
+      el.setAttribute('aria-busy', 'false'); write(s); mood('sorry'); if (join) connect($('bcRest')); var acts = document.createElement('div'); acts.className = 'bc__acts'; $('bcRest').appendChild(acts);
       [retry && ['Try again', function () { ask(true); }], ['Use the Claude app instead', function () { handOff(q); }]].forEach(function (x) { if (!x) return; var e = document.createElement('button'); e.type = 'button'; e.className = 'bc__btn'; e.textContent = x[0]; e.onclick = x[1]; acts.appendChild(e); });
     }
-    if (!pc) return stop("I'm not connected to this phone yet.\n## Connect this phone once\nI answer through your PC. On this phone, open your card scanner's address with **/connect** at the end, in the browser you use for your cards. It says **Gin-chan is connected** when it worked. After that, one tap is enough.");
+    if (!pc) return stop("I'm not connected to this phone yet.\n## Connect this phone once\nI answer through your PC. Paste your card scanner's address here once. It is saved in this app only, so another browser on this phone needs it too.", false, true);
     function lost() {
       stop(touch ? "Your PC didn't answer. It has to be on, and **Tailscale** has to be on in this phone. If the phone asked whether this site may connect to devices on your network, that has to be allowed." : "The scanner program on this PC didn't answer. It starts by itself when you sign in to Windows.", true);
     }
@@ -1610,9 +1622,9 @@ window.ginFx = (function () {
   $('bcBands').onclick = function () { o.bands = !o.bands; if (o.onBands) o.onBands(o.bands); draw(); };
   box.addEventListener('click', function (e) { if (e.target === box) close(); });
   box.addEventListener('keydown', function (e) {
-    var d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; e.stopPropagation();
+    var d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; e.stopPropagation(); if (e.target.tagName === 'INPUT' && e.key !== 'Escape' && e.key !== 'Tab') return;
     if (e.key === 'Escape') { if (from || pen) setPen(!!from && pen); else if (!$('bcAns').hidden) closeAnswer(); else close(); } else if (d) { e.preventDefault(); step(d); } else if (e.key === '+' || e.key === '-') zoomBy(e.key === '+' ? .625 : 1.6);
-    else if (e.key === 'Tab') { var all = Array.prototype.filter.call(box.querySelectorAll('button, a'), function (q) { return q.offsetParent; }), end = all[all.length - 1]; if (e.shiftKey ? document.activeElement === all[0] : document.activeElement === end) { e.preventDefault(); (e.shiftKey ? end : all[0]).focus(); } }
+    else if (e.key === 'Tab') { var all = Array.prototype.filter.call(box.querySelectorAll('button, a, input'), function (q) { return q.offsetParent; }), end = all[all.length - 1]; if (e.shiftKey ? document.activeElement === all[0] : document.activeElement === end) { e.preventDefault(); (e.shiftKey ? end : all[0]).focus(); } }
   });
   if (window.ResizeObserver) new ResizeObserver(function () { if (o) paint(); }).observe(plot);
   window.bigChart = function (opts) {
@@ -1951,7 +1963,7 @@ async function refreshDashboards() {
 }
 </script>
     </div>
-    <div class="updated">Last checked: <span class="updated__time">6:25 PM</span> on 2026-12-31</div>
+    <div class="updated">Last checked: <span class="updated__time">6:36 PM</span> on 2026-12-31</div>
     <a class="edit-link local-only" href="http://127.0.0.1:8971/watch" target="_blank" rel="noopener">✎ Edit watchlist cards &amp; settings</a>
   </div>
 </header>

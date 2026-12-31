@@ -1611,8 +1611,8 @@ window.ginFx = (function () {
       var list = d.chats.filter(function (c) { return tab().card ? c.card === tab().card : !c.card && c.title === o.title; }), el = document.createElement('div'); el.className = 'bc__chats';      // only this chart's (user, 2027-01-01)
       write(list.length ? 'Here are our earlier chats about this chart. Opening one is free.' : "We haven't talked about this chart yet. Pick a report and I'll explain it."); mood('idle'); $('bcRest').appendChild(el); if (!list.length) choices();
       list.forEach(function (c) {
-        var e = document.createElement('button'), t = document.createElement('b'), s = document.createElement('small'); e.type = 'button'; e.className = 'bc__chat'; t.textContent = c.sub || 'Report';
-        s.textContent = 'asked ' + when(c.at) + (c.n ? ' · ' + c.n + (c.n > 1 ? ' follow-ups' : ' follow-up') : '');
+        var e = document.createElement('button'), t = document.createElement('b'), s = document.createElement('small'); e.type = 'button'; e.className = 'bc__chat'; t.textContent = c.kind + ' · ' + when(c.at);      // the chart's period last: it says little by itself (user, 2027-01-01)
+        s.textContent = [c.n && c.n + (c.n > 1 ? ' follow-ups' : ' follow-up'), c.sub && 'Chart: ' + c.sub.replace('Bought price · ', '')].filter(Boolean).join(' · ');
         e.appendChild(t); e.appendChild(document.createTextNode(c.last)); e.appendChild(s); e.onclick = function () { openChat(c.id); }; el.appendChild(e);
       });
     }).catch(function () { if (me === asked) noPc(); });
@@ -2113,7 +2113,7 @@ async function refreshDashboards() {
 }
 </script>
     </div>
-    <div class="updated">Last checked: <span class="updated__time">1:39 AM</span> on 2027-01-01</div>
+    <div class="updated">Last checked: <span class="updated__time">1:45 AM</span> on 2027-01-01</div>
     <a class="edit-link local-only" href="http://127.0.0.1:8971/watch" target="_blank" rel="noopener">✎ Edit watchlist cards &amp; settings</a>
   </div>
 </header>

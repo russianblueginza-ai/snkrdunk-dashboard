@@ -610,7 +610,7 @@
 </script>
 
 <style>
-  /* ⚙ Settings: 🎨 Theme (theme_menu.html) and 📱 Phone notifications (notify_rules.py). Fixed colours, like the theme menu */
+  /* ⚙ Settings: 🎨 Theme (theme_menu.html), ✨ Button effects (nav_fx.html, PC only) and 📱 Phone notifications (notify_rules.py). Fixed colours, like the theme menu */
   #stPanel { position: fixed; z-index: 10001; top: 0; right: 0; bottom: 0; width: 330px; overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; padding: 0 14px 20px; color-scheme: dark;
     background: #171922; border-left: 1px solid #343848; box-shadow: -12px 0 32px rgba(0,0,0,.4); color: #eceef5; font: 13px/1.4 Inter, system-ui, sans-serif; text-align: left; }
   #stPanel.wide { width: 400px; } #stPanel * { box-sizing: border-box; }
@@ -640,6 +640,9 @@
   #stPanel .st-chips .on { border-color: #8ab4ff; background: #26324d; } #stPanel .st-icons button { font-size: 15px; padding: 3px 6px; }
   #stPanel .st-prev { margin: 10px 0; padding: 9px 11px; border-radius: 10px; background: #252836; overflow-wrap: anywhere; } #stPanel .st-prev b { display: block; } #stPanel .st-prev div { white-space: pre-line; color: #cfd3e2; font-size: 12.5px; }
   #stPanel .st-foot { display: flex; gap: 8px; } #stPanel .st-msg { min-height: 18px; margin: 6px 0 0; font-size: 12px; color: #8fe0bd; } #stPanel .st-msg.bad { color: #ffb4a8; }
+  #stPanel .st-fx label { display: grid; grid-template-columns: 64px 1fr 40px; align-items: center; gap: 10px; min-height: 34px; } #stPanel .st-fx output { text-align: right; color: #a4a9bd; font-variant-numeric: tabular-nums; }
+  #stPanel .st-fx input { width: 100%; margin: 0; accent-color: #8ab4ff; cursor: pointer; }
+  #stPanel .st-try { display: grid; grid-template-columns: repeat(4, 56px); justify-content: space-between; row-gap: 14px; margin: 16px 8px 0; } #stPanel .st-try > span { justify-self: center; cursor: pointer; }
   @media (max-width: 760px) { #stPanel, #stPanel.wide { top: auto; left: 0; width: auto; max-height: 80vh; border-left: 0; border-top: 1px solid #343848; border-radius: 14px 14px 0 0; }
     #stPanel input:not(.st-sw), #stPanel textarea, #stPanel select { font-size: 16px; } #stPanel .st-chips button { min-height: 32px; } }
 </style>
@@ -682,12 +685,21 @@
       '<p class="st-msg' + (note.bad ? ' bad' : '') + '" role="status">' + esc(note.text || '') + '</p></div>';
   }
   function top(title, back) { return '<div class="st-top">' + (back ? '<button type="button" data-do="home" aria-label="Back to Settings">‹</button>' : '') + '<b>' + title + '</b><button type="button" data-do="close" aria-label="Close">✕</button></div>'; }
+  function effects() {   // the header's picture buttons; they only move under a mouse, so not on phones
+    if (!window.navFx || !matchMedia('(hover: hover) and (pointer: fine)').matches) return '';
+    var v = navFx.get();
+    return '<div class="st-fx"><h4>✨ Button effects</h4>' + [['all', 'Strength'], ['rings', 'Rings']].map(function (r) {
+      var n = Math.round(v[r[0]] * 100); return '<label><span>' + r[1] + '</span><input type="range" min="0" max="100" step="5" value="' + n + '" data-fx="' + r[0] + '"><output>' + (n ? n + '%' : 'Off') + '</output></label>';
+    }).join('') + (navFx.off() ? '<p class="st-note">Effects are off now: turn on ✨ Effects on the About page (click the logo) to see them.</p>' : '') +
+      '<div class="st-try" aria-label="Try the effects here">' + ['psa10', 'raw', 'box', 'watchlist', 'quick', 'sold', 'scrape', 'refresh'].map(function (k) {
+        return '<span class="header__nav-icon-link"><img class="header__nav-icon" src="data/images/' + k + '-icon.png" alt="" onerror="this.parentNode.remove()"></span>'; }).join('') + '</div></div>';
+  }
   function draw() {
     if (!panel) return;
     var at = panel.scrollTop, h;
     panel.classList.toggle('wide', view === 'notify');
     if (view !== 'notify') h = top('⚙ Settings') + '<button type="button" class="st-go" data-do="theme"><i>🎨</i><span>Theme<small>Colours, background, hover effect</small></span>›</button>' +
-      '<button type="button" class="st-go" data-do="notify"><i>📱</i><span>Phone notifications<small>Every alert you get: on or off, limits, wording</small></span>›</button>';
+      '<button type="button" class="st-go" data-do="notify"><i>📱</i><span>Phone notifications<small>Every alert you get: on or off, limits, wording</small></span>›</button>' + effects();
     else {
       h = top('📱 Phone notifications', true);
       if (!data) h += '<p class="st-note" role="status">' + esc(note.text || 'Loading…') + '</p>';
@@ -739,6 +751,10 @@
   }
   function input(e) {   // the example follows while you type
     var d = e.target.dataset, box = e.target.closest('[data-id]');
+    if (d.fx) {   // plays one that shows it: Quick has the most rings
+      navFx.set(d.fx, e.target.value / 100); e.target.nextElementSibling.textContent = +e.target.value ? e.target.value + '%' : 'Off';
+      var t = panel.querySelector('.st-try img[src*="' + (d.fx === 'rings' ? 'quick' : 'watchlist') + '-"]'); if (t) navFx.play(t.closest('.header__nav-icon-link'), 1400); return;
+    }
     if (box && (d.v === 'title' || d.v === 'text')) { var o = {}; o[d.v] = e.target.value; box.querySelector('.st-prev').innerHTML = preview(Object.assign({}, item(box.dataset.id), o)); }
   }
   function click(e) {
@@ -889,7 +905,7 @@ window.ginFx = (function () {
 
 <!-- Hover effect of the picture buttons in the header (PC): the button jumps out, tilts towards the mouse with a holographic shine,
      and each one has its own show (KIND). theme.apply() adds this to every dashboard. Drawn here, no picture files.
-     With "✨ Effects" off on the About page, or the system's "reduce motion", the button only grows a little. -->
+     How strong is set in ⚙ Settings (window.navFx, settings_menu.html). With "✨ Effects" off on the About page, strength 0, or the system's "reduce motion", the button only grows a little. -->
 <style>
   .header__nav-icon-link, .header__nav-icon-link:hover { opacity: 1; transform: none; }
   .header__nav-icon-link { position: relative; outline: none; }
@@ -905,9 +921,12 @@ window.ginFx = (function () {
   var TINT = { mew: ['255,120,205', '150,220,255'], fire: ['255,130,30', '255,215,90'], treasure: ['255,205,70', '110,235,255'], volt: ['255,225,50', '255,255,210'],
     psy: ['165,120,255', '100,225,255'], coins: ['255,195,50', '255,240,170'], beat: ['255,70,170', '70,225,255'], orbit: ['70,225,255', '255,80,180'] };
   var R = 140, TAU = Math.PI * 2, BIG = 1.5, live = [], raf = 0, last = 0;
+  var F = { all: 1, rings: .3 };   // strength 0 to 1, saved in this browser; the user found the rings too much at 1 (2026-12-31)
+  function recall() { try { var v = JSON.parse(localStorage.getItem('navFx')) || {}; ['all', 'rings'].forEach(function (k) { if (v[k] >= 0 && v[k] <= 1) F[k] = v[k]; }); } catch (e) {} }
+  recall();
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function rgba(c, a) { return 'rgba(' + c + ',' + Math.max(0, a) + ')'; }
-  function lively() { return window.ginFx ? ginFx.on() : !matchMedia('(prefers-reduced-motion: reduce)').matches; }
+  function lively() { return F.all > 0 && (window.ginFx ? ginFx.on() : !matchMedia('(prefers-reduced-motion: reduce)').matches); }
 
   // ---- drawing (0,0 = middle of the button) ----
   function glow(c, x, y, r, col, a) {
@@ -938,14 +957,14 @@ window.ginFx = (function () {
   // ---- loose pieces: k runs from 1 to 0 ----
   var PIECE = {
     spark: function (c, p, k) { c.lineCap = 'round'; c.lineWidth = p.r * k + .4; c.strokeStyle = rgba(p.c, k); c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x - p.vx * .06, p.y - p.vy * .06); c.stroke(); },
-    ring: function (c, p, k) { c.lineWidth = p.w * k + .3; c.strokeStyle = rgba(p.c, k); c.beginPath(); c.arc(0, 0, 30 + p.r * (1 - k * k), 0, TAU); c.stroke(); },
+    ring: function (c, p, k) { c.lineWidth = (p.w * k + .3) * (.5 + F.rings / 2); c.strokeStyle = rgba(p.c, k * F.rings); c.beginPath(); c.arc(0, 0, 30 + p.r * (1 - k * k), 0, TAU); c.stroke(); },
     flame: function (c, p, k) { glow(c, p.x, p.y, p.r * (.35 + k * .9), k > .82 ? '255,232,130' : k > .4 ? '255,140,30' : '225,45,30', Math.min(1, k * 1.5)); },
     star: function (c, p, k) { star(c, p.x, p.y, p.r * Math.sin(k * Math.PI), p.c, 1, p.turn); glow(c, p.x, p.y, p.r * k, p.c, .4); },
     bolt: function (c, p, k) { bolt(c, p.z, p.c, p.r, k); },
     wave: function (c, p, k) {   // Psyduck's headache
       var r = 30 + 92 * (1 - k); c.beginPath();
       for (var i = 0; i <= 60; i++) { var a = i / 60 * TAU, q = r + Math.sin(a * 7 + p.t * 9 + p.turn) * 5 * (1.2 - k); c.lineTo(Math.cos(a) * q, Math.sin(a) * q); }
-      c.lineWidth = 5 * k; c.strokeStyle = rgba(p.c, k * .35); c.stroke(); c.lineWidth = 1.8; c.strokeStyle = rgba(p.c, k); c.stroke();
+      c.lineWidth = 5 * k; c.strokeStyle = rgba(p.c, k * .35 * F.rings); c.stroke(); c.lineWidth = .9 + .9 * F.rings; c.strokeStyle = rgba(p.c, k * F.rings); c.stroke();
     },
     coin: function (c, p, k) {
       var f = Math.cos(p.turn + p.t * p.spin), w = Math.max(.14, Math.abs(f)) * p.r; c.save(); c.translate(p.x, p.y); c.globalAlpha = Math.min(1, k * 3);
@@ -955,7 +974,10 @@ window.ginFx = (function () {
     },
     note: function (c, p, k) { c.font = '700 ' + p.r + 'px system-ui, sans-serif'; c.textAlign = 'center'; c.fillStyle = rgba(p.c, Math.min(1, k * 2)); c.fillText(p.s, p.x + Math.sin(p.t * 6 + p.turn) * 5, p.y); }
   };
-  function put(s, kind, o) { o.kind = kind; o.t = 0; o.max = o.max || .6; o.vx = o.vx || 0; o.vy = o.vy || 0; o.turn = rnd(0, TAU); if (s.p.length < 260) s.p.push(o); }
+  function put(s, kind, o) {
+    if (kind === 'ring' || kind === 'wave' ? !F.rings : Math.random() > F.all) return;   // weaker = fewer pieces
+    o.kind = kind; o.t = 0; o.max = o.max || .6; o.vx = o.vx || 0; o.vy = o.vy || 0; o.turn = rnd(0, TAU); if (s.p.length < 260) s.p.push(o);
+  }
   function some(s, name, rate, dt, make) { s.due[name] = (s.due[name] || 0) + rate * dt; while (s.due[name] >= 1) { s.due[name]--; make(); } }
   function sparks(s, n, speed) {
     for (var i = 0; i < n; i++) { var a = rnd(0, TAU), v = rnd(.4, 1) * speed; put(s, 'spark', { x: Math.cos(a) * 26, y: Math.sin(a) * 26, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: 1, r: rnd(1.4, 2.8), c: s.tint[i % 2], max: rnd(.3, .6), front: i % 2 }); }
@@ -1016,6 +1038,7 @@ window.ginFx = (function () {
   // ---- the button itself ----
   function air() { var c = document.createElement('canvas'), d = Math.min(devicePixelRatio || 1, 2); c.className = 'nfx-air'; c.setAttribute('aria-hidden', 'true'); c.width = c.height = R * 2 * d; c.d = d; return c; }
   function start(a) {
+    if (!raf) recall();   // changed in another tab
     var s = live.filter(function (x) { return x.a === a; })[0]; if (s) return s;
     var img = a.querySelector('.header__nav-icon'); if (!img) return;
     var pic = a.querySelector('.nfx-pic');
@@ -1039,17 +1062,17 @@ window.ginFx = (function () {
   function foil(s) {   // rainbow light over the picture only: a quick sweep first, then it follows the mouse
     var c = s.foil.getContext('2d'), w = s.foil.width, h = s.foil.height, sweep = s.t < .55 ? s.t / .55 * 2.4 - .7 : null, m = sweep === null ? .5 + s.ry / 44 - s.rx / 60 : sweep;
     c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, w, h); c.drawImage(s.print, 0, 0); c.globalCompositeOperation = 'screen';
-    var x = w * m, g = c.createLinearGradient(x - w * .5, h * .1, x + w * .5, h * .9), a = s.e * (sweep === null ? .34 : .95);
+    var x = w * m, g = c.createLinearGradient(x - w * .5, h * .1, x + w * .5, h * .9), a = s.e * (sweep === null ? .34 : .95) * F.all;
     [[0, '255,60,170', 0], [.22, '255,80,190', .5], [.38, '255,225,110', .6], [.5, '255,255,255', 1], [.62, '90,240,255', .6], [.78, '150,110,255', .5], [1, '110,90,255', 0]].forEach(function (q) { g.addColorStop(q[0], rgba(q[1], q[2] * a)); });
     c.fillStyle = g; c.fillRect(0, 0, w, h); c.globalCompositeOperation = 'destination-in';
     c.drawImage(s.print, 0, 0);
   }
   function step(s, dt) {
-    var on = s.a.isConnected && (s.a.matches(':hover') || s.a.matches(':focus-visible'));   // asked every time: a button switched off under the mouse sends no "leave"
+    var on = s.a.isConnected && (s.a.matches(':hover') || s.a.matches(':focus-visible') || performance.now() < s.hold);   // asked every time: a button switched off under the mouse sends no "leave"
     if (on && !s.on) { s.t = 0; s.due = {}; s.vs = Math.max(s.vs, 5); if (s.full) { put(s, 'ring', { c: s.tint[0], r: 90, w: 4.5, max: .45 }); put(s, 'ring', { c: '255,255,255', r: 60, w: 2, max: .3, front: 1 }); sparks(s, 26, 330); s.show.hi(s); if (s.show.spin) s.turn = -360; } }
     s.on = on; s.t += dt;
     if (!on) s.tx = s.ty = 0;
-    var goal = on ? (s.full ? BIG : 1.15) + (s.full && s.show.pulse ? s.show.pulse(s) : 0) : 1;
+    var goal = on ? (s.full ? 1 + (BIG - 1) * (.5 + F.all / 2) : 1.15) + (s.full && s.show.pulse ? s.show.pulse(s) * F.all : 0) : 1;
     if (s.down && on) goal *= .86;
     s.vs += ((goal - s.size) * 330 - s.vs * (s.full ? 17 : 34)) * dt; s.size += s.vs * dt;
     s.e += ((on ? 1 : 0) - s.e) * Math.min(1, dt * 11);
@@ -1061,7 +1084,7 @@ window.ginFx = (function () {
     if (on) s.show.go(s, dt);
     foil(s);
     var b = s.a.getBoundingClientRect(), cs = [s.back, s.front].map(function (c) {
-      c.style.left = (b.left + b.width / 2 - R) + 'px'; c.style.top = (b.top + b.height / 2 - R) + 'px';
+      c.style.opacity = .3 + .7 * F.all; c.style.left = (b.left + b.width / 2 - R) + 'px'; c.style.top = (b.top + b.height / 2 - R) + 'px';
       var x = c.getContext('2d'); x.setTransform(c.d, 0, 0, c.d, 0, 0); x.clearRect(0, 0, R * 2, R * 2); x.translate(R, R); return x;
     });
     s.foil.style.left = (b.left + b.width / 2 - s.img.offsetWidth * BIG / 2) + 'px'; s.foil.style.top = (b.top + b.height / 2 - s.img.offsetHeight * BIG / 2) + 'px';
@@ -1090,10 +1113,16 @@ window.ginFx = (function () {
     if (!live.length || e.pointerType === 'touch') return;
     var a = button(e); if (!a) return;
     var s = start(a), b = a.getBoundingClientRect(); if (!s) return;
-    s.ty = ((e.clientX - b.left) / b.width - .5) * 44; s.tx = -((e.clientY - b.top) / b.height - .5) * 40;
+    var tilt = .4 + .6 * F.all; s.ty = tilt * ((e.clientX - b.left) / b.width - .5) * 44; s.tx = -tilt * ((e.clientY - b.top) / b.height - .5) * 40;
   });
   document.addEventListener('pointerdown', function (e) { var a = e.pointerType !== 'touch' && !e.button && button(e), s = a && start(a); if (s) { s.down = true; if (s.full) { sparks(s, 34, 460); put(s, 'ring', { c: s.tint[1], r: 105, w: 10, max: .45 }); } } });
   addEventListener('pointerup', function () { live.forEach(function (s) { s.down = false; }); });
+  window.navFx = {
+    get: function () { return { all: F.all, rings: F.rings }; },
+    set: function (k, v) { F[k] = v; try { localStorage.setItem('navFx', JSON.stringify(F)); } catch (e) {} live.forEach(function (s) { if (s.full !== lively()) { stop(s); s.gone = true; } }); live = live.filter(function (s) { return !s.gone; }); },
+    play: function (a, ms) { var s = start(a); if (s) s.hold = performance.now() + ms; },
+    off: function () { return !!(window.ginFx && !ginFx.on()); }
+  };
   addEventListener('pageshow', function (e) { if (e.persisted) { live.forEach(stop); live = []; } });
 })();
 </script>
@@ -1872,7 +1901,7 @@ async function refreshDashboards() {
 }
 </script>
     </div>
-    <div class="updated">Last checked: <span class="updated__time">5:39 PM</span> on 2026-12-31</div>
+    <div class="updated">Last checked: <span class="updated__time">5:43 PM</span> on 2026-12-31</div>
     <a class="edit-link local-only" href="http://127.0.0.1:8971/watch" target="_blank" rel="noopener">✎ Edit watchlist cards &amp; settings</a>
   </div>
 </header>

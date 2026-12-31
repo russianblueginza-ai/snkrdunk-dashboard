@@ -1862,7 +1862,7 @@
 </script>
 
 <style>
-  /* ⚙ Settings: 🎨 Theme (theme_menu.html) and 📱 Phone notifications (notify_rules.py). Fixed colours, like the theme menu */
+  /* ⚙ Settings: 🎨 Theme (theme_menu.html), ✨ Button effects (nav_fx.html, PC only) and 📱 Phone notifications (notify_rules.py). Fixed colours, like the theme menu */
   #stPanel { position: fixed; z-index: 10001; top: 0; right: 0; bottom: 0; width: 330px; overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; padding: 0 14px 20px; color-scheme: dark;
     background: #171922; border-left: 1px solid #343848; box-shadow: -12px 0 32px rgba(0,0,0,.4); color: #eceef5; font: 13px/1.4 Inter, system-ui, sans-serif; text-align: left; }
   #stPanel.wide { width: 400px; } #stPanel * { box-sizing: border-box; }
@@ -1892,6 +1892,9 @@
   #stPanel .st-chips .on { border-color: #8ab4ff; background: #26324d; } #stPanel .st-icons button { font-size: 15px; padding: 3px 6px; }
   #stPanel .st-prev { margin: 10px 0; padding: 9px 11px; border-radius: 10px; background: #252836; overflow-wrap: anywhere; } #stPanel .st-prev b { display: block; } #stPanel .st-prev div { white-space: pre-line; color: #cfd3e2; font-size: 12.5px; }
   #stPanel .st-foot { display: flex; gap: 8px; } #stPanel .st-msg { min-height: 18px; margin: 6px 0 0; font-size: 12px; color: #8fe0bd; } #stPanel .st-msg.bad { color: #ffb4a8; }
+  #stPanel .st-fx label { display: grid; grid-template-columns: 64px 1fr 40px; align-items: center; gap: 10px; min-height: 34px; } #stPanel .st-fx output { text-align: right; color: #a4a9bd; font-variant-numeric: tabular-nums; }
+  #stPanel .st-fx input { width: 100%; margin: 0; accent-color: #8ab4ff; cursor: pointer; }
+  #stPanel .st-try { display: grid; grid-template-columns: repeat(4, 56px); justify-content: space-between; row-gap: 14px; margin: 16px 8px 0; } #stPanel .st-try > span { justify-self: center; cursor: pointer; }
   @media (max-width: 760px) { #stPanel, #stPanel.wide { top: auto; left: 0; width: auto; max-height: 80vh; border-left: 0; border-top: 1px solid #343848; border-radius: 14px 14px 0 0; }
     #stPanel input:not(.st-sw), #stPanel textarea, #stPanel select { font-size: 16px; } #stPanel .st-chips button { min-height: 32px; } }
 </style>
@@ -1934,12 +1937,21 @@
       '<p class="st-msg' + (note.bad ? ' bad' : '') + '" role="status">' + esc(note.text || '') + '</p></div>';
   }
   function top(title, back) { return '<div class="st-top">' + (back ? '<button type="button" data-do="home" aria-label="Back to Settings">‹</button>' : '') + '<b>' + title + '</b><button type="button" data-do="close" aria-label="Close">✕</button></div>'; }
+  function effects() {   // the header's picture buttons; they only move under a mouse, so not on phones
+    if (!window.navFx || !matchMedia('(hover: hover) and (pointer: fine)').matches) return '';
+    var v = navFx.get();
+    return '<div class="st-fx"><h4>✨ Button effects</h4>' + [['all', 'Strength'], ['rings', 'Rings']].map(function (r) {
+      var n = Math.round(v[r[0]] * 100); return '<label><span>' + r[1] + '</span><input type="range" min="0" max="100" step="5" value="' + n + '" data-fx="' + r[0] + '"><output>' + (n ? n + '%' : 'Off') + '</output></label>';
+    }).join('') + (navFx.off() ? '<p class="st-note">Effects are off now: turn on ✨ Effects on the About page (click the logo) to see them.</p>' : '') +
+      '<div class="st-try" aria-label="Try the effects here">' + ['psa10', 'raw', 'box', 'watchlist', 'quick', 'sold', 'scrape', 'refresh'].map(function (k) {
+        return '<span class="header__nav-icon-link"><img class="header__nav-icon" src="data/images/' + k + '-icon.png" alt="" onerror="this.parentNode.remove()"></span>'; }).join('') + '</div></div>';
+  }
   function draw() {
     if (!panel) return;
     var at = panel.scrollTop, h;
     panel.classList.toggle('wide', view === 'notify');
     if (view !== 'notify') h = top('⚙ Settings') + '<button type="button" class="st-go" data-do="theme"><i>🎨</i><span>Theme<small>Colours, background, hover effect</small></span>›</button>' +
-      '<button type="button" class="st-go" data-do="notify"><i>📱</i><span>Phone notifications<small>Every alert you get: on or off, limits, wording</small></span>›</button>';
+      '<button type="button" class="st-go" data-do="notify"><i>📱</i><span>Phone notifications<small>Every alert you get: on or off, limits, wording</small></span>›</button>' + effects();
     else {
       h = top('📱 Phone notifications', true);
       if (!data) h += '<p class="st-note" role="status">' + esc(note.text || 'Loading…') + '</p>';
@@ -1991,6 +2003,10 @@
   }
   function input(e) {   // the example follows while you type
     var d = e.target.dataset, box = e.target.closest('[data-id]');
+    if (d.fx) {   // plays one that shows it: Quick has the most rings
+      navFx.set(d.fx, e.target.value / 100); e.target.nextElementSibling.textContent = +e.target.value ? e.target.value + '%' : 'Off';
+      var t = panel.querySelector('.st-try img[src*="' + (d.fx === 'rings' ? 'quick' : 'watchlist') + '-"]'); if (t) navFx.play(t.closest('.header__nav-icon-link'), 1400); return;
+    }
     if (box && (d.v === 'title' || d.v === 'text')) { var o = {}; o[d.v] = e.target.value; box.querySelector('.st-prev').innerHTML = preview(Object.assign({}, item(box.dataset.id), o)); }
   }
   function click(e) {
@@ -2141,7 +2157,7 @@ window.ginFx = (function () {
 
 <!-- Hover effect of the picture buttons in the header (PC): the button jumps out, tilts towards the mouse with a holographic shine,
      and each one has its own show (KIND). theme.apply() adds this to every dashboard. Drawn here, no picture files.
-     With "✨ Effects" off on the About page, or the system's "reduce motion", the button only grows a little. -->
+     How strong is set in ⚙ Settings (window.navFx, settings_menu.html). With "✨ Effects" off on the About page, strength 0, or the system's "reduce motion", the button only grows a little. -->
 <style>
   .header__nav-icon-link, .header__nav-icon-link:hover { opacity: 1; transform: none; }
   .header__nav-icon-link { position: relative; outline: none; }
@@ -2157,9 +2173,12 @@ window.ginFx = (function () {
   var TINT = { mew: ['255,120,205', '150,220,255'], fire: ['255,130,30', '255,215,90'], treasure: ['255,205,70', '110,235,255'], volt: ['255,225,50', '255,255,210'],
     psy: ['165,120,255', '100,225,255'], coins: ['255,195,50', '255,240,170'], beat: ['255,70,170', '70,225,255'], orbit: ['70,225,255', '255,80,180'] };
   var R = 140, TAU = Math.PI * 2, BIG = 1.5, live = [], raf = 0, last = 0;
+  var F = { all: 1, rings: .3 };   // strength 0 to 1, saved in this browser; the user found the rings too much at 1 (2026-12-31)
+  function recall() { try { var v = JSON.parse(localStorage.getItem('navFx')) || {}; ['all', 'rings'].forEach(function (k) { if (v[k] >= 0 && v[k] <= 1) F[k] = v[k]; }); } catch (e) {} }
+  recall();
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function rgba(c, a) { return 'rgba(' + c + ',' + Math.max(0, a) + ')'; }
-  function lively() { return window.ginFx ? ginFx.on() : !matchMedia('(prefers-reduced-motion: reduce)').matches; }
+  function lively() { return F.all > 0 && (window.ginFx ? ginFx.on() : !matchMedia('(prefers-reduced-motion: reduce)').matches); }
 
   // ---- drawing (0,0 = middle of the button) ----
   function glow(c, x, y, r, col, a) {
@@ -2190,14 +2209,14 @@ window.ginFx = (function () {
   // ---- loose pieces: k runs from 1 to 0 ----
   var PIECE = {
     spark: function (c, p, k) { c.lineCap = 'round'; c.lineWidth = p.r * k + .4; c.strokeStyle = rgba(p.c, k); c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x - p.vx * .06, p.y - p.vy * .06); c.stroke(); },
-    ring: function (c, p, k) { c.lineWidth = p.w * k + .3; c.strokeStyle = rgba(p.c, k); c.beginPath(); c.arc(0, 0, 30 + p.r * (1 - k * k), 0, TAU); c.stroke(); },
+    ring: function (c, p, k) { c.lineWidth = (p.w * k + .3) * (.5 + F.rings / 2); c.strokeStyle = rgba(p.c, k * F.rings); c.beginPath(); c.arc(0, 0, 30 + p.r * (1 - k * k), 0, TAU); c.stroke(); },
     flame: function (c, p, k) { glow(c, p.x, p.y, p.r * (.35 + k * .9), k > .82 ? '255,232,130' : k > .4 ? '255,140,30' : '225,45,30', Math.min(1, k * 1.5)); },
     star: function (c, p, k) { star(c, p.x, p.y, p.r * Math.sin(k * Math.PI), p.c, 1, p.turn); glow(c, p.x, p.y, p.r * k, p.c, .4); },
     bolt: function (c, p, k) { bolt(c, p.z, p.c, p.r, k); },
     wave: function (c, p, k) {   // Psyduck's headache
       var r = 30 + 92 * (1 - k); c.beginPath();
       for (var i = 0; i <= 60; i++) { var a = i / 60 * TAU, q = r + Math.sin(a * 7 + p.t * 9 + p.turn) * 5 * (1.2 - k); c.lineTo(Math.cos(a) * q, Math.sin(a) * q); }
-      c.lineWidth = 5 * k; c.strokeStyle = rgba(p.c, k * .35); c.stroke(); c.lineWidth = 1.8; c.strokeStyle = rgba(p.c, k); c.stroke();
+      c.lineWidth = 5 * k; c.strokeStyle = rgba(p.c, k * .35 * F.rings); c.stroke(); c.lineWidth = .9 + .9 * F.rings; c.strokeStyle = rgba(p.c, k * F.rings); c.stroke();
     },
     coin: function (c, p, k) {
       var f = Math.cos(p.turn + p.t * p.spin), w = Math.max(.14, Math.abs(f)) * p.r; c.save(); c.translate(p.x, p.y); c.globalAlpha = Math.min(1, k * 3);
@@ -2207,7 +2226,10 @@ window.ginFx = (function () {
     },
     note: function (c, p, k) { c.font = '700 ' + p.r + 'px system-ui, sans-serif'; c.textAlign = 'center'; c.fillStyle = rgba(p.c, Math.min(1, k * 2)); c.fillText(p.s, p.x + Math.sin(p.t * 6 + p.turn) * 5, p.y); }
   };
-  function put(s, kind, o) { o.kind = kind; o.t = 0; o.max = o.max || .6; o.vx = o.vx || 0; o.vy = o.vy || 0; o.turn = rnd(0, TAU); if (s.p.length < 260) s.p.push(o); }
+  function put(s, kind, o) {
+    if (kind === 'ring' || kind === 'wave' ? !F.rings : Math.random() > F.all) return;   // weaker = fewer pieces
+    o.kind = kind; o.t = 0; o.max = o.max || .6; o.vx = o.vx || 0; o.vy = o.vy || 0; o.turn = rnd(0, TAU); if (s.p.length < 260) s.p.push(o);
+  }
   function some(s, name, rate, dt, make) { s.due[name] = (s.due[name] || 0) + rate * dt; while (s.due[name] >= 1) { s.due[name]--; make(); } }
   function sparks(s, n, speed) {
     for (var i = 0; i < n; i++) { var a = rnd(0, TAU), v = rnd(.4, 1) * speed; put(s, 'spark', { x: Math.cos(a) * 26, y: Math.sin(a) * 26, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: 1, r: rnd(1.4, 2.8), c: s.tint[i % 2], max: rnd(.3, .6), front: i % 2 }); }
@@ -2268,6 +2290,7 @@ window.ginFx = (function () {
   // ---- the button itself ----
   function air() { var c = document.createElement('canvas'), d = Math.min(devicePixelRatio || 1, 2); c.className = 'nfx-air'; c.setAttribute('aria-hidden', 'true'); c.width = c.height = R * 2 * d; c.d = d; return c; }
   function start(a) {
+    if (!raf) recall();   // changed in another tab
     var s = live.filter(function (x) { return x.a === a; })[0]; if (s) return s;
     var img = a.querySelector('.header__nav-icon'); if (!img) return;
     var pic = a.querySelector('.nfx-pic');
@@ -2291,17 +2314,17 @@ window.ginFx = (function () {
   function foil(s) {   // rainbow light over the picture only: a quick sweep first, then it follows the mouse
     var c = s.foil.getContext('2d'), w = s.foil.width, h = s.foil.height, sweep = s.t < .55 ? s.t / .55 * 2.4 - .7 : null, m = sweep === null ? .5 + s.ry / 44 - s.rx / 60 : sweep;
     c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, w, h); c.drawImage(s.print, 0, 0); c.globalCompositeOperation = 'screen';
-    var x = w * m, g = c.createLinearGradient(x - w * .5, h * .1, x + w * .5, h * .9), a = s.e * (sweep === null ? .34 : .95);
+    var x = w * m, g = c.createLinearGradient(x - w * .5, h * .1, x + w * .5, h * .9), a = s.e * (sweep === null ? .34 : .95) * F.all;
     [[0, '255,60,170', 0], [.22, '255,80,190', .5], [.38, '255,225,110', .6], [.5, '255,255,255', 1], [.62, '90,240,255', .6], [.78, '150,110,255', .5], [1, '110,90,255', 0]].forEach(function (q) { g.addColorStop(q[0], rgba(q[1], q[2] * a)); });
     c.fillStyle = g; c.fillRect(0, 0, w, h); c.globalCompositeOperation = 'destination-in';
     c.drawImage(s.print, 0, 0);
   }
   function step(s, dt) {
-    var on = s.a.isConnected && (s.a.matches(':hover') || s.a.matches(':focus-visible'));   // asked every time: a button switched off under the mouse sends no "leave"
+    var on = s.a.isConnected && (s.a.matches(':hover') || s.a.matches(':focus-visible') || performance.now() < s.hold);   // asked every time: a button switched off under the mouse sends no "leave"
     if (on && !s.on) { s.t = 0; s.due = {}; s.vs = Math.max(s.vs, 5); if (s.full) { put(s, 'ring', { c: s.tint[0], r: 90, w: 4.5, max: .45 }); put(s, 'ring', { c: '255,255,255', r: 60, w: 2, max: .3, front: 1 }); sparks(s, 26, 330); s.show.hi(s); if (s.show.spin) s.turn = -360; } }
     s.on = on; s.t += dt;
     if (!on) s.tx = s.ty = 0;
-    var goal = on ? (s.full ? BIG : 1.15) + (s.full && s.show.pulse ? s.show.pulse(s) : 0) : 1;
+    var goal = on ? (s.full ? 1 + (BIG - 1) * (.5 + F.all / 2) : 1.15) + (s.full && s.show.pulse ? s.show.pulse(s) * F.all : 0) : 1;
     if (s.down && on) goal *= .86;
     s.vs += ((goal - s.size) * 330 - s.vs * (s.full ? 17 : 34)) * dt; s.size += s.vs * dt;
     s.e += ((on ? 1 : 0) - s.e) * Math.min(1, dt * 11);
@@ -2313,7 +2336,7 @@ window.ginFx = (function () {
     if (on) s.show.go(s, dt);
     foil(s);
     var b = s.a.getBoundingClientRect(), cs = [s.back, s.front].map(function (c) {
-      c.style.left = (b.left + b.width / 2 - R) + 'px'; c.style.top = (b.top + b.height / 2 - R) + 'px';
+      c.style.opacity = .3 + .7 * F.all; c.style.left = (b.left + b.width / 2 - R) + 'px'; c.style.top = (b.top + b.height / 2 - R) + 'px';
       var x = c.getContext('2d'); x.setTransform(c.d, 0, 0, c.d, 0, 0); x.clearRect(0, 0, R * 2, R * 2); x.translate(R, R); return x;
     });
     s.foil.style.left = (b.left + b.width / 2 - s.img.offsetWidth * BIG / 2) + 'px'; s.foil.style.top = (b.top + b.height / 2 - s.img.offsetHeight * BIG / 2) + 'px';
@@ -2342,10 +2365,16 @@ window.ginFx = (function () {
     if (!live.length || e.pointerType === 'touch') return;
     var a = button(e); if (!a) return;
     var s = start(a), b = a.getBoundingClientRect(); if (!s) return;
-    s.ty = ((e.clientX - b.left) / b.width - .5) * 44; s.tx = -((e.clientY - b.top) / b.height - .5) * 40;
+    var tilt = .4 + .6 * F.all; s.ty = tilt * ((e.clientX - b.left) / b.width - .5) * 44; s.tx = -tilt * ((e.clientY - b.top) / b.height - .5) * 40;
   });
   document.addEventListener('pointerdown', function (e) { var a = e.pointerType !== 'touch' && !e.button && button(e), s = a && start(a); if (s) { s.down = true; if (s.full) { sparks(s, 34, 460); put(s, 'ring', { c: s.tint[1], r: 105, w: 10, max: .45 }); } } });
   addEventListener('pointerup', function () { live.forEach(function (s) { s.down = false; }); });
+  window.navFx = {
+    get: function () { return { all: F.all, rings: F.rings }; },
+    set: function (k, v) { F[k] = v; try { localStorage.setItem('navFx', JSON.stringify(F)); } catch (e) {} live.forEach(function (s) { if (s.full !== lively()) { stop(s); s.gone = true; } }); live = live.filter(function (s) { return !s.gone; }); },
+    play: function (a, ms) { var s = start(a); if (s) s.hold = performance.now() + ms; },
+    off: function () { return !!(window.ginFx && !ginFx.on()); }
+  };
   addEventListener('pageshow', function (e) { if (e.persisted) { live.forEach(stop); live = []; } });
 })();
 </script>
@@ -3124,7 +3153,7 @@ async function refreshDashboards() {
 }
 </script>
     </div>
-    <div class="updated">Last checked: <span class="updated__time">5:39 PM</span> on 2026-12-31</div>
+    <div class="updated">Last checked: <span class="updated__time">5:43 PM</span> on 2026-12-31</div>
   </div>
 </header>
 <script>if (window.phoneBar) phoneBar();</script>
@@ -3189,7 +3218,7 @@ async function refreshDashboards() {
           <span class="portfolio__value">¥560,179</span>
           <span class="portfolio__badge profit--down">▼ -¥6,899 (-1.2%)</span>
         </div>
-        <p class="portfolio__sub">Since Dec 30, 5:39 PM: ¥567,078 → ¥560,179</p>
+        <p class="portfolio__sub">Since Dec 30, 5:43 PM: ¥567,078 → ¥560,179</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥567,678</span><span>¥563,928</span><span>¥560,179</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -3205,8 +3234,8 @@ async function refreshDashboards() {
       </defs>
       <line x1="0" y1="163.0" x2="1052" y2="163.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" /><line x1="0" y1="95.0" x2="1052" y2="95.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" /><line x1="0" y1="27.0" x2="1052" y2="27.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" />
       <line x1="0" y1="37.9" x2="1052" y2="37.9" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="5 5" opacity="0.6" />
-      <path d="M 0.0,37.9 C 4.2,37.9 8.4,37.9 12.6,37.9 C 27.8,37.9 43.1,27.0 58.3,27.0 C 73.0,27.0 87.8,27.0 102.5,27.0 C 117.7,27.0 133.0,27.0 148.2,27.0 C 163.1,27.0 178.0,44.6 192.9,45.2 C 208.0,45.7 223.1,46.1 238.2,46.1 C 253.2,46.1 268.3,46.1 283.3,46.1 C 298.5,46.1 313.6,46.1 328.7,46.1 C 343.7,46.1 358.7,46.1 373.7,46.1 C 388.8,46.1 403.8,46.1 418.9,46.1 C 433.9,46.1 449.0,140.3 464.1,140.3 C 479.2,140.3 494.2,140.3 509.3,140.3 C 524.4,140.3 539.5,125.7 554.5,125.7 C 569.6,125.7 584.7,125.7 599.7,125.7 C 614.8,125.7 629.9,125.7 645.0,125.7 C 660.0,125.7 675.1,125.7 690.2,125.7 C 705.2,125.7 720.3,125.8 735.3,125.8 C 750.5,125.8 765.6,125.8 780.7,125.8 C 795.8,125.8 810.8,125.8 825.9,125.8 C 840.9,125.8 856.0,125.8 871.1,125.8 C 886.2,125.8 901.2,125.8 916.2,125.8 C 931.3,125.8 946.4,162.1 961.5,162.1 C 976.2,162.1 990.9,162.1 1005.6,162.1 C 1021.1,162.1 1036.5,162.7 1052.0,163.0 L 1052.0,163.0 L 0.0,163.0 Z" fill="url(#portfolioFillDown_1D)" stroke="none" />
-      <path d="M 0.0,37.9 C 4.2,37.9 8.4,37.9 12.6,37.9 C 27.8,37.9 43.1,27.0 58.3,27.0 C 73.0,27.0 87.8,27.0 102.5,27.0 C 117.7,27.0 133.0,27.0 148.2,27.0 C 163.1,27.0 178.0,44.6 192.9,45.2 C 208.0,45.7 223.1,46.1 238.2,46.1 C 253.2,46.1 268.3,46.1 283.3,46.1 C 298.5,46.1 313.6,46.1 328.7,46.1 C 343.7,46.1 358.7,46.1 373.7,46.1 C 388.8,46.1 403.8,46.1 418.9,46.1 C 433.9,46.1 449.0,140.3 464.1,140.3 C 479.2,140.3 494.2,140.3 509.3,140.3 C 524.4,140.3 539.5,125.7 554.5,125.7 C 569.6,125.7 584.7,125.7 599.7,125.7 C 614.8,125.7 629.9,125.7 645.0,125.7 C 660.0,125.7 675.1,125.7 690.2,125.7 C 705.2,125.7 720.3,125.8 735.3,125.8 C 750.5,125.8 765.6,125.8 780.7,125.8 C 795.8,125.8 810.8,125.8 825.9,125.8 C 840.9,125.8 856.0,125.8 871.1,125.8 C 886.2,125.8 901.2,125.8 916.2,125.8 C 931.3,125.8 946.4,162.1 961.5,162.1 C 976.2,162.1 990.9,162.1 1005.6,162.1 C 1021.1,162.1 1036.5,162.7 1052.0,163.0" fill="none" stroke="var(--t-down,#f87171)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M 0.0,37.9 C 3.3,37.9 6.5,37.9 9.8,37.9 C 25.0,37.9 40.3,27.0 55.6,27.0 C 70.3,27.0 85.1,27.0 99.9,27.0 C 115.2,27.0 130.5,27.0 145.8,27.0 C 160.7,27.0 175.6,44.6 190.5,45.2 C 205.6,45.7 220.8,46.1 235.9,46.1 C 251.0,46.1 266.1,46.1 281.2,46.1 C 296.4,46.1 311.6,46.1 326.7,46.1 C 341.8,46.1 356.8,46.1 371.8,46.1 C 386.9,46.1 402.0,46.1 417.1,46.1 C 432.2,46.1 447.4,140.3 462.5,140.3 C 477.6,140.3 492.7,140.3 507.8,140.3 C 522.9,140.3 538.0,125.7 553.2,125.7 C 568.3,125.7 583.4,125.7 598.5,125.7 C 613.6,125.7 628.7,125.7 643.8,125.7 C 659.0,125.7 674.1,125.7 689.2,125.7 C 704.3,125.7 719.4,125.8 734.5,125.8 C 749.6,125.8 764.8,125.8 780.0,125.8 C 795.1,125.8 810.2,125.8 825.2,125.8 C 840.4,125.8 855.5,125.8 870.6,125.8 C 885.7,125.8 900.8,125.8 915.9,125.8 C 931.0,125.8 946.1,162.1 961.2,162.1 C 976.0,162.1 990.7,162.1 1005.5,162.1 C 1021.0,162.1 1036.5,162.7 1052.0,163.0 L 1052.0,163.0 L 0.0,163.0 Z" fill="url(#portfolioFillDown_1D)" stroke="none" />
+      <path d="M 0.0,37.9 C 3.3,37.9 6.5,37.9 9.8,37.9 C 25.0,37.9 40.3,27.0 55.6,27.0 C 70.3,27.0 85.1,27.0 99.9,27.0 C 115.2,27.0 130.5,27.0 145.8,27.0 C 160.7,27.0 175.6,44.6 190.5,45.2 C 205.6,45.7 220.8,46.1 235.9,46.1 C 251.0,46.1 266.1,46.1 281.2,46.1 C 296.4,46.1 311.6,46.1 326.7,46.1 C 341.8,46.1 356.8,46.1 371.8,46.1 C 386.9,46.1 402.0,46.1 417.1,46.1 C 432.2,46.1 447.4,140.3 462.5,140.3 C 477.6,140.3 492.7,140.3 507.8,140.3 C 522.9,140.3 538.0,125.7 553.2,125.7 C 568.3,125.7 583.4,125.7 598.5,125.7 C 613.6,125.7 628.7,125.7 643.8,125.7 C 659.0,125.7 674.1,125.7 689.2,125.7 C 704.3,125.7 719.4,125.8 734.5,125.8 C 749.6,125.8 764.8,125.8 780.0,125.8 C 795.1,125.8 810.2,125.8 825.2,125.8 C 840.4,125.8 855.5,125.8 870.6,125.8 C 885.7,125.8 900.8,125.8 915.9,125.8 C 931.0,125.8 946.1,162.1 961.2,162.1 C 976.0,162.1 990.7,162.1 1005.5,162.1 C 1021.0,162.1 1036.5,162.7 1052.0,163.0" fill="none" stroke="var(--t-down,#f87171)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
     </svg><span class="portfolio__chart-dot portfolio__chart-dot--down" style="left:100.00%; top:85.79%;"></span></div>
       </div>
       <div class="portfolio__chart-xlabels"><span>5 PM</span><span>11 PM</span><span>5 AM</span><span>11 AM</span><span>4 PM</span></div></div>
@@ -3216,7 +3245,7 @@ async function refreshDashboards() {
           <span class="portfolio__value">¥560,179</span>
           <span class="portfolio__badge profit--up">▲ +¥130,742 (+30.4%)</span>
         </div>
-        <p class="portfolio__sub">Since Dec 24, 5:39 PM: ¥429,437 → ¥560,179</p>
+        <p class="portfolio__sub">Since Dec 24, 5:43 PM: ¥429,437 → ¥560,179</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥575,309</span><span>¥484,960</span><span>¥394,610</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -3232,8 +3261,8 @@ async function refreshDashboards() {
       </defs>
       <line x1="0" y1="163.0" x2="1052" y2="163.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" /><line x1="0" y1="95.0" x2="1052" y2="95.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" /><line x1="0" y1="27.0" x2="1052" y2="27.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" />
       <line x1="0" y1="136.8" x2="1052" y2="136.8" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="5 5" opacity="0.6" />
-      <path d="M 0.0,136.8 C 6.8,136.8 13.6,136.8 20.4,136.8 C 28.8,136.8 37.2,162.5 45.7,162.5 C 54.0,162.5 62.4,162.5 70.8,162.5 C 79.2,162.5 87.6,162.5 96.0,162.5 C 104.4,162.5 112.8,162.6 121.1,162.6 C 129.5,162.6 137.9,162.9 146.3,162.9 C 154.7,163.0 163.1,163.0 171.5,163.0 C 179.8,163.0 188.2,163.0 196.6,163.0 C 205.0,163.0 213.4,163.0 221.8,163.0 C 230.2,163.0 238.6,163.0 247.0,163.0 C 255.4,163.0 263.8,162.9 272.2,162.9 C 280.5,162.9 288.9,162.9 297.3,162.9 C 305.7,162.9 314.1,149.7 322.5,149.7 C 330.9,149.6 339.3,149.6 347.7,149.6 C 356.0,149.6 364.4,149.6 372.8,149.6 C 381.2,149.6 389.6,158.4 398.0,158.4 C 406.4,158.4 414.7,158.4 423.1,158.4 C 431.5,158.4 439.9,158.3 448.3,158.3 C 456.7,158.3 465.1,158.3 473.4,158.3 C 481.8,158.3 490.2,158.7 498.6,158.7 C 507.0,158.7 515.4,158.7 523.7,158.7 C 532.1,158.7 540.5,158.7 548.9,158.7 C 557.3,158.7 565.7,158.7 574.1,158.7 C 582.5,158.7 590.8,158.7 599.2,158.7 C 607.6,158.7 616.0,158.4 624.4,158.4 C 632.8,158.4 641.2,158.4 649.6,158.4 C 657.9,158.4 666.3,158.4 674.7,158.4 C 683.1,158.4 691.5,158.4 699.8,158.4 C 708.2,158.4 716.6,158.4 725.0,158.4 C 733.4,158.4 741.8,158.4 750.2,158.3 C 758.6,158.3 766.9,157.9 775.3,157.9 C 783.7,157.9 792.1,158.3 800.5,158.3 C 808.9,158.3 817.4,27.0 825.8,27.0 C 834.2,27.0 842.6,27.0 851.0,27.0 C 859.4,27.0 867.8,27.0 876.2,27.0 C 884.5,27.0 892.9,33.2 901.3,33.2 C 909.6,33.2 918.0,32.7 926.3,32.7 C 934.7,32.7 943.0,33.1 951.4,33.5 C 959.8,34.0 968.1,37.4 976.5,37.4 C 984.9,37.4 993.3,36.8 1001.7,36.8 C 1010.1,36.8 1018.4,36.8 1026.8,36.8 C 1035.2,36.8 1043.6,37.9 1052.0,38.4 L 1052.0,163.0 L 0.0,163.0 Z" fill="url(#portfolioFillUp_1W)" stroke="none" />
-      <path d="M 0.0,136.8 C 6.8,136.8 13.6,136.8 20.4,136.8 C 28.8,136.8 37.2,162.5 45.7,162.5 C 54.0,162.5 62.4,162.5 70.8,162.5 C 79.2,162.5 87.6,162.5 96.0,162.5 C 104.4,162.5 112.8,162.6 121.1,162.6 C 129.5,162.6 137.9,162.9 146.3,162.9 C 154.7,163.0 163.1,163.0 171.5,163.0 C 179.8,163.0 188.2,163.0 196.6,163.0 C 205.0,163.0 213.4,163.0 221.8,163.0 C 230.2,163.0 238.6,163.0 247.0,163.0 C 255.4,163.0 263.8,162.9 272.2,162.9 C 280.5,162.9 288.9,162.9 297.3,162.9 C 305.7,162.9 314.1,149.7 322.5,149.7 C 330.9,149.6 339.3,149.6 347.7,149.6 C 356.0,149.6 364.4,149.6 372.8,149.6 C 381.2,149.6 389.6,158.4 398.0,158.4 C 406.4,158.4 414.7,158.4 423.1,158.4 C 431.5,158.4 439.9,158.3 448.3,158.3 C 456.7,158.3 465.1,158.3 473.4,158.3 C 481.8,158.3 490.2,158.7 498.6,158.7 C 507.0,158.7 515.4,158.7 523.7,158.7 C 532.1,158.7 540.5,158.7 548.9,158.7 C 557.3,158.7 565.7,158.7 574.1,158.7 C 582.5,158.7 590.8,158.7 599.2,158.7 C 607.6,158.7 616.0,158.4 624.4,158.4 C 632.8,158.4 641.2,158.4 649.6,158.4 C 657.9,158.4 666.3,158.4 674.7,158.4 C 683.1,158.4 691.5,158.4 699.8,158.4 C 708.2,158.4 716.6,158.4 725.0,158.4 C 733.4,158.4 741.8,158.4 750.2,158.3 C 758.6,158.3 766.9,157.9 775.3,157.9 C 783.7,157.9 792.1,158.3 800.5,158.3 C 808.9,158.3 817.4,27.0 825.8,27.0 C 834.2,27.0 842.6,27.0 851.0,27.0 C 859.4,27.0 867.8,27.0 876.2,27.0 C 884.5,27.0 892.9,33.2 901.3,33.2 C 909.6,33.2 918.0,32.7 926.3,32.7 C 934.7,32.7 943.0,33.1 951.4,33.5 C 959.8,34.0 968.1,37.4 976.5,37.4 C 984.9,37.4 993.3,36.8 1001.7,36.8 C 1010.1,36.8 1018.4,36.8 1026.8,36.8 C 1035.2,36.8 1043.6,37.9 1052.0,38.4" fill="none" stroke="var(--t-up,#34d399)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M 0.0,136.8 C 6.7,136.8 13.3,136.8 20.0,136.8 C 28.4,136.8 36.8,162.5 45.3,162.5 C 53.7,162.5 62.1,162.5 70.4,162.5 C 78.8,162.5 87.2,162.5 95.6,162.5 C 104.0,162.5 112.4,162.6 120.8,162.6 C 129.2,162.6 137.6,162.9 146.0,162.9 C 154.4,163.0 162.7,163.0 171.1,163.0 C 179.5,163.0 187.9,163.0 196.3,163.0 C 204.7,163.0 213.1,163.0 221.5,163.0 C 229.9,163.0 238.3,163.0 246.7,163.0 C 255.1,163.0 263.5,162.9 271.9,162.9 C 280.2,162.9 288.6,162.9 297.0,162.9 C 305.4,162.9 313.8,149.7 322.2,149.7 C 330.6,149.6 339.0,149.6 347.4,149.6 C 355.8,149.6 364.2,149.6 372.5,149.6 C 380.9,149.6 389.3,158.4 397.7,158.4 C 406.1,158.4 414.5,158.4 422.9,158.4 C 431.3,158.4 439.7,158.3 448.1,158.3 C 456.4,158.3 464.8,158.3 473.2,158.3 C 481.6,158.3 490.0,158.7 498.4,158.7 C 506.8,158.7 515.2,158.7 523.5,158.7 C 531.9,158.7 540.3,158.7 548.7,158.7 C 557.1,158.7 565.5,158.7 573.9,158.7 C 582.3,158.7 590.7,158.7 599.1,158.7 C 607.4,158.7 615.8,158.4 624.2,158.4 C 632.6,158.4 641.0,158.4 649.4,158.4 C 657.8,158.4 666.2,158.4 674.5,158.4 C 682.9,158.4 691.3,158.4 699.7,158.4 C 708.1,158.4 716.5,158.4 724.9,158.4 C 733.3,158.4 741.7,158.4 750.1,158.3 C 758.4,158.3 766.8,157.9 775.2,157.9 C 783.6,157.9 792.0,158.3 800.4,158.3 C 808.8,158.3 817.3,27.0 825.7,27.0 C 834.1,27.0 842.5,27.0 850.9,27.0 C 859.3,27.0 867.7,27.0 876.1,27.0 C 884.5,27.0 892.8,33.2 901.2,33.2 C 909.6,33.2 917.9,32.7 926.2,32.7 C 934.6,32.7 943.0,33.1 951.4,33.5 C 959.7,34.0 968.1,37.4 976.5,37.4 C 984.9,37.4 993.3,36.8 1001.7,36.8 C 1010.0,36.8 1018.4,36.8 1026.8,36.8 C 1035.2,36.8 1043.6,37.9 1052.0,38.4 L 1052.0,163.0 L 0.0,163.0 Z" fill="url(#portfolioFillUp_1W)" stroke="none" />
+      <path d="M 0.0,136.8 C 6.7,136.8 13.3,136.8 20.0,136.8 C 28.4,136.8 36.8,162.5 45.3,162.5 C 53.7,162.5 62.1,162.5 70.4,162.5 C 78.8,162.5 87.2,162.5 95.6,162.5 C 104.0,162.5 112.4,162.6 120.8,162.6 C 129.2,162.6 137.6,162.9 146.0,162.9 C 154.4,163.0 162.7,163.0 171.1,163.0 C 179.5,163.0 187.9,163.0 196.3,163.0 C 204.7,163.0 213.1,163.0 221.5,163.0 C 229.9,163.0 238.3,163.0 246.7,163.0 C 255.1,163.0 263.5,162.9 271.9,162.9 C 280.2,162.9 288.6,162.9 297.0,162.9 C 305.4,162.9 313.8,149.7 322.2,149.7 C 330.6,149.6 339.0,149.6 347.4,149.6 C 355.8,149.6 364.2,149.6 372.5,149.6 C 380.9,149.6 389.3,158.4 397.7,158.4 C 406.1,158.4 414.5,158.4 422.9,158.4 C 431.3,158.4 439.7,158.3 448.1,158.3 C 456.4,158.3 464.8,158.3 473.2,158.3 C 481.6,158.3 490.0,158.7 498.4,158.7 C 506.8,158.7 515.2,158.7 523.5,158.7 C 531.9,158.7 540.3,158.7 548.7,158.7 C 557.1,158.7 565.5,158.7 573.9,158.7 C 582.3,158.7 590.7,158.7 599.1,158.7 C 607.4,158.7 615.8,158.4 624.2,158.4 C 632.6,158.4 641.0,158.4 649.4,158.4 C 657.8,158.4 666.2,158.4 674.5,158.4 C 682.9,158.4 691.3,158.4 699.7,158.4 C 708.1,158.4 716.5,158.4 724.9,158.4 C 733.3,158.4 741.7,158.4 750.1,158.3 C 758.4,158.3 766.8,157.9 775.2,157.9 C 783.6,157.9 792.0,158.3 800.4,158.3 C 808.8,158.3 817.3,27.0 825.7,27.0 C 834.1,27.0 842.5,27.0 850.9,27.0 C 859.3,27.0 867.7,27.0 876.1,27.0 C 884.5,27.0 892.8,33.2 901.2,33.2 C 909.6,33.2 917.9,32.7 926.2,32.7 C 934.6,32.7 943.0,33.1 951.4,33.5 C 959.7,34.0 968.1,37.4 976.5,37.4 C 984.9,37.4 993.3,36.8 1001.7,36.8 C 1010.0,36.8 1018.4,36.8 1026.8,36.8 C 1035.2,36.8 1043.6,37.9 1052.0,38.4" fill="none" stroke="var(--t-up,#34d399)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
     </svg><span class="portfolio__chart-dot portfolio__chart-dot--up" style="left:100.00%; top:20.20%;"></span></div>
       </div>
       <div class="portfolio__chart-xlabels"><span>12/24</span><span>12/26</span><span>12/28</span><span>12/29</span><span>12/31</span></div></div>
@@ -3243,7 +3272,7 @@ async function refreshDashboards() {
           <span class="portfolio__value">¥560,179</span>
           <span class="portfolio__badge profit--up">▲ +¥375,343 (+203.1%)</span>
         </div>
-        <p class="portfolio__sub">Since Dec 01, 5:39 PM: ¥184,836 → ¥560,179</p>
+        <p class="portfolio__sub">Since Dec 01, 5:43 PM: ¥184,836 → ¥560,179</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥575,309</span><span>¥343,572</span><span>¥111,836</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -3259,8 +3288,8 @@ async function refreshDashboards() {
       </defs>
       <line x1="0" y1="163.0" x2="1052" y2="163.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" /><line x1="0" y1="95.0" x2="1052" y2="95.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" /><line x1="0" y1="27.0" x2="1052" y2="27.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" />
       <line x1="0" y1="141.6" x2="1052" y2="141.6" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="5 5" opacity="0.6" />
-      <path d="M 0.0,141.6 C 7.4,141.6 14.8,141.6 22.3,141.5 C 34.0,141.5 45.7,141.0 57.4,141.0 C 69.1,141.0 80.8,141.5 92.5,141.5 C 104.2,141.5 115.9,140.9 127.6,140.9 C 139.3,140.9 151.0,161.3 162.7,161.6 C 174.4,161.8 186.1,162.0 197.8,162.0 C 209.5,162.0 221.2,161.9 232.9,161.9 C 244.6,161.9 256.3,161.4 268.0,161.4 C 279.7,161.4 291.4,161.7 303.1,161.7 C 314.8,161.7 326.5,160.3 338.2,160.3 C 349.9,160.3 361.6,160.3 373.3,160.3 C 385.0,160.3 396.7,160.5 408.4,160.8 C 420.1,161.1 431.8,163.0 443.5,163.0 C 455.2,163.0 466.9,162.4 478.6,162.4 C 490.3,162.4 502.0,162.8 513.7,162.8 C 525.4,162.8 537.1,162.6 548.8,162.5 C 560.5,162.4 572.2,162.3 583.9,162.2 C 595.6,162.0 607.3,162.0 619.0,161.7 C 630.7,161.3 642.4,82.5 654.1,82.5 C 665.8,82.5 677.5,82.5 689.2,82.5 C 700.9,82.5 712.6,83.1 724.3,83.1 C 736.0,83.1 747.7,69.7 759.4,69.7 C 771.1,69.7 782.8,69.7 794.5,69.9 C 806.3,70.0 818.0,79.7 829.7,79.8 C 841.4,80.0 853.1,80.0 864.8,80.0 C 876.5,80.0 888.2,78.2 899.9,78.2 C 911.6,78.2 923.3,78.4 935.0,78.4 C 946.7,78.4 958.4,78.3 970.1,78.2 C 981.8,78.1 993.5,27.0 1005.2,27.0 C 1016.9,27.0 1028.6,30.0 1040.3,30.8 C 1044.2,31.1 1048.1,31.2 1052.0,31.4 L 1052.0,163.0 L 0.0,163.0 Z" fill="url(#portfolioFillUp_1M)" stroke="none" />
-      <path d="M 0.0,141.6 C 7.4,141.6 14.8,141.6 22.3,141.5 C 34.0,141.5 45.7,141.0 57.4,141.0 C 69.1,141.0 80.8,141.5 92.5,141.5 C 104.2,141.5 115.9,140.9 127.6,140.9 C 139.3,140.9 151.0,161.3 162.7,161.6 C 174.4,161.8 186.1,162.0 197.8,162.0 C 209.5,162.0 221.2,161.9 232.9,161.9 C 244.6,161.9 256.3,161.4 268.0,161.4 C 279.7,161.4 291.4,161.7 303.1,161.7 C 314.8,161.7 326.5,160.3 338.2,160.3 C 349.9,160.3 361.6,160.3 373.3,160.3 C 385.0,160.3 396.7,160.5 408.4,160.8 C 420.1,161.1 431.8,163.0 443.5,163.0 C 455.2,163.0 466.9,162.4 478.6,162.4 C 490.3,162.4 502.0,162.8 513.7,162.8 C 525.4,162.8 537.1,162.6 548.8,162.5 C 560.5,162.4 572.2,162.3 583.9,162.2 C 595.6,162.0 607.3,162.0 619.0,161.7 C 630.7,161.3 642.4,82.5 654.1,82.5 C 665.8,82.5 677.5,82.5 689.2,82.5 C 700.9,82.5 712.6,83.1 724.3,83.1 C 736.0,83.1 747.7,69.7 759.4,69.7 C 771.1,69.7 782.8,69.7 794.5,69.9 C 806.3,70.0 818.0,79.7 829.7,79.8 C 841.4,80.0 853.1,80.0 864.8,80.0 C 876.5,80.0 888.2,78.2 899.9,78.2 C 911.6,78.2 923.3,78.4 935.0,78.4 C 946.7,78.4 958.4,78.3 970.1,78.2 C 981.8,78.1 993.5,27.0 1005.2,27.0 C 1016.9,27.0 1028.6,30.0 1040.3,30.8 C 1044.2,31.1 1048.1,31.2 1052.0,31.4" fill="none" stroke="var(--t-up,#34d399)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M 0.0,141.6 C 7.4,141.6 14.8,141.6 22.2,141.5 C 33.9,141.5 45.6,141.0 57.3,141.0 C 69.0,141.0 80.7,141.5 92.4,141.5 C 104.1,141.5 115.8,140.9 127.5,140.9 C 139.2,140.9 150.9,161.3 162.6,161.6 C 174.3,161.8 186.0,162.0 197.7,162.0 C 209.4,162.0 221.1,161.9 232.8,161.9 C 244.5,161.9 256.2,161.4 267.9,161.4 C 279.6,161.4 291.3,161.7 303.0,161.7 C 314.7,161.7 326.4,160.3 338.1,160.3 C 349.8,160.3 361.5,160.3 373.2,160.3 C 384.9,160.3 396.6,160.5 408.4,160.8 C 420.1,161.1 431.8,163.0 443.5,163.0 C 455.2,163.0 466.9,162.4 478.6,162.4 C 490.3,162.4 502.0,162.8 513.7,162.8 C 525.4,162.8 537.1,162.6 548.8,162.5 C 560.5,162.4 572.2,162.3 583.9,162.2 C 595.6,162.0 607.3,162.0 619.0,161.7 C 630.7,161.3 642.4,82.5 654.1,82.5 C 665.8,82.5 677.5,82.5 689.2,82.5 C 700.9,82.5 712.6,83.1 724.3,83.1 C 736.0,83.1 747.7,69.7 759.4,69.7 C 771.1,69.7 782.8,69.7 794.5,69.9 C 806.2,70.0 817.9,79.7 829.7,79.8 C 841.4,80.0 853.1,80.0 864.8,80.0 C 876.5,80.0 888.2,78.2 899.9,78.2 C 911.6,78.2 923.3,78.4 935.0,78.4 C 946.7,78.4 958.4,78.3 970.1,78.2 C 981.8,78.1 993.5,27.0 1005.2,27.0 C 1016.9,27.0 1028.6,30.0 1040.3,30.8 C 1044.2,31.1 1048.1,31.2 1052.0,31.4 L 1052.0,163.0 L 0.0,163.0 Z" fill="url(#portfolioFillUp_1M)" stroke="none" />
+      <path d="M 0.0,141.6 C 7.4,141.6 14.8,141.6 22.2,141.5 C 33.9,141.5 45.6,141.0 57.3,141.0 C 69.0,141.0 80.7,141.5 92.4,141.5 C 104.1,141.5 115.8,140.9 127.5,140.9 C 139.2,140.9 150.9,161.3 162.6,161.6 C 174.3,161.8 186.0,162.0 197.7,162.0 C 209.4,162.0 221.1,161.9 232.8,161.9 C 244.5,161.9 256.2,161.4 267.9,161.4 C 279.6,161.4 291.3,161.7 303.0,161.7 C 314.7,161.7 326.4,160.3 338.1,160.3 C 349.8,160.3 361.5,160.3 373.2,160.3 C 384.9,160.3 396.6,160.5 408.4,160.8 C 420.1,161.1 431.8,163.0 443.5,163.0 C 455.2,163.0 466.9,162.4 478.6,162.4 C 490.3,162.4 502.0,162.8 513.7,162.8 C 525.4,162.8 537.1,162.6 548.8,162.5 C 560.5,162.4 572.2,162.3 583.9,162.2 C 595.6,162.0 607.3,162.0 619.0,161.7 C 630.7,161.3 642.4,82.5 654.1,82.5 C 665.8,82.5 677.5,82.5 689.2,82.5 C 700.9,82.5 712.6,83.1 724.3,83.1 C 736.0,83.1 747.7,69.7 759.4,69.7 C 771.1,69.7 782.8,69.7 794.5,69.9 C 806.2,70.0 817.9,79.7 829.7,79.8 C 841.4,80.0 853.1,80.0 864.8,80.0 C 876.5,80.0 888.2,78.2 899.9,78.2 C 911.6,78.2 923.3,78.4 935.0,78.4 C 946.7,78.4 958.4,78.3 970.1,78.2 C 981.8,78.1 993.5,27.0 1005.2,27.0 C 1016.9,27.0 1028.6,30.0 1040.3,30.8 C 1044.2,31.1 1048.1,31.2 1052.0,31.4" fill="none" stroke="var(--t-up,#34d399)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
     </svg><span class="portfolio__chart-dot portfolio__chart-dot--up" style="left:100.00%; top:16.55%;"></span></div>
       </div>
       <div class="portfolio__chart-xlabels"><span>12/1</span><span>12/9</span><span>12/16</span><span>12/24</span><span>12/31</span></div></div>
@@ -3270,7 +3299,7 @@ async function refreshDashboards() {
           <span class="portfolio__value">¥560,179</span>
           <span class="portfolio__badge profit--up">▲ +¥517,229 (+1204.3%)</span>
         </div>
-        <p class="portfolio__sub">Since Oct 02, 5:39 PM: ¥42,950 → ¥560,179</p>
+        <p class="portfolio__sub">Since Oct 02, 5:43 PM: ¥42,950 → ¥560,179</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥562,237</span><span>¥299,324</span><span>¥36,410</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -3286,8 +3315,8 @@ async function refreshDashboards() {
       </defs>
       <line x1="0" y1="163.0" x2="1052" y2="163.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" /><line x1="0" y1="95.0" x2="1052" y2="95.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" /><line x1="0" y1="27.0" x2="1052" y2="27.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" />
       <line x1="0" y1="161.3" x2="1052" y2="161.3" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="5 5" opacity="0.6" />
-      <path d="M 0.0,161.3 C 6.4,161.7 12.7,162.4 19.1,162.4 C 26.9,162.4 34.7,161.3 42.5,161.3 C 50.3,161.3 58.1,162.0 65.9,162.0 C 73.7,162.0 81.5,161.5 89.3,161.5 C 97.1,161.4 104.8,161.4 112.6,161.4 C 120.4,161.4 128.2,161.6 136.0,161.6 C 143.8,161.6 151.6,161.2 159.4,161.2 C 167.2,161.2 175.0,161.3 182.8,161.4 C 190.6,161.6 198.4,162.0 206.2,162.0 C 214.0,162.0 221.8,162.0 229.6,162.0 C 237.4,162.0 245.2,162.0 253.0,161.9 C 260.8,161.9 268.5,161.6 276.3,161.6 C 284.1,161.6 291.9,161.7 299.7,161.7 C 307.5,161.7 315.3,161.2 323.1,161.2 C 330.9,161.2 338.7,161.9 346.5,161.9 C 354.3,161.9 362.1,161.8 369.9,161.7 C 377.7,161.5 385.5,161.0 393.3,161.0 C 400.9,161.0 408.5,161.7 416.2,162.0 C 424.1,162.2 432.1,162.6 440.0,162.6 C 447.8,162.6 455.6,161.5 463.4,161.5 C 471.2,161.5 479.0,161.7 486.8,161.8 C 494.6,161.8 502.4,161.8 510.2,161.9 C 518.0,162.0 525.8,162.3 533.6,162.4 C 541.4,162.4 549.2,162.4 557.0,162.5 C 564.8,162.6 572.6,163.0 580.4,163.0 C 588.2,163.0 596.0,142.2 603.8,142.2 C 611.5,142.2 619.3,142.4 627.1,142.4 C 634.9,142.4 642.7,142.4 650.5,142.4 C 658.3,142.4 666.1,142.7 673.9,142.7 C 681.7,142.7 689.5,125.1 697.3,124.7 C 705.1,124.3 712.9,124.1 720.7,124.1 C 728.5,124.1 736.3,124.0 744.1,124.0 C 751.9,124.0 759.7,142.6 767.5,142.6 C 775.2,142.6 783.0,142.3 790.8,142.1 C 798.6,141.9 806.4,141.1 814.2,141.1 C 822.0,141.1 829.8,141.3 837.6,141.6 C 845.4,141.8 853.2,142.9 861.0,142.9 C 868.8,143.0 876.6,143.0 884.4,143.0 C 892.2,143.0 900.0,142.8 907.8,142.3 C 915.6,141.8 923.4,79.1 931.2,72.6 C 939.0,66.1 946.7,61.2 954.5,61.2 C 962.3,61.2 970.1,70.2 977.9,70.2 C 985.7,70.2 993.5,68.8 1001.3,68.8 C 1009.1,68.8 1016.9,68.8 1024.7,68.8 C 1032.5,68.8 1040.3,27.0 1048.1,27.0 C 1049.4,27.0 1050.7,27.4 1052.0,27.5 L 1052.0,163.0 L 0.0,163.0 Z" fill="url(#portfolioFillUp_3M)" stroke="none" />
-      <path d="M 0.0,161.3 C 6.4,161.7 12.7,162.4 19.1,162.4 C 26.9,162.4 34.7,161.3 42.5,161.3 C 50.3,161.3 58.1,162.0 65.9,162.0 C 73.7,162.0 81.5,161.5 89.3,161.5 C 97.1,161.4 104.8,161.4 112.6,161.4 C 120.4,161.4 128.2,161.6 136.0,161.6 C 143.8,161.6 151.6,161.2 159.4,161.2 C 167.2,161.2 175.0,161.3 182.8,161.4 C 190.6,161.6 198.4,162.0 206.2,162.0 C 214.0,162.0 221.8,162.0 229.6,162.0 C 237.4,162.0 245.2,162.0 253.0,161.9 C 260.8,161.9 268.5,161.6 276.3,161.6 C 284.1,161.6 291.9,161.7 299.7,161.7 C 307.5,161.7 315.3,161.2 323.1,161.2 C 330.9,161.2 338.7,161.9 346.5,161.9 C 354.3,161.9 362.1,161.8 369.9,161.7 C 377.7,161.5 385.5,161.0 393.3,161.0 C 400.9,161.0 408.5,161.7 416.2,162.0 C 424.1,162.2 432.1,162.6 440.0,162.6 C 447.8,162.6 455.6,161.5 463.4,161.5 C 471.2,161.5 479.0,161.7 486.8,161.8 C 494.6,161.8 502.4,161.8 510.2,161.9 C 518.0,162.0 525.8,162.3 533.6,162.4 C 541.4,162.4 549.2,162.4 557.0,162.5 C 564.8,162.6 572.6,163.0 580.4,163.0 C 588.2,163.0 596.0,142.2 603.8,142.2 C 611.5,142.2 619.3,142.4 627.1,142.4 C 634.9,142.4 642.7,142.4 650.5,142.4 C 658.3,142.4 666.1,142.7 673.9,142.7 C 681.7,142.7 689.5,125.1 697.3,124.7 C 705.1,124.3 712.9,124.1 720.7,124.1 C 728.5,124.1 736.3,124.0 744.1,124.0 C 751.9,124.0 759.7,142.6 767.5,142.6 C 775.2,142.6 783.0,142.3 790.8,142.1 C 798.6,141.9 806.4,141.1 814.2,141.1 C 822.0,141.1 829.8,141.3 837.6,141.6 C 845.4,141.8 853.2,142.9 861.0,142.9 C 868.8,143.0 876.6,143.0 884.4,143.0 C 892.2,143.0 900.0,142.8 907.8,142.3 C 915.6,141.8 923.4,79.1 931.2,72.6 C 939.0,66.1 946.7,61.2 954.5,61.2 C 962.3,61.2 970.1,70.2 977.9,70.2 C 985.7,70.2 993.5,68.8 1001.3,68.8 C 1009.1,68.8 1016.9,68.8 1024.7,68.8 C 1032.5,68.8 1040.3,27.0 1048.1,27.0 C 1049.4,27.0 1050.7,27.4 1052.0,27.5" fill="none" stroke="var(--t-up,#34d399)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M 0.0,161.3 C 6.4,161.7 12.7,162.4 19.1,162.4 C 26.9,162.4 34.7,161.3 42.5,161.3 C 50.3,161.3 58.0,162.0 65.8,162.0 C 73.6,162.0 81.4,161.5 89.2,161.5 C 97.0,161.4 104.8,161.4 112.6,161.4 C 120.4,161.4 128.2,161.6 136.0,161.6 C 143.8,161.6 151.6,161.2 159.4,161.2 C 167.2,161.2 175.0,161.3 182.8,161.4 C 190.6,161.6 198.4,162.0 206.2,162.0 C 214.0,162.0 221.8,162.0 229.5,162.0 C 237.3,162.0 245.1,162.0 252.9,161.9 C 260.7,161.9 268.5,161.6 276.3,161.6 C 284.1,161.6 291.9,161.7 299.7,161.7 C 307.5,161.7 315.3,161.2 323.1,161.2 C 330.9,161.2 338.7,161.9 346.5,161.9 C 354.3,161.9 362.1,161.8 369.9,161.7 C 377.7,161.5 385.5,161.0 393.2,161.0 C 400.9,161.0 408.5,161.7 416.1,162.0 C 424.1,162.2 432.1,162.6 440.0,162.6 C 447.8,162.6 455.6,161.5 463.4,161.5 C 471.2,161.5 479.0,161.7 486.8,161.8 C 494.6,161.8 502.4,161.8 510.2,161.9 C 518.0,162.0 525.8,162.3 533.6,162.4 C 541.4,162.4 549.2,162.4 557.0,162.5 C 564.8,162.6 572.6,163.0 580.3,163.0 C 588.1,163.0 595.9,142.2 603.7,142.2 C 611.5,142.2 619.3,142.4 627.1,142.4 C 634.9,142.4 642.7,142.4 650.5,142.4 C 658.3,142.4 666.1,142.7 673.9,142.7 C 681.7,142.7 689.5,125.1 697.3,124.7 C 705.1,124.3 712.9,124.1 720.7,124.1 C 728.5,124.1 736.3,124.0 744.1,124.0 C 751.9,124.0 759.6,142.6 767.4,142.6 C 775.2,142.6 783.0,142.3 790.8,142.1 C 798.6,141.9 806.4,141.1 814.2,141.1 C 822.0,141.1 829.8,141.3 837.6,141.6 C 845.4,141.8 853.2,142.9 861.0,142.9 C 868.8,143.0 876.6,143.0 884.4,143.0 C 892.2,143.0 900.0,142.8 907.8,142.3 C 915.6,141.8 923.4,79.1 931.2,72.6 C 939.0,66.1 946.7,61.2 954.5,61.2 C 962.3,61.2 970.1,70.2 977.9,70.2 C 985.7,70.2 993.5,68.8 1001.3,68.8 C 1009.1,68.8 1016.9,68.8 1024.7,68.8 C 1032.5,68.8 1040.3,27.0 1048.1,27.0 C 1049.4,27.0 1050.7,27.4 1052.0,27.5 L 1052.0,163.0 L 0.0,163.0 Z" fill="url(#portfolioFillUp_3M)" stroke="none" />
+      <path d="M 0.0,161.3 C 6.4,161.7 12.7,162.4 19.1,162.4 C 26.9,162.4 34.7,161.3 42.5,161.3 C 50.3,161.3 58.0,162.0 65.8,162.0 C 73.6,162.0 81.4,161.5 89.2,161.5 C 97.0,161.4 104.8,161.4 112.6,161.4 C 120.4,161.4 128.2,161.6 136.0,161.6 C 143.8,161.6 151.6,161.2 159.4,161.2 C 167.2,161.2 175.0,161.3 182.8,161.4 C 190.6,161.6 198.4,162.0 206.2,162.0 C 214.0,162.0 221.8,162.0 229.5,162.0 C 237.3,162.0 245.1,162.0 252.9,161.9 C 260.7,161.9 268.5,161.6 276.3,161.6 C 284.1,161.6 291.9,161.7 299.7,161.7 C 307.5,161.7 315.3,161.2 323.1,161.2 C 330.9,161.2 338.7,161.9 346.5,161.9 C 354.3,161.9 362.1,161.8 369.9,161.7 C 377.7,161.5 385.5,161.0 393.2,161.0 C 400.9,161.0 408.5,161.7 416.1,162.0 C 424.1,162.2 432.1,162.6 440.0,162.6 C 447.8,162.6 455.6,161.5 463.4,161.5 C 471.2,161.5 479.0,161.7 486.8,161.8 C 494.6,161.8 502.4,161.8 510.2,161.9 C 518.0,162.0 525.8,162.3 533.6,162.4 C 541.4,162.4 549.2,162.4 557.0,162.5 C 564.8,162.6 572.6,163.0 580.3,163.0 C 588.1,163.0 595.9,142.2 603.7,142.2 C 611.5,142.2 619.3,142.4 627.1,142.4 C 634.9,142.4 642.7,142.4 650.5,142.4 C 658.3,142.4 666.1,142.7 673.9,142.7 C 681.7,142.7 689.5,125.1 697.3,124.7 C 705.1,124.3 712.9,124.1 720.7,124.1 C 728.5,124.1 736.3,124.0 744.1,124.0 C 751.9,124.0 759.6,142.6 767.4,142.6 C 775.2,142.6 783.0,142.3 790.8,142.1 C 798.6,141.9 806.4,141.1 814.2,141.1 C 822.0,141.1 829.8,141.3 837.6,141.6 C 845.4,141.8 853.2,142.9 861.0,142.9 C 868.8,143.0 876.6,143.0 884.4,143.0 C 892.2,143.0 900.0,142.8 907.8,142.3 C 915.6,141.8 923.4,79.1 931.2,72.6 C 939.0,66.1 946.7,61.2 954.5,61.2 C 962.3,61.2 970.1,70.2 977.9,70.2 C 985.7,70.2 993.5,68.8 1001.3,68.8 C 1009.1,68.8 1016.9,68.8 1024.7,68.8 C 1032.5,68.8 1040.3,27.0 1048.1,27.0 C 1049.4,27.0 1050.7,27.4 1052.0,27.5" fill="none" stroke="var(--t-up,#34d399)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
     </svg><span class="portfolio__chart-dot portfolio__chart-dot--up" style="left:100.00%; top:14.49%;"></span></div>
       </div>
       <div class="portfolio__chart-xlabels"><span>10/2</span><span>10/25</span><span>11/16</span><span>12/9</span><span>12/31</span></div></div>

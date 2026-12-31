@@ -1892,7 +1892,7 @@
   #stPanel .st-chips .on { border-color: #8ab4ff; background: #26324d; } #stPanel .st-icons button { font-size: 15px; padding: 3px 6px; }
   #stPanel .st-prev { margin: 10px 0; padding: 9px 11px; border-radius: 10px; background: #252836; overflow-wrap: anywhere; } #stPanel .st-prev b { display: block; } #stPanel .st-prev div { white-space: pre-line; color: #cfd3e2; font-size: 12.5px; }
   #stPanel .st-foot { display: flex; gap: 8px; } #stPanel .st-msg { min-height: 18px; margin: 6px 0 0; font-size: 12px; color: #8fe0bd; } #stPanel .st-msg.bad { color: #ffb4a8; }
-  #stPanel .st-fx label { display: grid; grid-template-columns: 64px 1fr 40px; align-items: center; gap: 10px; min-height: 34px; } #stPanel .st-fx output { text-align: right; color: #a4a9bd; font-variant-numeric: tabular-nums; }
+  #stPanel .st-fx label { display: grid; grid-template-columns: 72px 1fr 40px; align-items: center; gap: 10px; min-height: 34px; } #stPanel .st-fx output { text-align: right; color: #a4a9bd; font-variant-numeric: tabular-nums; }
   #stPanel .st-fx input { width: 100%; margin: 0; accent-color: #8ab4ff; cursor: pointer; }
   #stPanel .st-try { display: grid; grid-template-columns: repeat(4, 56px); justify-content: space-between; row-gap: 14px; margin: 16px 8px 0; } #stPanel .st-try > span { justify-self: center; cursor: pointer; }
   #stPanel .st-kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 6px; } #stPanel .st-kinds button { min-height: 44px; font-size: 13px; }
@@ -1943,8 +1943,8 @@
   function effects() {   // the header's picture buttons; they only move under a mouse, so not on phones
     if (!window.navFx || !matchMedia('(hover: hover) and (pointer: fine)').matches) return '';
     var v = navFx.get();
-    return '<div class="st-fx"><h4>✨ Button effects</h4>' + [['all', 'Strength'], ['rings', 'Rings']].map(function (r) {
-      var n = Math.round(v[r[0]] * 100); return '<label><span>' + r[1] + '</span><input type="range" min="0" max="100" step="5" value="' + n + '" data-fx="' + r[0] + '"><output>' + (n ? n + '%' : 'Off') + '</output></label>';
+    return '<div class="st-fx"><h4>✨ Button effects</h4>' + [['all', 'Intensity', 100], ['rings', 'Rings', 100], ['sat', 'Saturation', 200]].map(function (r) {
+      var n = Math.round(v[r[0]] * 100); return '<label><span>' + r[1] + '</span><input type="range" min="0" max="' + r[2] + '" step="5" value="' + n + '" data-fx="' + r[0] + '"><output>' + (n || r[0] === 'sat' ? n + '%' : 'Off') + '</output></label>';
     }).join('') + (navFx.off() ? '<p class="st-note">Effects are off now: turn on ✨ Effects on the About page (click the logo) to see them.</p>' : '') +
       '<div class="st-try" aria-label="Try the effects here">' + ['psa10', 'raw', 'box', 'watchlist', 'quick', 'sold', 'scrape', 'refresh'].map(function (k) {
         return '<span class="header__nav-icon-link"><img class="header__nav-icon" src="data/images/' + k + '-icon.png" alt="" onerror="this.parentNode.remove()"></span>'; }).join('') + '</div></div>';
@@ -2016,7 +2016,7 @@
     var d = e.target.dataset, box = e.target.closest('[data-id]');
     if (d.bar !== undefined) { barGlow.set('all', e.target.value / 100); e.target.nextElementSibling.textContent = +e.target.value ? e.target.value + '%' : 'Off'; return; }
     if (d.fx) {   // plays one that shows it: Quick has the most rings
-      navFx.set(d.fx, e.target.value / 100); e.target.nextElementSibling.textContent = +e.target.value ? e.target.value + '%' : 'Off';
+      navFx.set(d.fx, e.target.value / 100); e.target.nextElementSibling.textContent = +e.target.value || d.fx === 'sat' ? e.target.value + '%' : 'Off';
       var t = panel.querySelector('.st-try img[src*="' + (d.fx === 'rings' ? 'quick' : 'watchlist') + '-"]'); if (t) navFx.play(t.closest('.header__nav-icon-link'), 1400); return;
     }
     if (box && (d.v === 'title' || d.v === 'text')) { var o = {}; o[d.v] = e.target.value; box.querySelector('.st-prev').innerHTML = preview(Object.assign({}, item(box.dataset.id), o)); }
@@ -2170,7 +2170,7 @@ window.ginFx = (function () {
 
 <!-- Hover effect of the picture buttons in the header (PC): the button jumps out, tilts towards the mouse with a holographic shine,
      and each one has its own show (KIND). theme.apply() adds this to every dashboard. Drawn here, no picture files.
-     How strong is set in ⚙ Settings (window.navFx, settings_menu.html). With "✨ Effects" off on the About page, strength 0, or the system's "reduce motion", the button only grows a little. -->
+     How big and how colourful is set in ⚙ Settings (window.navFx, settings_menu.html). With "✨ Effects" off on the About page, intensity 0, or the system's "reduce motion", the button only grows a little. -->
 <style>
   .header__nav-icon-link, .header__nav-icon-link:hover { opacity: 1; transform: none; }
   .header__nav-icon-link { position: relative; outline: none; }
@@ -2186,11 +2186,14 @@ window.ginFx = (function () {
   var TINT = { mew: ['255,120,205', '150,220,255'], fire: ['255,130,30', '255,215,90'], treasure: ['255,205,70', '110,235,255'], volt: ['255,225,50', '255,255,210'],
     psy: ['165,120,255', '100,225,255'], coins: ['255,195,50', '255,240,170'], beat: ['255,70,170', '70,225,255'], orbit: ['70,225,255', '255,80,180'] };
   var R = 140, TAU = Math.PI * 2, BIG = 1.5, live = [], raf = 0, last = 0;
-  var F = { all: 1, rings: .3 };   // strength 0 to 1, saved in this browser; the user found the rings too much at 1 (2026-12-31)
-  function recall() { try { var v = JSON.parse(localStorage.getItem('navFx')) || {}; ['all', 'rings'].forEach(function (k) { if (v[k] >= 0 && v[k] <= 1) F[k] = v[k]; }); } catch (e) {} }
+  var F = { all: 1, rings: .3, sat: 1 };   // saved in this browser. all and rings (0 to 1) only change the SIZE, never how bright (user, 2027-01-01); sat (0 to 2) is the colour
+  var MAX = { all: 1, rings: 1, sat: 2 };
+  function recall() { try { var v = JSON.parse(localStorage.getItem('navFx')) || {}; Object.keys(MAX).forEach(function (k) { if (v[k] >= 0 && v[k] <= MAX[k]) F[k] = v[k]; }); } catch (e) {} }
   recall();
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function rgba(c, a) { return 'rgba(' + c + ',' + Math.max(0, a) + ')'; }
+  function vivid(c) { var v = c.split(',').map(Number), g = .213 * v[0] + .715 * v[1] + .072 * v[2]; return v.map(function (x) { return Math.max(0, Math.min(255, Math.round(g + (x - g) * F.sat))); }).join(); }   // same as CSS saturate()
+  function size() { return .45 + .55 * F.all; }
   function lively() { return F.all > 0 && (window.ginFx ? ginFx.on() : !matchMedia('(prefers-reduced-motion: reduce)').matches); }
 
   // ---- drawing (0,0 = middle of the button) ----
@@ -2222,14 +2225,14 @@ window.ginFx = (function () {
   // ---- loose pieces: k runs from 1 to 0 ----
   var PIECE = {
     spark: function (c, p, k) { c.lineCap = 'round'; c.lineWidth = p.r * k + .4; c.strokeStyle = rgba(p.c, k); c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x - p.vx * .06, p.y - p.vy * .06); c.stroke(); },
-    ring: function (c, p, k) { c.lineWidth = (p.w * k + .3) * (.5 + F.rings / 2); c.strokeStyle = rgba(p.c, k * F.rings); c.beginPath(); c.arc(0, 0, 30 + p.r * (1 - k * k), 0, TAU); c.stroke(); },
+    ring: function (c, p, k) { c.lineWidth = (p.w * k + .3) * (.2 + .8 * F.rings); c.strokeStyle = rgba(p.c, k); c.beginPath(); c.arc(0, 0, 30 + p.r * (.35 + .65 * F.rings) * (1 - k * k), 0, TAU); c.stroke(); },
     flame: function (c, p, k) { glow(c, p.x, p.y, p.r * (.35 + k * .9), k > .82 ? '255,232,130' : k > .4 ? '255,140,30' : '225,45,30', Math.min(1, k * 1.5)); },
     star: function (c, p, k) { star(c, p.x, p.y, p.r * Math.sin(k * Math.PI), p.c, 1, p.turn); glow(c, p.x, p.y, p.r * k, p.c, .4); },
     bolt: function (c, p, k) { bolt(c, p.z, p.c, p.r, k); },
     wave: function (c, p, k) {   // Psyduck's headache
-      var r = 30 + 92 * (1 - k); c.beginPath();
+      var r = 30 + 92 * (.35 + .65 * F.rings) * (1 - k); c.beginPath();
       for (var i = 0; i <= 60; i++) { var a = i / 60 * TAU, q = r + Math.sin(a * 7 + p.t * 9 + p.turn) * 5 * (1.2 - k); c.lineTo(Math.cos(a) * q, Math.sin(a) * q); }
-      c.lineWidth = 5 * k; c.strokeStyle = rgba(p.c, k * .35 * F.rings); c.stroke(); c.lineWidth = .9 + .9 * F.rings; c.strokeStyle = rgba(p.c, k * F.rings); c.stroke();
+      c.lineWidth = 5 * k * (.2 + .8 * F.rings); c.strokeStyle = rgba(p.c, k * .35); c.stroke(); c.lineWidth = .9 + .9 * F.rings; c.strokeStyle = rgba(p.c, k); c.stroke();
     },
     coin: function (c, p, k) {
       var f = Math.cos(p.turn + p.t * p.spin), w = Math.max(.14, Math.abs(f)) * p.r; c.save(); c.translate(p.x, p.y); c.globalAlpha = Math.min(1, k * 3);
@@ -2240,7 +2243,7 @@ window.ginFx = (function () {
     note: function (c, p, k) { c.font = '700 ' + p.r + 'px system-ui, sans-serif'; c.textAlign = 'center'; c.fillStyle = rgba(p.c, Math.min(1, k * 2)); c.fillText(p.s, p.x + Math.sin(p.t * 6 + p.turn) * 5, p.y); }
   };
   function put(s, kind, o) {
-    if (kind === 'ring' || kind === 'wave' ? !F.rings : Math.random() > F.all) return;   // weaker = fewer pieces
+    if (!F.rings && (kind === 'ring' || kind === 'wave')) return;
     o.kind = kind; o.t = 0; o.max = o.max || .6; o.vx = o.vx || 0; o.vy = o.vy || 0; o.turn = rnd(0, TAU); if (s.p.length < 260) s.p.push(o);
   }
   function some(s, name, rate, dt, make) { s.due[name] = (s.due[name] || 0) + rate * dt; while (s.due[name] >= 1) { s.due[name]--; make(); } }
@@ -2309,7 +2312,6 @@ window.ginFx = (function () {
     var pic = a.querySelector('.nfx-pic');
     if (!pic) {   // once: a layer round the picture that can tilt
       pic = document.createElement('span'); pic.className = 'nfx-pic'; img.before(pic); pic.appendChild(img);
-      if (img.title && !a.title) { a.title = img.title; img.removeAttribute('title'); }
     }
     var kind = KIND[(img.src.match(/([a-z0-9]+)-icon\.png/) || [])[1]] || 'treasure';
     s = { a: a, img: img, pic: pic, kind: kind, show: SHOW[kind], tint: TINT[kind], full: lively(), p: [], due: {}, t: 0, on: false, size: 1, vs: 0, e: 0, rx: 0, ry: 0, tx: 0, ty: 0, turn: 0 };
@@ -2327,8 +2329,8 @@ window.ginFx = (function () {
   function foil(s) {   // rainbow light over the picture only: a quick sweep first, then it follows the mouse
     var c = s.foil.getContext('2d'), w = s.foil.width, h = s.foil.height, sweep = s.t < .55 ? s.t / .55 * 2.4 - .7 : null, m = sweep === null ? .5 + s.ry / 44 - s.rx / 60 : sweep;
     c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, w, h); c.drawImage(s.print, 0, 0); c.globalCompositeOperation = 'screen';
-    var x = w * m, g = c.createLinearGradient(x - w * .5, h * .1, x + w * .5, h * .9), a = s.e * (sweep === null ? .34 : .95) * F.all;
-    [[0, '255,60,170', 0], [.22, '255,80,190', .5], [.38, '255,225,110', .6], [.5, '255,255,255', 1], [.62, '90,240,255', .6], [.78, '150,110,255', .5], [1, '110,90,255', 0]].forEach(function (q) { g.addColorStop(q[0], rgba(q[1], q[2] * a)); });
+    var x = w * m, g = c.createLinearGradient(x - w * .5, h * .1, x + w * .5, h * .9), a = s.e * (sweep === null ? .34 : .95);
+    [[0, '255,60,170', 0], [.22, '255,80,190', .5], [.38, '255,225,110', .6], [.5, '255,255,255', 1], [.62, '90,240,255', .6], [.78, '150,110,255', .5], [1, '110,90,255', 0]].forEach(function (q) { g.addColorStop(q[0], rgba(vivid(q[1]), q[2] * a)); });
     c.fillStyle = g; c.fillRect(0, 0, w, h); c.globalCompositeOperation = 'destination-in';
     c.drawImage(s.print, 0, 0);
   }
@@ -2337,7 +2339,7 @@ window.ginFx = (function () {
     if (on && !s.on) { s.t = 0; s.due = {}; s.vs = Math.max(s.vs, 5); if (s.full) { put(s, 'ring', { c: s.tint[0], r: 90, w: 4.5, max: .45 }); put(s, 'ring', { c: '255,255,255', r: 60, w: 2, max: .3, front: 1 }); sparks(s, 26, 330); s.show.hi(s); if (s.show.spin) s.turn = -360; } }
     s.on = on; s.t += dt;
     if (!on) s.tx = s.ty = 0;
-    var goal = on ? (s.full ? 1 + (BIG - 1) * (.5 + F.all / 2) : 1.15) + (s.full && s.show.pulse ? s.show.pulse(s) * F.all : 0) : 1;
+    var goal = on ? (s.full ? 1 + (BIG - 1) * (.3 + .7 * F.all) : 1.15) + (s.full && s.show.pulse ? s.show.pulse(s) * F.all : 0) : 1;
     if (s.down && on) goal *= .86;
     s.vs += ((goal - s.size) * 330 - s.vs * (s.full ? 17 : 34)) * dt; s.size += s.vs * dt;
     s.e += ((on ? 1 : 0) - s.e) * Math.min(1, dt * 11);
@@ -2345,12 +2347,12 @@ window.ginFx = (function () {
     if (!s.full) { s.pic.style.transform = 'scale(' + s.size.toFixed(3) + ')'; return on || Math.abs(s.size - 1) > .004 || Math.abs(s.vs) > .02; }
     var spins = s.a.classList.contains('is-refreshing'); s.img.style.visibility = spins ? '' : 'hidden'; s.foil.style.visibility = spins ? 'hidden' : '';   // while it works the picture itself turns
     s.foil.style.transform = 'perspective(420px) translateY(' + (-3 * s.e + Math.sin(s.t * 3) * 1.4 * s.e).toFixed(2) + 'px) rotateX(' + s.rx.toFixed(2) + 'deg) rotateY(' + s.ry.toFixed(2) + 'deg) rotate(' + s.turn.toFixed(1) + 'deg) scale(' + (s.size / BIG).toFixed(4) + ')';
-    s.foil.style.filter = s.e > .03 ? 'drop-shadow(0 0 ' + (4 * s.e).toFixed(1) + 'px ' + rgba(s.tint[0], .9 * s.e) + ') drop-shadow(0 5px 7px rgba(0,0,0,' + (.5 * s.e).toFixed(2) + '))' : '';
+    s.foil.style.filter = s.e > .03 ? 'drop-shadow(0 0 ' + (4 * s.e).toFixed(1) + 'px ' + rgba(vivid(s.tint[0]), .9 * s.e) + ') drop-shadow(0 5px 7px rgba(0,0,0,' + (.5 * s.e).toFixed(2) + '))' : '';
     if (on) s.show.go(s, dt);
     foil(s);
     var b = s.a.getBoundingClientRect(), cs = [s.back, s.front].map(function (c) {
-      c.style.opacity = .3 + .7 * F.all; c.style.left = (b.left + b.width / 2 - R) + 'px'; c.style.top = (b.top + b.height / 2 - R) + 'px';
-      var x = c.getContext('2d'); x.setTransform(c.d, 0, 0, c.d, 0, 0); x.clearRect(0, 0, R * 2, R * 2); x.translate(R, R); return x;
+      c.style.filter = F.sat === 1 ? '' : 'saturate(' + F.sat + ')'; c.style.left = (b.left + b.width / 2 - R) + 'px'; c.style.top = (b.top + b.height / 2 - R) + 'px';
+      var x = c.getContext('2d'); x.setTransform(c.d, 0, 0, c.d, 0, 0); x.clearRect(0, 0, R * 2, R * 2); x.translate(R, R); x.scale(size(), size()); return x;
     });
     s.foil.style.left = (b.left + b.width / 2 - s.img.offsetWidth * BIG / 2) + 'px'; s.foil.style.top = (b.top + b.height / 2 - s.img.offsetHeight * BIG / 2) + 'px';
     cs[0].globalCompositeOperation = 'lighter';
@@ -2383,7 +2385,7 @@ window.ginFx = (function () {
   document.addEventListener('pointerdown', function (e) { var a = e.pointerType !== 'touch' && !e.button && button(e), s = a && start(a); if (s) { s.down = true; if (s.full) { sparks(s, 34, 460); put(s, 'ring', { c: s.tint[1], r: 105, w: 10, max: .45 }); } } });
   addEventListener('pointerup', function () { live.forEach(function (s) { s.down = false; }); });
   window.navFx = {
-    get: function () { return { all: F.all, rings: F.rings }; },
+    get: function () { return { all: F.all, rings: F.rings, sat: F.sat }; },
     set: function (k, v) { F[k] = v; try { localStorage.setItem('navFx', JSON.stringify(F)); } catch (e) {} live.forEach(function (s) { if (s.full !== lively()) { stop(s); s.gone = true; } }); live = live.filter(function (s) { return !s.gone; }); },
     play: function (a, ms) { var s = start(a); if (s) s.hold = performance.now() + ms; },
     off: function () { return !!(window.ginFx && !ginFx.on()); }
@@ -3096,9 +3098,9 @@ window.ginFx = (function () {
   <div class="header__right">
     <div class="header__nav-row">
       
-      <a class="header__nav-icon-link" href="dashboard.html"><img class="header__nav-icon" src="data/images/psa10-icon.png" alt="PSA10 Dashboard →" title="PSA10 Dashboard →"></a><a class="header__nav-icon-link" href="dashboard_raw.html"><img class="header__nav-icon" src="data/images/raw-icon.png" alt="Raw Cards →" title="Raw Cards →"></a><a class="header__nav-icon-link" href="dashboard_watch.html"><img class="header__nav-icon" src="data/images/watchlist-icon.png" alt="Watchlist →" title="Watchlist →"></a><a class="header__nav-icon-link" href="dashboard_quick.html"><img class="header__nav-icon" src="data/images/quick-icon.png" alt="⚡ Quick list →" title="⚡ Quick list →"></a>
-      <a class="header__nav-icon-link" href="box_sold_portfolio.html" target="_blank" rel="noopener"><img class="header__nav-icon" src="data/images/sold-icon.png" alt="Sold Portfolio →" title="Sold Portfolio →"></a>
-      <button type="button" class="header__nav-icon-link header__refresh-icon-btn" id="scrapeNowBtn" onclick="scrapeNow()" title="Scrape SNKRDUNK now for every sealed card (needs config_editor.py running)"><img class="header__nav-icon" src="data/images/scrape-icon.png" alt="Scrape now"></button>
+      <a class="header__nav-icon-link" href="dashboard.html"><img class="header__nav-icon" src="data/images/psa10-icon.png" alt="PSA10 Dashboard →"></a><a class="header__nav-icon-link" href="dashboard_raw.html"><img class="header__nav-icon" src="data/images/raw-icon.png" alt="Raw Cards →"></a><a class="header__nav-icon-link" href="dashboard_watch.html"><img class="header__nav-icon" src="data/images/watchlist-icon.png" alt="Watchlist →"></a><a class="header__nav-icon-link" href="dashboard_quick.html"><img class="header__nav-icon" src="data/images/quick-icon.png" alt="⚡ Quick list →"></a>
+      <a class="header__nav-icon-link" href="box_sold_portfolio.html" target="_blank" rel="noopener"><img class="header__nav-icon" src="data/images/sold-icon.png" alt="Sold Portfolio →"></a>
+      <button type="button" class="header__nav-icon-link header__refresh-icon-btn" id="scrapeNowBtn" onclick="scrapeNow()"><img class="header__nav-icon" src="data/images/scrape-icon.png" alt="Scrape now"></button>
 <style>
   /* while scraping: a small box in the empty margin left of the cards, or a thin strip along the bottom edge if there's no room */
   #scrapeBox.slim { padding: 7px 10px !important; font-size: 11.5px !important; border-radius: 9px !important; box-shadow: none !important;
@@ -3258,7 +3260,7 @@ async function scrapePoll(quietIfIdle) {
   if (!local) return;
   scrapePost('/api/scrape-status').then(function (d) { if (d.running) scrapePoll(); }).catch(function () {});
 })();
-</script><button type="button" class="header__nav-icon-link header__refresh-icon-btn" id="refreshDashBtn" onclick="refreshDashboards()" title="Redraw all dashboards from the saved data (needs config_editor.py running)"><img class="header__nav-icon" src="data/images/refresh-icon.png" alt="Refresh"></button>
+</script><button type="button" class="header__nav-icon-link header__refresh-icon-btn" id="refreshDashBtn" onclick="refreshDashboards()"><img class="header__nav-icon" src="data/images/refresh-icon.png" alt="Refresh"></button>
 <script>
 (function () {
   var local = location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
@@ -3288,7 +3290,7 @@ async function refreshDashboards() {
 }
 </script>
     </div>
-    <div class="updated">Last checked: <span class="updated__time">11:56 PM</span> on 2026-12-31</div>
+    <div class="updated">Last checked: <span class="updated__time">12:25 AM</span> on 2027-01-01</div>
   </div>
 </header>
 <script>if (window.phoneBar) phoneBar();</script>
@@ -3305,7 +3307,7 @@ async function refreshDashboards() {
           <span class="portfolio__value">¥107,210</span>
           <span class="portfolio__badge profit--down">▼ -¥660 (-0.6%)</span>
         </div>
-        <p class="portfolio__sub">Since Dec 30, 11:56 PM: ¥107,870 → ¥107,210</p>
+        <p class="portfolio__sub">Since Dec 31, 12:25 AM: ¥107,870 → ¥107,210</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥107,870</span><span>¥106,960</span><span>¥106,050</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -3321,18 +3323,18 @@ async function refreshDashboards() {
       </defs>
       <line x1="0" y1="163.0" x2="1052" y2="163.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" /><line x1="0" y1="95.0" x2="1052" y2="95.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" /><line x1="0" y1="27.0" x2="1052" y2="27.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" />
       <line x1="0" y1="27.0" x2="1052" y2="27.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="5 5" opacity="0.6" />
-      <path d="M 0.0,27.0 C 14.7,30.0 29.3,36.0 44.0,36.0 C 58.5,36.0 73.0,36.0 87.6,36.0 C 102.2,36.0 116.7,80.8 131.3,80.8 C 146.0,80.8 160.6,80.8 175.2,80.8 C 189.8,80.8 204.4,80.8 219.0,80.8 C 233.6,80.8 248.2,80.8 262.9,80.8 C 277.5,80.8 292.1,92.0 306.7,92.0 C 321.3,92.0 335.9,84.6 350.5,84.6 C 365.1,84.6 379.7,122.0 394.4,122.0 C 409.0,122.0 423.6,96.0 438.1,96.0 C 467.4,96.0 496.7,97.6 525.9,99.0 C 540.5,99.7 555.1,102.5 569.8,102.5 C 584.4,102.6 598.9,102.6 613.5,102.7 C 628.1,102.8 642.8,142.4 657.4,142.4 C 686.6,142.4 715.9,112.8 745.1,110.9 C 774.7,109.1 804.3,107.9 833.9,107.9 C 848.2,107.9 862.4,117.8 876.7,125.8 C 891.2,134.0 905.8,163.0 920.4,163.0 C 935.1,163.0 949.8,99.5 964.4,91.3 C 979.0,83.0 993.6,76.3 1008.2,76.3 C 1022.8,76.3 1037.4,76.3 1052.0,76.3 L 1052.0,163.0 L 0.0,163.0 Z" fill="url(#portfolioFillDown_1D)" stroke="none" />
-      <path d="M 0.0,27.0 C 14.7,30.0 29.3,36.0 44.0,36.0 C 58.5,36.0 73.0,36.0 87.6,36.0 C 102.2,36.0 116.7,80.8 131.3,80.8 C 146.0,80.8 160.6,80.8 175.2,80.8 C 189.8,80.8 204.4,80.8 219.0,80.8 C 233.6,80.8 248.2,80.8 262.9,80.8 C 277.5,80.8 292.1,92.0 306.7,92.0 C 321.3,92.0 335.9,84.6 350.5,84.6 C 365.1,84.6 379.7,122.0 394.4,122.0 C 409.0,122.0 423.6,96.0 438.1,96.0 C 467.4,96.0 496.7,97.6 525.9,99.0 C 540.5,99.7 555.1,102.5 569.8,102.5 C 584.4,102.6 598.9,102.6 613.5,102.7 C 628.1,102.8 642.8,142.4 657.4,142.4 C 686.6,142.4 715.9,112.8 745.1,110.9 C 774.7,109.1 804.3,107.9 833.9,107.9 C 848.2,107.9 862.4,117.8 876.7,125.8 C 891.2,134.0 905.8,163.0 920.4,163.0 C 935.1,163.0 949.8,99.5 964.4,91.3 C 979.0,83.0 993.6,76.3 1008.2,76.3 C 1022.8,76.3 1037.4,76.3 1052.0,76.3" fill="none" stroke="var(--t-down,#f87171)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M 0.0,27.0 C 7.6,30.0 15.2,36.0 22.9,36.0 C 37.7,36.0 52.5,36.0 67.4,36.0 C 82.3,36.0 97.2,80.8 112.1,80.8 C 127.0,80.8 141.9,80.8 156.8,80.8 C 171.8,80.8 186.7,80.8 201.6,80.8 C 216.5,80.8 231.4,80.8 246.3,80.8 C 261.3,80.8 276.2,92.0 291.1,92.0 C 306.0,92.0 320.9,84.6 335.8,84.6 C 350.8,84.6 365.7,122.0 380.6,122.0 C 395.5,122.0 410.4,96.0 425.3,96.0 C 455.2,96.0 485.0,97.6 514.9,99.0 C 529.8,99.7 544.8,102.5 559.7,102.5 C 574.6,102.6 589.5,102.6 604.3,102.7 C 619.3,102.8 634.2,142.4 649.1,142.4 C 679.0,142.4 708.9,112.8 738.7,110.9 C 768.9,109.1 799.1,107.9 829.3,107.9 C 843.9,107.9 858.4,117.8 873.0,125.8 C 887.9,134.0 902.8,163.0 917.7,163.0 C 932.6,163.0 947.6,99.5 962.6,91.3 C 977.5,83.0 992.4,76.3 1007.3,76.3 C 1022.2,76.3 1037.1,76.3 1052.0,76.3 L 1052.0,163.0 L 0.0,163.0 Z" fill="url(#portfolioFillDown_1D)" stroke="none" />
+      <path d="M 0.0,27.0 C 7.6,30.0 15.2,36.0 22.9,36.0 C 37.7,36.0 52.5,36.0 67.4,36.0 C 82.3,36.0 97.2,80.8 112.1,80.8 C 127.0,80.8 141.9,80.8 156.8,80.8 C 171.8,80.8 186.7,80.8 201.6,80.8 C 216.5,80.8 231.4,80.8 246.3,80.8 C 261.3,80.8 276.2,92.0 291.1,92.0 C 306.0,92.0 320.9,84.6 335.8,84.6 C 350.8,84.6 365.7,122.0 380.6,122.0 C 395.5,122.0 410.4,96.0 425.3,96.0 C 455.2,96.0 485.0,97.6 514.9,99.0 C 529.8,99.7 544.8,102.5 559.7,102.5 C 574.6,102.6 589.5,102.6 604.3,102.7 C 619.3,102.8 634.2,142.4 649.1,142.4 C 679.0,142.4 708.9,112.8 738.7,110.9 C 768.9,109.1 799.1,107.9 829.3,107.9 C 843.9,107.9 858.4,117.8 873.0,125.8 C 887.9,134.0 902.8,163.0 917.7,163.0 C 932.6,163.0 947.6,99.5 962.6,91.3 C 977.5,83.0 992.4,76.3 1007.3,76.3 C 1022.2,76.3 1037.1,76.3 1052.0,76.3" fill="none" stroke="var(--t-down,#f87171)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
     </svg><span class="portfolio__chart-dot portfolio__chart-dot--down" style="left:100.00%; top:40.17%;"></span></div>
       </div>
-      <div class="portfolio__chart-xlabels"><span>11 PM</span><span>5 AM</span><span>11 AM</span><span>5 PM</span><span>11 PM</span></div></div>
+      <div class="portfolio__chart-xlabels"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>11 PM</span></div></div>
       </div>
       <div class="portfolio__panel" data-range-panel="1W" style="display:none;">
         <div class="portfolio__totals">
           <span class="portfolio__value">¥107,210</span>
           <span class="portfolio__badge profit--up">▲ +¥10,332 (+10.7%)</span>
         </div>
-        <p class="portfolio__sub">Since Dec 24, 11:56 PM: ¥96,878 → ¥107,210</p>
+        <p class="portfolio__sub">Since Dec 25, 12:25 AM: ¥96,878 → ¥107,210</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥108,877</span><span>¥101,728</span><span>¥94,578</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -3348,11 +3350,11 @@ async function refreshDashboards() {
       </defs>
       <line x1="0" y1="163.0" x2="1052" y2="163.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" /><line x1="0" y1="95.0" x2="1052" y2="95.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" /><line x1="0" y1="27.0" x2="1052" y2="27.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" />
       <line x1="0" y1="141.1" x2="1052" y2="141.1" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="5 5" opacity="0.6" />
-      <path d="M 0.0,141.1 C 2.1,145.9 4.2,155.4 6.3,155.4 C 14.6,155.4 23.0,137.7 31.3,137.7 C 39.7,137.7 48.0,140.0 56.4,140.0 C 64.7,140.0 73.1,128.6 81.4,128.6 C 89.8,128.6 98.2,135.7 106.5,135.7 C 114.9,135.7 123.2,131.6 131.5,129.4 C 139.9,127.2 148.2,122.6 156.6,122.6 C 164.9,122.6 173.3,127.0 181.7,127.0 C 190.0,127.0 198.4,127.0 206.8,127.0 C 215.1,127.0 223.4,163.0 231.8,163.0 C 240.1,163.0 248.5,27.0 256.9,27.0 C 265.2,27.0 273.6,34.5 281.9,34.5 C 290.3,34.5 298.6,30.5 307.0,30.5 C 315.3,30.5 323.7,30.7 332.0,31.1 C 340.4,31.4 348.7,35.6 357.1,36.2 C 365.4,36.8 373.8,36.7 382.1,37.3 C 390.4,38.0 398.8,48.2 407.2,48.2 C 415.5,48.2 423.9,34.6 432.2,34.6 C 440.6,34.6 449.0,48.8 457.3,48.8 C 465.7,48.8 474.0,46.3 482.3,46.3 C 490.6,46.3 499.0,50.7 507.3,51.0 C 515.7,51.3 524.0,51.5 532.4,51.5 C 540.7,51.5 549.1,50.8 557.4,50.1 C 565.8,49.4 574.1,47.8 582.5,46.3 C 590.8,44.8 599.2,41.5 607.5,40.6 C 615.9,39.6 624.2,38.7 632.6,38.7 C 640.9,38.7 649.3,43.3 657.6,43.4 C 666.0,43.6 674.3,43.5 682.7,43.6 C 691.0,43.7 699.4,53.3 707.7,53.3 C 716.1,53.3 724.4,43.5 732.8,43.5 C 741.1,43.5 749.5,49.1 757.9,49.1 C 766.2,49.1 774.6,39.6 782.9,39.6 C 791.3,39.6 799.6,39.6 808.0,39.6 C 816.4,39.6 824.7,30.1 833.1,30.1 C 841.4,30.1 849.8,49.1 858.1,49.1 C 864.3,49.1 870.5,37.9 876.7,37.8 C 887.1,37.8 897.6,37.7 908.0,37.7 C 916.3,37.7 924.7,41.6 933.0,43.4 C 941.4,45.2 949.7,48.7 958.1,48.7 C 966.4,48.7 974.8,46.2 983.1,46.2 C 991.5,46.2 999.8,46.6 1008.2,47.3 C 1016.5,47.9 1024.9,53.9 1033.2,53.9 C 1039.5,53.9 1045.7,46.5 1052.0,42.9 L 1052.0,163.0 L 0.0,163.0 Z" fill="url(#portfolioFillUp_1W)" stroke="none" />
-      <path d="M 0.0,141.1 C 2.1,145.9 4.2,155.4 6.3,155.4 C 14.6,155.4 23.0,137.7 31.3,137.7 C 39.7,137.7 48.0,140.0 56.4,140.0 C 64.7,140.0 73.1,128.6 81.4,128.6 C 89.8,128.6 98.2,135.7 106.5,135.7 C 114.9,135.7 123.2,131.6 131.5,129.4 C 139.9,127.2 148.2,122.6 156.6,122.6 C 164.9,122.6 173.3,127.0 181.7,127.0 C 190.0,127.0 198.4,127.0 206.8,127.0 C 215.1,127.0 223.4,163.0 231.8,163.0 C 240.1,163.0 248.5,27.0 256.9,27.0 C 265.2,27.0 273.6,34.5 281.9,34.5 C 290.3,34.5 298.6,30.5 307.0,30.5 C 315.3,30.5 323.7,30.7 332.0,31.1 C 340.4,31.4 348.7,35.6 357.1,36.2 C 365.4,36.8 373.8,36.7 382.1,37.3 C 390.4,38.0 398.8,48.2 407.2,48.2 C 415.5,48.2 423.9,34.6 432.2,34.6 C 440.6,34.6 449.0,48.8 457.3,48.8 C 465.7,48.8 474.0,46.3 482.3,46.3 C 490.6,46.3 499.0,50.7 507.3,51.0 C 515.7,51.3 524.0,51.5 532.4,51.5 C 540.7,51.5 549.1,50.8 557.4,50.1 C 565.8,49.4 574.1,47.8 582.5,46.3 C 590.8,44.8 599.2,41.5 607.5,40.6 C 615.9,39.6 624.2,38.7 632.6,38.7 C 640.9,38.7 649.3,43.3 657.6,43.4 C 666.0,43.6 674.3,43.5 682.7,43.6 C 691.0,43.7 699.4,53.3 707.7,53.3 C 716.1,53.3 724.4,43.5 732.8,43.5 C 741.1,43.5 749.5,49.1 757.9,49.1 C 766.2,49.1 774.6,39.6 782.9,39.6 C 791.3,39.6 799.6,39.6 808.0,39.6 C 816.4,39.6 824.7,30.1 833.1,30.1 C 841.4,30.1 849.8,49.1 858.1,49.1 C 864.3,49.1 870.5,37.9 876.7,37.8 C 887.1,37.8 897.6,37.7 908.0,37.7 C 916.3,37.7 924.7,41.6 933.0,43.4 C 941.4,45.2 949.7,48.7 958.1,48.7 C 966.4,48.7 974.8,46.2 983.1,46.2 C 991.5,46.2 999.8,46.6 1008.2,47.3 C 1016.5,47.9 1024.9,53.9 1033.2,53.9 C 1039.5,53.9 1045.7,46.5 1052.0,42.9" fill="none" stroke="var(--t-up,#34d399)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M 0.0,141.1 C 1.1,145.9 2.1,155.4 3.2,155.4 C 11.6,155.4 20.0,137.7 28.3,137.7 C 36.7,137.7 45.1,140.0 53.4,140.0 C 61.8,140.0 70.2,128.6 78.6,128.6 C 87.0,128.6 95.4,135.7 103.7,135.7 C 112.1,135.7 120.5,131.6 128.8,129.4 C 137.2,127.2 145.6,122.6 153.9,122.6 C 162.3,122.6 170.7,127.0 179.1,127.0 C 187.5,127.0 195.9,127.0 204.3,127.0 C 212.6,127.0 221.0,163.0 229.4,163.0 C 237.8,163.0 246.1,27.0 254.5,27.0 C 262.9,27.0 271.3,34.5 279.7,34.5 C 288.0,34.5 296.4,30.5 304.8,30.5 C 313.1,30.5 321.5,30.7 329.9,31.1 C 338.3,31.4 346.6,35.6 355.0,36.2 C 363.4,36.8 371.8,36.7 380.1,37.3 C 388.5,38.0 396.9,48.2 405.3,48.2 C 413.6,48.2 422.0,34.6 430.4,34.6 C 438.8,34.6 447.2,48.8 455.6,48.8 C 463.9,48.8 472.3,46.3 480.6,46.3 C 489.0,46.3 497.4,50.7 505.7,51.0 C 514.1,51.3 522.5,51.5 530.9,51.5 C 539.2,51.5 547.6,50.8 556.0,50.1 C 564.4,49.4 572.7,47.8 581.1,46.3 C 589.5,44.8 597.9,41.5 606.2,40.6 C 614.6,39.6 623.0,38.7 631.3,38.7 C 639.7,38.7 648.1,43.3 656.5,43.4 C 664.8,43.6 673.2,43.5 681.6,43.6 C 690.0,43.7 698.3,53.3 706.7,53.3 C 715.1,53.3 723.5,43.5 731.9,43.5 C 740.2,43.5 748.6,49.1 757.0,49.1 C 765.4,49.1 773.8,39.6 782.1,39.6 C 790.5,39.6 798.9,39.6 807.3,39.6 C 815.7,39.6 824.1,30.1 832.4,30.1 C 840.8,30.1 849.2,49.1 857.5,49.1 C 863.7,49.1 870.0,37.9 876.2,37.8 C 886.6,37.8 897.1,37.7 907.6,37.7 C 915.9,37.7 924.3,41.6 932.7,43.4 C 941.0,45.2 949.4,48.7 957.8,48.7 C 966.2,48.7 974.5,46.2 982.9,46.2 C 991.3,46.2 999.7,46.6 1008.0,47.3 C 1016.4,47.9 1024.8,53.9 1033.1,53.9 C 1039.4,53.9 1045.7,46.5 1052.0,42.9 L 1052.0,163.0 L 0.0,163.0 Z" fill="url(#portfolioFillUp_1W)" stroke="none" />
+      <path d="M 0.0,141.1 C 1.1,145.9 2.1,155.4 3.2,155.4 C 11.6,155.4 20.0,137.7 28.3,137.7 C 36.7,137.7 45.1,140.0 53.4,140.0 C 61.8,140.0 70.2,128.6 78.6,128.6 C 87.0,128.6 95.4,135.7 103.7,135.7 C 112.1,135.7 120.5,131.6 128.8,129.4 C 137.2,127.2 145.6,122.6 153.9,122.6 C 162.3,122.6 170.7,127.0 179.1,127.0 C 187.5,127.0 195.9,127.0 204.3,127.0 C 212.6,127.0 221.0,163.0 229.4,163.0 C 237.8,163.0 246.1,27.0 254.5,27.0 C 262.9,27.0 271.3,34.5 279.7,34.5 C 288.0,34.5 296.4,30.5 304.8,30.5 C 313.1,30.5 321.5,30.7 329.9,31.1 C 338.3,31.4 346.6,35.6 355.0,36.2 C 363.4,36.8 371.8,36.7 380.1,37.3 C 388.5,38.0 396.9,48.2 405.3,48.2 C 413.6,48.2 422.0,34.6 430.4,34.6 C 438.8,34.6 447.2,48.8 455.6,48.8 C 463.9,48.8 472.3,46.3 480.6,46.3 C 489.0,46.3 497.4,50.7 505.7,51.0 C 514.1,51.3 522.5,51.5 530.9,51.5 C 539.2,51.5 547.6,50.8 556.0,50.1 C 564.4,49.4 572.7,47.8 581.1,46.3 C 589.5,44.8 597.9,41.5 606.2,40.6 C 614.6,39.6 623.0,38.7 631.3,38.7 C 639.7,38.7 648.1,43.3 656.5,43.4 C 664.8,43.6 673.2,43.5 681.6,43.6 C 690.0,43.7 698.3,53.3 706.7,53.3 C 715.1,53.3 723.5,43.5 731.9,43.5 C 740.2,43.5 748.6,49.1 757.0,49.1 C 765.4,49.1 773.8,39.6 782.1,39.6 C 790.5,39.6 798.9,39.6 807.3,39.6 C 815.7,39.6 824.1,30.1 832.4,30.1 C 840.8,30.1 849.2,49.1 857.5,49.1 C 863.7,49.1 870.0,37.9 876.2,37.8 C 886.6,37.8 897.1,37.7 907.6,37.7 C 915.9,37.7 924.3,41.6 932.7,43.4 C 941.0,45.2 949.4,48.7 957.8,48.7 C 966.2,48.7 974.5,46.2 982.9,46.2 C 991.3,46.2 999.7,46.6 1008.0,47.3 C 1016.4,47.9 1024.8,53.9 1033.1,53.9 C 1039.4,53.9 1045.7,46.5 1052.0,42.9" fill="none" stroke="var(--t-up,#34d399)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
     </svg><span class="portfolio__chart-dot portfolio__chart-dot--up" style="left:100.00%; top:22.56%;"></span></div>
       </div>
-      <div class="portfolio__chart-xlabels"><span>12/24</span><span>12/26</span><span>12/28</span><span>12/30</span><span>12/31</span></div></div>
+      <div class="portfolio__chart-xlabels"><span>12/25</span><span>12/26</span><span>12/28</span><span>12/30</span><span>12/31</span></div></div>
       </div>
       <div class="portfolio__panel" data-range-panel="1M" style="display:none;">
         <div class="portfolio__totals">

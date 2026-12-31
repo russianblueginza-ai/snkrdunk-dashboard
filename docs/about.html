@@ -451,7 +451,7 @@
   #stPanel .st-chips .on { border-color: #8ab4ff; background: #26324d; } #stPanel .st-icons button { font-size: 15px; padding: 3px 6px; }
   #stPanel .st-prev { margin: 10px 0; padding: 9px 11px; border-radius: 10px; background: #252836; overflow-wrap: anywhere; } #stPanel .st-prev b { display: block; } #stPanel .st-prev div { white-space: pre-line; color: #cfd3e2; font-size: 12.5px; }
   #stPanel .st-foot { display: flex; gap: 8px; } #stPanel .st-msg { min-height: 18px; margin: 6px 0 0; font-size: 12px; color: #8fe0bd; } #stPanel .st-msg.bad { color: #ffb4a8; }
-  #stPanel .st-fx label { display: grid; grid-template-columns: 64px 1fr 40px; align-items: center; gap: 10px; min-height: 34px; } #stPanel .st-fx output { text-align: right; color: #a4a9bd; font-variant-numeric: tabular-nums; }
+  #stPanel .st-fx label { display: grid; grid-template-columns: 72px 1fr 40px; align-items: center; gap: 10px; min-height: 34px; } #stPanel .st-fx output { text-align: right; color: #a4a9bd; font-variant-numeric: tabular-nums; }
   #stPanel .st-fx input { width: 100%; margin: 0; accent-color: #8ab4ff; cursor: pointer; }
   #stPanel .st-try { display: grid; grid-template-columns: repeat(4, 56px); justify-content: space-between; row-gap: 14px; margin: 16px 8px 0; } #stPanel .st-try > span { justify-self: center; cursor: pointer; }
   #stPanel .st-kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 6px; } #stPanel .st-kinds button { min-height: 44px; font-size: 13px; }
@@ -502,8 +502,8 @@
   function effects() {   // the header's picture buttons; they only move under a mouse, so not on phones
     if (!window.navFx || !matchMedia('(hover: hover) and (pointer: fine)').matches) return '';
     var v = navFx.get();
-    return '<div class="st-fx"><h4>✨ Button effects</h4>' + [['all', 'Strength'], ['rings', 'Rings']].map(function (r) {
-      var n = Math.round(v[r[0]] * 100); return '<label><span>' + r[1] + '</span><input type="range" min="0" max="100" step="5" value="' + n + '" data-fx="' + r[0] + '"><output>' + (n ? n + '%' : 'Off') + '</output></label>';
+    return '<div class="st-fx"><h4>✨ Button effects</h4>' + [['all', 'Intensity', 100], ['rings', 'Rings', 100], ['sat', 'Saturation', 200]].map(function (r) {
+      var n = Math.round(v[r[0]] * 100); return '<label><span>' + r[1] + '</span><input type="range" min="0" max="' + r[2] + '" step="5" value="' + n + '" data-fx="' + r[0] + '"><output>' + (n || r[0] === 'sat' ? n + '%' : 'Off') + '</output></label>';
     }).join('') + (navFx.off() ? '<p class="st-note">Effects are off now: turn on ✨ Effects on the About page (click the logo) to see them.</p>' : '') +
       '<div class="st-try" aria-label="Try the effects here">' + ['psa10', 'raw', 'box', 'watchlist', 'quick', 'sold', 'scrape', 'refresh'].map(function (k) {
         return '<span class="header__nav-icon-link"><img class="header__nav-icon" src="data/images/' + k + '-icon.png" alt="" onerror="this.parentNode.remove()"></span>'; }).join('') + '</div></div>';
@@ -575,7 +575,7 @@
     var d = e.target.dataset, box = e.target.closest('[data-id]');
     if (d.bar !== undefined) { barGlow.set('all', e.target.value / 100); e.target.nextElementSibling.textContent = +e.target.value ? e.target.value + '%' : 'Off'; return; }
     if (d.fx) {   // plays one that shows it: Quick has the most rings
-      navFx.set(d.fx, e.target.value / 100); e.target.nextElementSibling.textContent = +e.target.value ? e.target.value + '%' : 'Off';
+      navFx.set(d.fx, e.target.value / 100); e.target.nextElementSibling.textContent = +e.target.value || d.fx === 'sat' ? e.target.value + '%' : 'Off';
       var t = panel.querySelector('.st-try img[src*="' + (d.fx === 'rings' ? 'quick' : 'watchlist') + '-"]'); if (t) navFx.play(t.closest('.header__nav-icon-link'), 1400); return;
     }
     if (box && (d.v === 'title' || d.v === 'text')) { var o = {}; o[d.v] = e.target.value; box.querySelector('.st-prev').innerHTML = preview(Object.assign({}, item(box.dataset.id), o)); }

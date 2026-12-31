@@ -1193,6 +1193,9 @@ window.ginFx = (function () {
   .bc__join.bc__more { flex-wrap: nowrap; margin: 0; padding-top: 8px; border-top: 1px solid var(--surface-border); } .bc__join[hidden] { display: none; } .bc__more input { padding: 8px 12px; } .bc__more input:focus-visible { outline: 0; border-color: var(--foil-teal); } .bc__more .bc__btn:disabled { opacity: .45; }
   .bc__anstext .bc__you { width: fit-content; max-width: 85%; box-sizing: border-box; margin: 2px 0 8px auto; padding: 7px 12px; background: var(--bg); border: 1px solid var(--surface-border); border-radius: 14px; overflow-wrap: anywhere; } .bc__you[hidden] { display: none; }
   #bcPast > div { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--surface-border); color: var(--text-muted); } #bcPast p { margin: 0 0 10px; }
+  .bc__chats { display: grid; gap: 8px; } .bc__chats h3 { margin: 8px 0 0; }
+  .bc__chat { display: block; width: 100%; padding: 9px 12px; text-align: left; font: 13px/1.45 'Inter', sans-serif; color: var(--text); background: var(--bg); border: 1px solid var(--surface-border); border-radius: 12px; cursor: pointer; overflow-wrap: anywhere; } .bc__chat b { display: block; } .bc__chat small { display: block; font-size: 11.5px; color: var(--text-muted); }
+  .bc__chat:focus-visible { outline: 2px solid var(--foil-teal); } @media (hover: hover) { .bc__chat:hover { border-color: var(--foil-teal); } }
   .bc__acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; } .bc__acts .bc__btn { padding: 9px 14px; font-size: 12.5px; color: var(--text); }
   .bc-told { position: fixed; z-index: 1001; bottom: 90px; background: var(--surface); color: var(--text); font-family: 'Inter', sans-serif; }
   .bc__foot { display: flex; align-items: center; gap: 8px; }
@@ -1221,6 +1224,7 @@ window.ginFx = (function () {
     <div class="bc__set bc__ranges" id="bcRanges" role="group" aria-label="Period"></div>
     <div class="bc__tools"><button type="button" class="bc__tool" id="bcClear" aria-label="Remove the drawn lines" title="Remove the drawn lines" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button>
       <button type="button" class="bc__tool" id="bcPen" aria-pressed="false" aria-label="Draw lines" title="Draw lines"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM13.5 6.5l4 4"/></svg></button>
+      <button type="button" class="bc__tool" id="bcPrev" aria-pressed="false" aria-label="Earlier chats with Gin-chan" title="Earlier chats with Gin-chan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5M12 8v4.5l3 1.8"/></svg></button>
       <button type="button" class="bc__tool" id="bcAsk" aria-pressed="false" aria-label="Ask Gin-chan about this chart" title="Ask Gin-chan about this chart"><img id="bcAskPic" alt="" src="data:image/webp;base64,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"></button>
       <button type="button" class="bc__tool" id="bcClose" aria-label="Close">&times;</button></div></div>
   <div class="bc__read" id="bcRead" aria-live="polite"></div>
@@ -1557,7 +1561,7 @@ window.ginFx = (function () {
     return fetch(pc + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: stop.signal } : { signal: stop.signal })
       .then(function (r) { return r.json(); }).then(function (d) { clearTimeout(t); return d; }, function (e) { clearTimeout(t); throw e; });
   }
-  function closeAnswer() { asked++; quiet(); job = null; $('bcAns').hidden = true; $('bcAsk').setAttribute('aria-pressed', 'false'); mood('idle'); }
+  function closeAnswer() { asked++; quiet(); job = null; $('bcAns').hidden = true; $('bcAsk').setAttribute('aria-pressed', 'false'); $('bcPrev').setAttribute('aria-pressed', 'false'); mood('idle'); }
   // His head gives the detailed report at once (user, 2026-12-31: no menu first). The recap and the bought price are buttons under him
   var about = 'chart', short = false;
   function pick(list, el) { list.forEach(function (x) { if (!x) return; var e = document.createElement('button'); e.type = 'button'; e.className = 'bc__btn'; e.textContent = x[0]; e.onclick = function () { x[1](); $('bcAnsText').focus({ preventScroll: true }); }; el.appendChild(e); }); }
@@ -1584,7 +1588,43 @@ window.ginFx = (function () {
     e.preventDefault(); var i = $('bcMoreText'), s = i.value.trim(); if (!s || $('bcMoreGo').disabled) return;
     i.value = ''; if (touch) i.blur(); ask(false, null, null, s);      // on a phone the keyboard goes away
   };
+  // Every talk is saved on the PC (data/gin_chats.json; user, 2027-01-01: closing by accident must not cost another question). The clock opens the list; a chart whose prices haven't changed gets its talk back by itself
+  var chat = '';      // the id of the talk on screen
+  function when(t) { var d = new Date(t); return d.getDate() + ' ' + MONTHS[d.getMonth()] + (d.getFullYear() === new Date().getFullYear() ? '' : ' ' + d.getFullYear()) + ', ' + clock(t); }
+  function restore(d) {
+    var c = d.saved, el = $('bcAnsText'); talk = []; shown = null; sent = { q: c.question, card: c.card }; chat = c.id; $('bcPast').textContent = '';
+    c.talk.forEach(function (t) { shelve(); $('bcYou').textContent = t[0]; $('bcYou').hidden = !t[0]; write(t[1]); talk.push(shown = t); });
+    $('bcAnsFor').textContent = (c.title === o.title ? '' : c.title + ' · ') + c.sub + ' · asked ' + when(c.at);
+    job = { id: d.id, at: 0 }; $('bcLoud').hidden = !d.voice; $('bcDo').hidden = !d.voice && !$('bcNext').children.length; loud(false); $('bcMore').hidden = false; $('bcMoreGo').disabled = false; el.setAttribute('aria-busy', 'false'); el.scrollTop = 0; mood('idle');
+  }
+  function clean() {      // an empty panel for the list or an old talk
+    asked++; quiet(); job = null; sounds = {}; talk = []; shown = null; $('bcLoud').hidden = $('bcVoice').hidden = $('bcDo').hidden = $('bcMore').hidden = $('bcYou').hidden = true; $('bcNext').textContent = $('bcPast').textContent = $('bcAnsFor').textContent = $('bcMoreText').value = '';
+    say(''); $('bcAns').hidden = false; $('bcAsk').setAttribute('aria-pressed', 'true'); $('bcAnsText').scrollTop = 0; $('bcAnsText').setAttribute('aria-busy', 'false'); return asked;
+  }
+  function noPc() { write(pc ? "Your PC didn't answer, and our chats are kept there. " + (touch ? 'It has to be on, and **Tailscale** has to be on in this phone.' : 'The scanner program has to be running.') : "I'm not connected to this phone yet. Tap my head at the top to connect."); mood('sorry'); }
+  function chats() {
+    var me = clean(); $('bcPrev').setAttribute('aria-pressed', 'true'); write('Let me look in my notes…'); mood('look'); if (!pc) return noPc();
+    call('/api/ask?chats=1').then(function (d) {
+      if (me !== asked) return; if (!d.chats) return noPc();
+      write(d.chats.length ? 'Here are our earlier chats. Opening one is free.' : "We haven't talked yet. Tap my head at the top and I'll explain this chart."); mood('idle');
+      var mine2 = d.chats.filter(function (c) { return c.title === o.title; }), rest = d.chats.filter(function (c) { return c.title !== o.title; }), el = document.createElement('div'); el.className = 'bc__chats'; $('bcRest').appendChild(el);
+      [[mine2, 'This chart'], [rest, mine2.length ? 'Other charts' : '']].forEach(function (g) {
+        if (!g[0].length) return; if (g[1]) { var h = document.createElement('h3'); h.textContent = g[1]; el.appendChild(h); }
+        g[0].forEach(function (c) {
+          var e = document.createElement('button'), t = document.createElement('b'), s = document.createElement('small'); e.type = 'button'; e.className = 'bc__chat'; t.textContent = g[0] === mine2 ? c.sub : c.title;
+          s.textContent = (g[0] === mine2 ? '' : c.sub + ' · ') + 'asked ' + when(c.at) + (c.n ? ' · ' + c.n + (c.n > 1 ? ' follow-ups' : ' follow-up') : '');
+          e.appendChild(t); e.appendChild(document.createTextNode(c.last)); e.appendChild(s); e.onclick = function () { openChat(c.id); }; el.appendChild(e);
+        });
+      });
+    }).catch(function () { if (me === asked) noPc(); });
+  }
+  function openChat(id) {
+    var me = clean(); write('Let me find that one…'); mood('look'); $('bcAnsText').focus({ preventScroll: true });
+    call('/api/ask?chat=' + id + (kept('ginAloud') === 'on' ? '&aloud=1' : '')).then(function (d) { if (me !== asked) return; if (d.saved) restore(d); else { write(d.error || "I couldn't find it."); mood('sorry'); } }).catch(function () { if (me === asked) noPc(); });
+  }
+  $('bcPrev').onclick = function () { if ($('bcPrev').getAttribute('aria-pressed') === 'true') closeAnswer(); else chats(); };
   function ask(again, a1, s1, more) {
+    $('bcPrev').setAttribute('aria-pressed', 'false'); if (!more) chat = '';
     if (a1) { about = a1; short = s1; } if (about === 'paid' && !(owned() || {}).text) about = 'chart';
     var me = ++asked, most = 150, q = more ? sent.q : question(most, about, short), have = 0, missed = 0, T = tab(), el = $('bcAnsText');
     if (!more) while ((q.length > 14000 || encodeURIComponent(q).length > 25000) && most > 20) q = question(most = Math.round(most * .7), about, short);      // the most a claude:// link can carry
@@ -1609,8 +1649,8 @@ window.ginFx = (function () {
     wait(more ? 'Let me think…' : about === 'paid' ? 'Let me compare it with what you paid…' : 'Let me look at this chart…');
     var own = owned(); $('bcDo').hidden = false;
     if (!more) pick([[short ? 'Detailed report' : 'Quick recap', function () { ask(false, about, !short); }], about === 'paid' ? ['The chart', function () { ask(false, 'chart', short); }] : own && own.text && [T.paid.all ? 'My bought prices' : 'My bought price', function () { ask(false, 'paid', short); }]], $('bcNext'));
-    call('/api/ask', { question: q, again: !!again, aloud: aloud, short: short, card: sent.card, talk: more ? talk : null, more: more || '' }).then(function (d) {
-      if (me !== asked) return; if (!d.id) $('bcDo').hidden = true; if (!d.id) return stop(d.error || "Your PC couldn't ask Claude.", true);
+    call('/api/ask', { question: q, again: !!again, aloud: aloud, short: short, card: sent.card, talk: more ? talk : null, more: more || '', chat: { id: chat, title: o.title, sub: $('bcAnsFor').textContent } }).then(function (d) {
+      if (me !== asked) return; if (d.saved) return restore(d); chat = d.chat || ''; if (!d.id) $('bcDo').hidden = true; if (!d.id) return stop(d.error || "Your PC couldn't ask Claude.", true);
       job = { id: d.id, at: 0 }; $('bcLoud').hidden = !d.voice; loud(false);
       (function poll() {
         call('/api/ask?id=' + d.id + '&have=' + have).then(function (r) {
@@ -2066,7 +2106,7 @@ async function refreshDashboards() {
 }
 </script>
     </div>
-    <div class="updated">Last checked: <span class="updated__time">1:14 AM</span> on 2027-01-01</div>
+    <div class="updated">Last checked: <span class="updated__time">1:18 AM</span> on 2027-01-01</div>
     <a class="edit-link local-only" href="http://127.0.0.1:8971/watch" target="_blank" rel="noopener">✎ Edit watchlist cards &amp; settings</a>
   </div>
 </header>

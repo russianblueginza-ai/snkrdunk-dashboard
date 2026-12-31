@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Published as docs/connect.html. /connect on the scanner sends the phone here once, with the PC's private address after the #. A page of its own, because the
+     dashboards may first show the copy the phone saved last time (app_sw.js), and an older copy lost the address. Never write that address in here: this page is public. -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14151c">
+<meta name="robots" content="noindex">
+<title>Connect Gin-chan</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px; background: #14151c; color: #f2f0ea; font: 17px/1.5 Inter, system-ui, sans-serif; }
+  main { width: 100%; max-width: 400px; text-align: center; }
+  img { height: 72px; max-width: 100%; }
+  h1 { margin: 20px 0 8px; font-size: 24px; line-height: 1.25; text-wrap: balance; }
+  p { margin: 0 0 24px; color: #b9bac6; text-wrap: pretty; }
+  p b { color: #f2f0ea; }
+  a, button { display: block; width: 100%; padding: 14px; border: 1px solid #4fd1c5; border-radius: 12px; background: #1f3238; color: #f2f0ea; font: 600 17px/1.3 inherit; font-family: inherit; text-decoration: none; cursor: pointer; }
+  button { margin-bottom: 12px; }
+  a:focus-visible, button:focus-visible { outline: 3px solid #4fd1c5; outline-offset: 3px; }
+  [hidden] { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <img src="logo.png" alt="">
+  <div role="status"><h1 id="head">Connecting…</h1><p id="text"></p></div>
+  <button id="again" type="button" hidden>Try again</button>
+  <a href="dashboard.html">Open my cards</a>
+</main>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); }, pc = '', kept = true;
+  function show(head, text, again) {      // **bold** only
+    $('head').textContent = head; $('text').textContent = ''; $('again').hidden = !again;
+    text.split('**').forEach(function (t, i) { var n = document.createElement(i % 2 ? 'b' : 'span'); n.textContent = t; $('text').appendChild(n); });
+  }
+  try {
+    var given = /[#&]pc=([^&]+)/.exec(location.hash); given = given && decodeURIComponent(given[1]);
+    if (given && /^https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.ts\.net$/.test(given)) { localStorage.askPc = given; kept = localStorage.askPc === given; pc = given; }
+    else pc = localStorage.askPc || '';
+    if (location.hash) history.replaceState(null, '', location.pathname);
+  } catch (e) { kept = false; }
+  function check() {
+    if (!pc) return show('Not connected yet', "On this phone, open your card scanner's address with **/connect** at the end.");
+    if (!kept) return show("This browser didn't keep it", 'Open the same address in the browser you use for your cards, not in a private tab.');
+    show('Connecting…', 'If the phone asks whether this site may connect to devices on your network, choose **Allow**.');
+    fetch(pc + '/api/ask?id=hello', { cache: 'no-store' }).then(function () {
+      show('Gin-chan is connected', 'Open any chart and tap his head. You only need to do this once in this browser.');
+    }, function () {
+      show("Saved, but your PC didn't answer", 'Check that your PC is on and that **Tailscale** is on in this phone. If the phone asked about devices on your network, that has to be allowed.', true);
+    });
+  }
+  $('again').onclick = check;
+  if (pc && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});      // asks the browser not to clear it by itself when the phone gets full
+  check();
+})();
+</script>
+</body>
+</html>

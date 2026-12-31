@@ -1081,7 +1081,8 @@
     .pb-pic img { position: relative; width: 100%; height: 100%; display: block; object-fit: contain; }   /* round set drawn for exactly this size at 3x: data/images/*-ring.png */
     /* The ring's blue and pink lights. Style and strength are picked in ⚙ Settings (window.barGlow below). .pb-lit = a layer behind and one in front of the picture.
        i = one colour of bar-neon.webp (a column per picture: the tubes; 7th column: the halo; blue on top, pink below). u = a turning colour wheel, seen through the tubes' shape */
-    .pb-lit { position: absolute; inset: -25%; pointer-events: none; opacity: var(--glow, 1); }
+    .pb-lit { position: absolute; inset: -25%; pointer-events: none; opacity: 0; }
+    .pb-pic.here .pb-lit { opacity: var(--glow, 1); transition: opacity .35s; }   /* never a glow without its picture (slow loading) */
     .pb-lit i { position: absolute; inset: 0; background: url(data/images/bar-neon.webp) calc(var(--n) * 100% / 6) 0 / 700% 200%; opacity: .7; }
     .pb-lit.back i { --n: 6; } .pb-lit i.pink { background-position-y: 100%; }
     .pb-pic.old .pb-lit { display: none; }
@@ -1140,7 +1141,7 @@
   var bar = add('nav', 'pb-bar'), title = titles[page] || ''; bar.setAttribute('aria-label', 'Pages');
   pages.forEach(function (p, n) {
     var a = add('a', ''), img = document.createElement('img');
-    a.href = p[0]; img.src = 'data/images/' + p[1] + '-ring.png'; img.alt = '';
+    a.href = p[0]; img.fetchPriority = 'high'; img.onload = function () { pic.classList.add('here'); }; img.src = 'data/images/' + p[1] + '-ring.png'; img.alt = '';
     img.onerror = function () { img.onerror = function () { img.remove(); }; pic.classList.add('old'); img.src = 'data/images/' + p[1] + '-icon.png'; };
     if (p[0] === page) { a.className = 'on'; a.setAttribute('aria-current', 'page'); title = title || p[2]; }
     var pic = add('span', 'pb-pic'); pic.style.setProperty('--n', n);
@@ -1222,7 +1223,7 @@
 
 <header>
   <h1>SOLD <span>PORTFOLIO</span></h1>
-  <div class="updated">Last checked: <span class="updated__time">9:57 PM</span> on 2026-12-31</div>
+  <div class="updated">Last checked: <span class="updated__time">10:17 PM</span> on 2026-12-31</div>
 </header>
 <script>if (window.phoneBar) phoneBar();</script>
 

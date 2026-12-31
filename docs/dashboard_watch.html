@@ -1161,7 +1161,7 @@ window.ginFx = (function () {
   .bc__ans { display: flex; flex-direction: column; flex: 0 0 min(400px, 44%); box-sizing: border-box; min-width: 0; min-height: 0; margin-left: 14px; padding-left: 14px; border-left: 1px solid var(--surface-border); font-size: 14px; line-height: 1.55; }
   .bc__anshead { display: flex; align-items: center; gap: 2px 8px; } .bc__anshead span { flex: 1; min-width: 0; font-size: 12px; line-height: 1.35; color: var(--text-muted); }
   .bc__anstext { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 2px 6px 6px 0; } .bc__anstext:focus { outline: 0; }
-  .bc__anstext p { margin: 0 0 8px; } .bc__anstext h3 { margin: 12px 0 3px; font: 600 14px/1.4 'Inter', sans-serif; color: var(--foil-teal); } .bc__anstext ul { margin: 0; padding-left: 17px; } .bc__anstext li { margin: 0 0 4px; }
+  .bc__anstext p { margin: 0 0 8px; } #bcRest p { margin: 0 0 12px; line-height: 1.55; } .bc__anstext h3 { margin: 12px 0 3px; font: 600 14px/1.4 'Inter', sans-serif; color: var(--foil-teal); } .bc__anstext ul { margin: 0; padding-left: 17px; } .bc__anstext li { margin: 0 0 4px; }
   .bc__teach { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
   .bc__gin { position: relative; flex: 0 0 auto; width: 158px; aspect-ratio: 1036 / 980; padding: 0; border: 0; background: none; cursor: pointer; transition: width .5s cubic-bezier(.3, 1.3, .5, 1); -webkit-tap-highlight-color: transparent; } .bc__teach.is-look .bc__gin { width: 205px; }
   .bc__gin canvas { position: absolute; inset: 0; width: 100%; height: 100%; } .bc__gin img { position: absolute; left: 22%; bottom: 8%; width: 66%; } .bc__gin.is-live img { display: none; } .bc__gin:focus-visible { outline: 2px solid var(--foil-teal); border-radius: 12px; }
@@ -1424,7 +1424,7 @@ window.ginFx = (function () {
       'Whole history, from ' + stamp(P[0][0]) + ': ' + ends(0, n) + '. Newest: ' + yen(P[n][1]) + ' on ' + stamp(P[n][0]) + '.']
       .concat(mine().map(function (l) { return 'I drew a line on it from ' + yen(l[1]) + ' on ' + stamp(day(l[0])) + ' to ' + yen(l[3]) + ' on ' + stamp(day(l[2])) + '. Tell me if it says anything useful.'; }))
       .concat(own ? ['', 'What I paid (already worked out: use these numbers as they are):'].concat(own.lines.map(function (s) { return '- ' + s; })) : [])
-      .concat(['', short ? 'Only a quick recap, please: one sentence and three short points, picked from this list.' : 'Please cover, most useful first:'], own ? ['- Where I stand now: above or below what I paid, and what would be left after the fee', '- Whether the price is moving towards or away from ' + back + ' now, and how fast: the last days against the weeks before',
+      .concat(['', short ? 'Only a quick recap, please: just the few things from this list that matter most.' : 'Please cover, most useful first:'], own ? ['- Where I stand now: above or below what I paid, and what would be left after the fee', '- Whether the price is moving towards or away from ' + back + ' now, and how fast: the last days against the weeks before',
         '- How much room there is: the lows and floors in these prices against ' + back, '- The points for keeping and for selling now', '- What to watch next'] : ['- The overall trend, and whether it is speeding up or fading', '- Price levels it keeps bouncing off or getting stuck at',
         '- Sudden spikes or drops' + (o.room ? ', and whether one odd sale could explain them' : ''), o.room ? '- Long gaps between prices, which make a price less reliable' : null, '- What to watch next',
         '- If I were deciding whether to buy, keep or sell: the points for and against'], ['',
@@ -1462,12 +1462,12 @@ window.ginFx = (function () {
   var now = 'idle';
   function mood(m) { clearTimeout(calm); now = m; $('bcTeach').classList.toggle('is-look', m === 'look'); if (m === 'talk') spoke = Date.now(); if (gin) { gin.mood(m); gin.run(!$('bcAns').hidden); } }
   $('bcGin').onclick = function () { if (gin) gin.poke(); };
-  function write(text) {      // ## headings, - points and **bold** only, always as text and never as html. What comes before the first heading is said in his speech bubble
+  function write(text) {      // ## headings, - points and **bold** only, always as text and never as html. The first paragraph is said in his speech bubble
     var box2 = $('bcAnsText'), y = box2.scrollTop, list = null, el = $('bcBub'); el.textContent = ''; $('bcRest').textContent = '';
     whole = text; var extra = /^\s*(#|[-*•]\s)/.test(text) ? 1 : 0; if (extra) text = "Here's what I see.\n" + text;
     text.split('\n').forEach(function (l, n) {
       if (/^\s*(#{1,4}\s|[-*•]\s|\d+\.\s)/.test(l)) el = $('bcRest');
-      if (!l.trim()) { list = null; return; } if (/^\s*(#{1,4}|[-*•])\s*$/.test(l)) return;
+      if (!l.trim()) { list = null; if ($('bcBub').textContent) el = $('bcRest'); return; } if (/^\s*(#{1,4}|[-*•])\s*$/.test(l)) return;
       l = l.replace(/(^|[^*])\*([^*\s][^*]*)\*(?!\*)/g, '$1$2').replace(/([^*])\*$/, '$1'); if (l.split('**').length % 2 === 0) l = /\*\*$/.test(l) ? l.slice(0, -2) : l + '**';      // bold that is still being written
       var h = /^#{1,4}\s+(.*)/.exec(l), li = /^\s*(?:[-*•]|\d+\.)\s+(.*)/.exec(l), e = document.createElement(li ? 'li' : h ? 'h3' : 'p');
       if (li && !list) el.appendChild(list = document.createElement('ul')); else if (!li) list = null;
@@ -1950,7 +1950,7 @@ async function refreshDashboards() {
 }
 </script>
     </div>
-    <div class="updated">Last checked: <span class="updated__time">7:01 PM</span> on 2026-12-31</div>
+    <div class="updated">Last checked: <span class="updated__time">7:14 PM</span> on 2026-12-31</div>
     <a class="edit-link local-only" href="http://127.0.0.1:8971/watch" target="_blank" rel="noopener">✎ Edit watchlist cards &amp; settings</a>
   </div>
 </header>

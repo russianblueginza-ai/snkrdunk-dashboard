@@ -1190,6 +1190,9 @@ window.ginFx = (function () {
   .bc__wait { color: var(--text-muted); animation: bcWait 1.6s ease-in-out infinite alternate; } @keyframes bcWait { to { opacity: .45; } } @media (prefers-reduced-motion: reduce) { .bc__wait { animation: none; } }
   .bc__join { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; } .bc__join input { flex: 1 1 180px; min-width: 0; padding: 10px 12px; font: 16px 'Inter', sans-serif; color: var(--text); background: var(--bg); border: 1px solid var(--surface-border); border-radius: 10px; } .bc__join .bc__btn { padding: 9px 16px; font-size: 13px; color: var(--text); } .bc__join p { flex: 1 0 100%; margin: 0; font-size: 13px; }
   .bc__do { margin: 0; padding: 2px 0 10px; } .bc__ans.is-aloud .bc__do { position: sticky; z-index: 1; background: var(--surface); } .bc__do [hidden] { display: none; } .bc__acts[hidden] { display: none; }
+  .bc__join.bc__more { flex-wrap: nowrap; margin: 0; padding-top: 8px; border-top: 1px solid var(--surface-border); } .bc__join[hidden] { display: none; } .bc__more input { padding: 8px 12px; } .bc__more input:focus-visible { outline: 0; border-color: var(--foil-teal); } .bc__more .bc__btn:disabled { opacity: .45; }
+  .bc__anstext .bc__you { width: fit-content; max-width: 85%; box-sizing: border-box; margin: 2px 0 8px auto; padding: 7px 12px; background: var(--bg); border: 1px solid var(--surface-border); border-radius: 14px; overflow-wrap: anywhere; } .bc__you[hidden] { display: none; }
+  #bcPast > div { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--surface-border); color: var(--text-muted); } #bcPast p { margin: 0 0 10px; }
   .bc__acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; } .bc__acts .bc__btn { padding: 9px 14px; font-size: 12.5px; color: var(--text); }
   .bc-told { position: fixed; z-index: 1001; bottom: 90px; background: var(--surface); color: var(--text); font-family: 'Inter', sans-serif; }
   .bc__foot { display: flex; align-items: center; gap: 8px; }
@@ -1226,7 +1229,8 @@ window.ginFx = (function () {
     <section class="bc__ans" id="bcAns" aria-label="Gin-chan's answer" hidden><div class="bc__anshead"><b>Gin-chan</b><span id="bcAnsFor"></span>
       <button type="button" class="bc__tool" id="bcAgain" aria-label="Ask again" title="Ask again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/></svg></button>
       <button type="button" class="bc__tool" id="bcAnsClose" aria-label="Close the answer" title="Close the answer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
-      <div class="bc__anstext" id="bcAnsText" tabindex="0" aria-live="polite"><div class="bc__teach" id="bcTeach"><button type="button" class="bc__gin" id="bcGin" aria-label="Pat Gin-chan" title="Pat Gin-chan"><img alt=""></button><div class="bc__bub" id="bcBub"></div></div><div class="bc__acts bc__do" id="bcDo" hidden><button type="button" class="bc__btn" id="bcLoud" hidden>Read it</button><span id="bcNext" style="display: contents"></span></div><div id="bcRest"></div><div class="bc__voice" id="bcVoice" hidden><label>Voice <select id="bcWho"><option value="george">George, British professor</option><option value="fable">Fable, British storyteller</option><option value="emma">Emma, British</option><option value="michael">Michael, American</option><option value="puck">Puck, American, lively</option><option value="heart">Heart, American</option></select></label><label>Speed <select id="bcFast"><option value="0.85">Slow</option><option value="1">Normal</option><option value="1.15">Brisk</option><option value="1.3">Fast</option></select></label></div></div></section></div>
+      <div class="bc__anstext" id="bcAnsText" tabindex="0" aria-live="polite"><p class="bc__you" id="bcYou" hidden></p><div class="bc__teach" id="bcTeach"><button type="button" class="bc__gin" id="bcGin" aria-label="Pat Gin-chan" title="Pat Gin-chan"><img alt=""></button><div class="bc__bub" id="bcBub"></div></div><div class="bc__acts bc__do" id="bcDo" hidden><button type="button" class="bc__btn" id="bcLoud" hidden>Read it</button><span id="bcNext" style="display: contents"></span></div><div id="bcRest"></div><div class="bc__voice" id="bcVoice" hidden><label>Voice <select id="bcWho"><option value="george">George, British professor</option><option value="fable">Fable, British storyteller</option><option value="emma">Emma, British</option><option value="michael">Michael, American</option><option value="puck">Puck, American, lively</option><option value="heart">Heart, American</option></select></label><label>Speed <select id="bcFast"><option value="0.85">Slow</option><option value="1">Normal</option><option value="1.15">Brisk</option><option value="1.3">Fast</option></select></label></div><div id="bcPast" aria-live="off"></div></div>
+      <form class="bc__join bc__more" id="bcMore" hidden><input type="text" id="bcMoreText" maxlength="300" placeholder="Ask him about it…" aria-label="Ask Gin-chan a follow-up question" autocomplete="off" enterkeyhint="send"><button class="bc__btn" id="bcMoreGo">Ask</button></form></section></div>
   <div class="bc__foot"><button type="button" class="bc__key" data-step="-1" aria-label="One point back">‹</button><button type="button" class="bc__key" data-step="1" aria-label="One point forward">›</button><span id="bcHint"></span>
     <button type="button" class="bc__key" data-zoom="1.6" aria-label="Zoom out">−</button><button type="button" class="bc__key" data-zoom="0.625" aria-label="Zoom in">+</button></div>
 </div></div>
@@ -1568,29 +1572,44 @@ window.ginFx = (function () {
     };
     f.appendChild(i); f.appendChild(b); f.appendChild(m); el.appendChild(f);
   }
-  function ask(again, a1, s1) {
+  // Follow-up questions (user, 2027-01-01): the box under his answer. talk = [[question, answer], …], the report first; it goes along with every new question, so he knows what it is about.
+  // The new answer takes the place of the last one, which moves down to bcPast
+  var talk = [], sent = null, shown = null;      // sent: the chart's question they belong to; shown: the finished answer on screen, not yet in bcPast
+  function shelve() {
+    if (!shown) return; var d = document.createElement('div'); if (shown[0]) d.appendChild($('bcYou').cloneNode(true)).removeAttribute('id');
+    ['bcBub', 'bcRest'].forEach(function (id) { Array.prototype.forEach.call($(id).children, function (c) { d.appendChild(c.cloneNode(true)); }); });
+    Array.prototype.forEach.call(d.querySelectorAll('[data-n]'), function (e) { e.removeAttribute('data-n'); }); $('bcPast').insertBefore(d, $('bcPast').firstChild); shown = null;
+  }
+  $('bcMore').onsubmit = function (e) {
+    e.preventDefault(); var i = $('bcMoreText'), s = i.value.trim(); if (!s || $('bcMoreGo').disabled) return;
+    i.value = ''; if (touch) i.blur(); ask(false, null, null, s);      // on a phone the keyboard goes away
+  };
+  function ask(again, a1, s1, more) {
     if (a1) { about = a1; short = s1; } if (about === 'paid' && !(owned() || {}).text) about = 'chart';
-    var me = ++asked, most = 150, q = question(most, about, short), have = 0, missed = 0, T = tab(), el = $('bcAnsText');
-    while ((q.length > 14000 || encodeURIComponent(q).length > 25000) && most > 20) q = question(most = Math.round(most * .7), about, short);      // the most a claude:// link can carry
+    var me = ++asked, most = 150, q = more ? sent.q : question(most, about, short), have = 0, missed = 0, T = tab(), el = $('bcAnsText');
+    if (!more) while ((q.length > 14000 || encodeURIComponent(q).length > 25000) && most > 20) q = question(most = Math.round(most * .7), about, short);      // the most a claude:// link can carry
     var i0 = view.some ? view.i0 : at, i1 = view.some ? view.i1 : at, y = stamp(P[i0][0]).slice(0, 4) !== stamp(last).slice(0, 4);      // the year only where it helps
-    $('bcAnsFor').textContent = (about === 'paid' ? 'Bought price · ' : '') + (T.label ? T.label + ' · ' : '') + (range || 'Zoomed in') + ' · ' + name(P[i0][0], y) + ' to ' + name(P[i1][0], y);
-    quiet(); job = null; sounds = {}; $('bcLoud').hidden = $('bcVoice').hidden = $('bcDo').hidden = true; $('bcNext').textContent = ''; var aloud = kept('ginAloud') === 'on';      // used before: his voice is made ready while the answer comes
+    if (!more) $('bcAnsFor').textContent = (about === 'paid' ? 'Bought price · ' : '') + (T.label ? T.label + ' · ' : '') + (range || 'Zoomed in') + ' · ' + name(P[i0][0], y) + ' to ' + name(P[i1][0], y);
+    quiet(); job = null; sounds = {}; $('bcLoud').hidden = $('bcVoice').hidden = $('bcDo').hidden = true; $('bcNext').textContent = '';
+    if (more) shelve(); else { talk = []; shown = null; sent = { q: q, card: T.card || '' }; $('bcPast').textContent = $('bcMoreText').value = ''; $('bcMore').hidden = true; }
+    $('bcYou').textContent = more || ''; $('bcYou').hidden = !more; $('bcMoreGo').disabled = true;
+    var aloud = kept('ginAloud') === 'on';      // used before: his voice is made ready while the answer comes
     say(''); $('bcAns').hidden = false; $('bcAsk').setAttribute('aria-pressed', 'true'); el.scrollTop = 0;
     if (el.contains(document.activeElement)) el.focus({ preventScroll: true });      // the button just pressed goes away: keep Esc working
     function wait(s) { write(s); mood('look'); $('bcBub').firstChild.className = 'bc__wait'; el.setAttribute('aria-busy', 'true'); }
     function stop(s, retry, join) {      // what went wrong, and what they can do
-      el.setAttribute('aria-busy', 'false'); write(s); mood('sorry'); if (join) connect($('bcRest')); var acts = document.createElement('div'); acts.className = 'bc__acts'; $('bcRest').appendChild(acts);
-      [retry && ['Try again', function () { ask(true); }], ['Use the Claude app instead', function () { handOff(q); }]].forEach(function (x) { if (!x) return; var e = document.createElement('button'); e.type = 'button'; e.className = 'bc__btn'; e.textContent = x[0]; e.onclick = x[1]; acts.appendChild(e); });
+      el.setAttribute('aria-busy', 'false'); $('bcMoreGo').disabled = false; write(s); mood('sorry'); if (join) connect($('bcRest')); var acts = document.createElement('div'); acts.className = 'bc__acts'; $('bcRest').appendChild(acts);
+      [retry && ['Try again', function () { ask(true, null, null, more); }], ['Use the Claude app instead', function () { handOff(more ? q + '\n\nMy question: ' + more : q); }]].forEach(function (x) { if (!x) return; var e = document.createElement('button'); e.type = 'button'; e.className = 'bc__btn'; e.textContent = x[0]; e.onclick = x[1]; acts.appendChild(e); });
     }
     if (!pc) return stop("I'm not connected to this phone yet.\n## Connect this phone once\nI answer through your PC. Paste your card scanner's address here once. It is saved in this app only, so another browser on this phone needs it too.", false, true);
     function lost() {
       $('bcDo').hidden = true;
       stop(touch ? "Your PC didn't answer. It has to be on, and **Tailscale** has to be on in this phone. If the phone asked whether this site may connect to devices on your network, that has to be allowed." : "The scanner program on this PC didn't answer. It starts by itself when you sign in to Windows.", true);
     }
-    wait(about === 'paid' ? 'Let me compare it with what you paid…' : 'Let me look at this chart…');
+    wait(more ? 'Let me think…' : about === 'paid' ? 'Let me compare it with what you paid…' : 'Let me look at this chart…');
     var own = owned(); $('bcDo').hidden = false;
-    pick([[short ? 'Detailed report' : 'Quick recap', function () { ask(false, about, !short); }], about === 'paid' ? ['The chart', function () { ask(false, 'chart', short); }] : own && own.text && [T.paid.all ? 'My bought prices' : 'My bought price', function () { ask(false, 'paid', short); }]], $('bcNext'));
-    call('/api/ask', { question: q, again: !!again, aloud: aloud, short: short, card: T.card || '' }).then(function (d) {
+    if (!more) pick([[short ? 'Detailed report' : 'Quick recap', function () { ask(false, about, !short); }], about === 'paid' ? ['The chart', function () { ask(false, 'chart', short); }] : own && own.text && [T.paid.all ? 'My bought prices' : 'My bought price', function () { ask(false, 'paid', short); }]], $('bcNext'));
+    call('/api/ask', { question: q, again: !!again, aloud: aloud, short: short, card: sent.card, talk: more ? talk : null, more: more || '' }).then(function (d) {
       if (me !== asked) return; if (!d.id) $('bcDo').hidden = true; if (!d.id) return stop(d.error || "Your PC couldn't ask Claude.", true);
       job = { id: d.id, at: 0 }; $('bcLoud').hidden = !d.voice; loud(false);
       (function more() {
@@ -1599,6 +1618,7 @@ window.ginFx = (function () {
           if (r.error) { quiet(); $('bcDo').hidden = true; return stop(r.error, true); }
           if (r.text) { have = r.text.length; write(r.text); if (now !== 'talk') mood('talk'); }
           if (r.done) {
+            talk.push(shown = [more || '', r.text]); $('bcMore').hidden = false; $('bcMoreGo').disabled = false;
             el.setAttribute('aria-busy', 'false'); calm = setTimeout(function () { if (!reading) mood('idle'); }, Math.max(300, 2600 - (Date.now() - spoke))); } else more();
         }, function () { if (me === asked) { if (++missed < 5) setTimeout(more, 1500); else lost(); } });      // a phone that slept picks the answer up again
       })();
@@ -1625,6 +1645,7 @@ window.ginFx = (function () {
   box.addEventListener('click', function (e) { if (e.target === box) close(); });
   box.addEventListener('keydown', function (e) {
     var d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; e.stopPropagation(); if (e.target.tagName === 'INPUT' && e.key !== 'Escape' && e.key !== 'Tab') return;
+    if (e.key === 'Escape' && e.target === $('bcMoreText')) return $('bcAnsText').focus({ preventScroll: true });      // a slip must not close the talk
     if (e.key === 'Escape') { if (from || pen) setPen(!!from && pen); else if (!$('bcAns').hidden) closeAnswer(); else close(); } else if (d) { e.preventDefault(); step(d); } else if (e.key === '+' || e.key === '-') zoomBy(e.key === '+' ? .625 : 1.6);
     else if (e.key === 'Tab') { var all = Array.prototype.filter.call(box.querySelectorAll('button, a, input'), function (q) { return q.offsetParent; }), end = all[all.length - 1]; if (e.shiftKey ? document.activeElement === all[0] : document.activeElement === end) { e.preventDefault(); (e.shiftKey ? end : all[0]).focus(); } }
   });
@@ -2038,7 +2059,7 @@ async function refreshDashboards() {
 }
 </script>
     </div>
-    <div class="updated">Last checked: <span class="updated__time">12:25 AM</span> on 2027-01-01</div>
+    <div class="updated">Last checked: <span class="updated__time">12:52 AM</span> on 2027-01-01</div>
     <a class="edit-link local-only" href="http://127.0.0.1:8971/watch" target="_blank" rel="noopener">✎ Edit watchlist cards &amp; settings</a>
   </div>
 </header>

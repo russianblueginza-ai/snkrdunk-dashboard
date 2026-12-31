@@ -1574,7 +1574,7 @@ window.ginFx = (function () {
     background: var(--foil-teal); color: var(--t-onaccent, #0b1a19); font: 600 13px/1.2 Inter, system-ui, sans-serif; white-space: nowrap; box-shadow: 0 4px 16px rgba(0,0,0,.4); }
   .pb-bar, .pb-title, .pb-when, .pb-theme { display: none; }
   @media (max-width: 760px) {
-    html.pb body { padding-top: 12px; padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+    html.pb body { padding-top: 12px; padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
     html.pb .wrap { padding-top: 0; padding-bottom: 0; }
     html.pb body > header, html.pb .wrap > header { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0 10px; margin-bottom: 14px; padding-bottom: 10px; }
     html.pb header > div, html.pb .header__nav-row { display: contents; }
@@ -1590,13 +1590,14 @@ window.ginFx = (function () {
     html.pb .header__rebuy-badge { grid-column: 1 / -1; grid-row: 3; justify-self: start; margin-top: 8px; }
     html.pb .header__refresh-icon-btn { grid-row: 4; margin-top: 8px; }   /* PC only: hidden on the published copy */
     html.pb .edit-link { grid-column: 1 / -1; grid-row: 5; margin-top: 8px; }
-    html.pb .cmpbar { bottom: calc(84px + env(safe-area-inset-bottom)); }
+    html.pb .cmpbar { bottom: calc(96px + env(safe-area-inset-bottom)); }
     /* below the pop-ups (50 and up), above the page */
     .pb-bar { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; box-sizing: border-box;
       padding: 5px max(6px, calc(50% - 240px)) calc(6px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--surface-border); }
     .pb-bar a { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 5px 0 4px; border-radius: 12px; font: 500 11px/1.2 Inter, system-ui, sans-serif; color: var(--text-muted); text-decoration: none; -webkit-tap-highlight-color: transparent; }
-    .pb-bar img { height: 34px; width: auto; display: block; }
+    .pb-bar img { height: 46px; width: 46px; display: block; border-radius: 12px; }   /* close-ups made for this size: data/images/*-tab.png */
     .pb-bar a:active { transform: scale(.95); }
+    .pb-bar a.on img { box-shadow: 0 0 0 2px var(--foil-teal); }
     .pb-bar a.on { color: var(--foil-teal); font-weight: 600; background: color-mix(in srgb, var(--foil-teal) 14%, transparent); }
   }
 </style>
@@ -1640,7 +1641,8 @@ window.ginFx = (function () {
   var bar = add('nav', 'pb-bar'), title = titles[page] || ''; bar.setAttribute('aria-label', 'Pages');
   pages.forEach(function (p) {
     var a = add('a', ''), img = document.createElement('img');
-    a.href = p[0]; img.src = 'data/images/' + p[1] + '-icon.png'; img.alt = ''; img.onerror = function () { img.remove(); };
+    a.href = p[0]; img.src = 'data/images/' + p[1] + '-tab.png'; img.alt = '';
+    img.onerror = function () { img.onerror = function () { img.remove(); }; img.style.objectFit = 'contain'; img.src = 'data/images/' + p[1] + '-icon.png'; };
     if (p[0] === page) { a.className = 'on'; a.setAttribute('aria-current', 'page'); title = title || p[2]; }
     a.appendChild(img); a.appendChild(document.createTextNode(p[2])); bar.appendChild(a);
   });
@@ -1870,7 +1872,7 @@ async function refreshDashboards() {
 }
 </script>
     </div>
-    <div class="updated">Last checked: <span class="updated__time">5:31 PM</span> on 2026-12-31</div>
+    <div class="updated">Last checked: <span class="updated__time">5:39 PM</span> on 2026-12-31</div>
     <a class="edit-link local-only" href="http://127.0.0.1:8971/watch" target="_blank" rel="noopener">✎ Edit watchlist cards &amp; settings</a>
   </div>
 </header>

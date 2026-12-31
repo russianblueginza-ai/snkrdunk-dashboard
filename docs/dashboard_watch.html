@@ -891,6 +891,17 @@ window.ginFx = (function () {
      theme.apply() adds this to every page with a <header> of the dashboards or sold pages, and calls phoneBar() right after </header>.
      Wider screens are not touched. Without scripts the old header stays. -->
 <style>
+  /* like an app: a page fades into the next one while the bar stays put; opened from its icon, it fades in */
+  @media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; }
+    .pb-bar { view-transition-name: pb-bar; }
+    ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .2s; }
+    ::view-transition-group(pb-bar) { z-index: 1; animation-duration: .2s; }
+    html.pb-open body { animation: pbOpen .4s ease-out; }
+    @keyframes pbOpen { from { opacity: 0; } }
+  }
+  .pb-new { position: fixed; z-index: 41; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 9px 16px; border: 0; border-radius: 999px;
+    background: var(--foil-teal); color: var(--t-onaccent, #0b1a19); font: 600 13px/1.2 Inter, system-ui, sans-serif; white-space: nowrap; box-shadow: 0 4px 16px rgba(0,0,0,.4); }
   .pb-bar, .pb-title, .pb-when, .pb-theme { display: none; }
   @media (max-width: 760px) {
     html.pb body { padding-top: 12px; padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
@@ -922,10 +933,31 @@ window.ginFx = (function () {
 <script>
 (function () {
   // opened as an app: its own pages stay in this window instead of opening a second one
-  if (matchMedia('(display-mode: standalone)').matches) document.addEventListener('click', function (e) {
+  var app = matchMedia('(display-mode: standalone)').matches;
+  if (app) document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[target=_blank]');
     if (a && a.origin === location.origin && a.pathname.split('/')[1] === location.pathname.split('/')[1]) a.target = '_self';
   }, true);
+  try {
+    if (app && !sessionStorage.getItem('pbOpened')) { sessionStorage.setItem('pbOpened', '1'); document.documentElement.classList.add('pb-open'); }
+  } catch (e) {}
+  // the saved page is shown first (app_sw.js). A newer one: shown by itself if you haven't touched anything yet, else a button
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    var sw = navigator.serviceWorker, touched = false;
+    ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (n) { addEventListener(n, function () { touched = true; }, { once: true, passive: true, capture: true }); });
+    sw.addEventListener('message', function (e) {
+      if (!e.data || e.data.fresh !== location.pathname || document.querySelector('.pb-new')) return;
+      if (!touched && performance.now() < 15000) { location.reload(); return; }
+      var n = document.createElement('button'); n.type = 'button'; n.className = 'pb-new'; n.textContent = '↻ New prices'; n.onclick = function () { location.reload(); };
+      document.body.appendChild(n);
+    });
+    var first = !sw.controller;
+    addEventListener('load', function () {
+      sw.register('sw.js').then(function () { return sw.ready; }).then(function (r) {
+        if (first && r.active) r.active.postMessage({ save: [location.href.split('#')[0]].concat(performance.getEntriesByType('resource').map(function (x) { return x.name; })) });
+      }).catch(function () {});
+    });
+  }
   var page = decodeURIComponent(location.pathname.split('/').pop()) || 'index.html';
   if (page === 'index.html') page = 'dashboard.html';
   var sold = { 'dashboard_raw.html': 'raw_sold_portfolio.html', 'dashboard_box.html': 'box_sold_portfolio.html' }[page] || 'sold_portfolio.html';
@@ -1168,7 +1200,7 @@ async function refreshDashboards() {
 }
 </script>
     </div>
-    <div class="updated">Last checked: <span class="updated__time">12:13 PM</span> on 2026-12-31</div>
+    <div class="updated">Last checked: <span class="updated__time">12:18 PM</span> on 2026-12-31</div>
     <a class="edit-link local-only" href="http://127.0.0.1:8971/watch" target="_blank" rel="noopener">✎ Edit watchlist cards &amp; settings</a>
   </div>
 </header>

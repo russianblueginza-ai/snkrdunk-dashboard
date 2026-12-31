@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta name="theme-color" content="#14151c">
+<link rel="manifest" href="app.webmanifest">
 <meta charset="UTF-8">
 <title>SNKRDUNK Watch — Sold Portfolio</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1043,6 +1044,11 @@
 </style>
 <script>
 (function () {
+  // opened as an app: its own pages stay in this window instead of opening a second one
+  if (matchMedia('(display-mode: standalone)').matches) document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[target=_blank]');
+    if (a && a.origin === location.origin && a.pathname.split('/')[1] === location.pathname.split('/')[1]) a.target = '_self';
+  }, true);
   var page = decodeURIComponent(location.pathname.split('/').pop()) || 'index.html';
   if (page === 'index.html') page = 'dashboard.html';
   var sold = { 'dashboard_raw.html': 'raw_sold_portfolio.html', 'dashboard_box.html': 'box_sold_portfolio.html' }[page] || 'sold_portfolio.html';
@@ -1081,7 +1087,7 @@
 
 <header>
   <h1>SOLD <span>PORTFOLIO</span></h1>
-  <div class="updated">Last checked: <span class="updated__time">11:56 AM</span> on 2026-12-31</div>
+  <div class="updated">Last checked: <span class="updated__time">12:13 PM</span> on 2026-12-31</div>
 </header>
 <script>if (window.phoneBar) phoneBar();</script>
 

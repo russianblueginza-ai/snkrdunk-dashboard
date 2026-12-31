@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<meta name="theme-color" content="#14151c">
 <meta charset="UTF-8">
 <title>SNKRDUNK Watch — Sold Portfolio</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -727,6 +728,8 @@
       var v = c[m[0]]; if (!v) return;
       [28, 60, 100].forEach(function (p, i) { css += 'body .q-vs' + m[1] + '.q-lv' + (i + 1) + '{--g:color-mix(in srgb,' + v + ' ' + p + '%,#101118);--b:' + v + ';--a:' + (p === 100 && lum(v) > .4 ? '#14151c' : '#fff') + '}'; });
     });
+    // the phone browser's own bar gets the colour at the top of the page
+    var bar = document.querySelector('meta[name=theme-color]'); if (!bar) { bar = document.createElement('meta'); bar.name = 'theme-color'; document.head.appendChild(bar); } bar.content = th.bs === 'fade' ? b2 : b;
     var tag = document.getElementById('thCss'); if (!tag) { tag = document.createElement('style'); tag.id = 'thCss'; document.head.appendChild(tag); } tag.textContent = css;
     document.body.classList.toggle('q-noholo', fxNow().kind === 'none');
     for (var i = 0; i < 9; i++) document.body.classList.toggle('tx' + i, tx() === String(i));
@@ -885,7 +888,8 @@
 (function () {
   var API = 'http://127.0.0.1:8971/api/', panel = null, view = '', data = null, open = '', note = {};
   var ICONS = { fire: '🔥', moneybag: '💰', bell: '🔔', dart: '🎯', chart_with_upwards_trend: '📈', chart_with_downwards_trend: '📉', bar_chart: '📊', star: '⭐', gem: '💎', rocket: '🚀',
-    rotating_light: '🚨', warning: '⚠️', shopping_cart: '🛒', package: '📦', snowflake: '❄️', eyes: '👀', us: '🇺🇸', tada: '🎉' };
+    rotating_light: '🚨', warning: '⚠️', shopping_cart: '🛒', package: '📦', snowflake: '❄️', eyes: '👀', us: '🇺🇸', tada: '🎉',
+    white_check_mark: '✅', calendar: '📅', money_with_wings: '💸', wrench: '🔧' };
   var LEVELS = [[5, 'Urgent: keeps buzzing'], [4, 'High: pops up'], [3, 'Normal: sound'], [2, 'Low: silent'], [1, 'Lowest: tucked away']];
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function num(v) { return Number(v).toLocaleString('en-US'); }
@@ -898,7 +902,7 @@
   }
   function sum(a) {
     var l = a.limits.filter(function (x) { return x.key !== 'again'; })[0], out = [];
-    if (l) out.push(l.unit === '¥' ? '¥' + num(l.value) + '+' : l.unit === '%' ? num(l.value) + '%+' : 'score ' + num(l.value) + '+');
+    if (l) out.push(l.unit === '¥' ? '¥' + num(l.value) + '+' : l.unit === '%' ? num(l.value) + '%+' : l.key === 'score' ? 'score ' + num(l.value) + '+' : num(l.value) + (l.unit ? ' ' + l.unit : '+'));
     out.push(a.last ? 'last ' + when(a.last) : 'none sent lately'); if (a.week) out.push(a.week + ' in 7 days');
     return out.join(' · ');
   }
@@ -1077,7 +1081,7 @@
 
 <header>
   <h1>SOLD <span>PORTFOLIO</span></h1>
-  <div class="updated">Last checked: <span class="updated__time">10:55 AM</span> on 2026-12-31</div>
+  <div class="updated">Last checked: <span class="updated__time">11:06 AM</span> on 2026-12-31</div>
 </header>
 <script>if (window.phoneBar) phoneBar();</script>
 

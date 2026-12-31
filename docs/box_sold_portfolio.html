@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<meta name="theme-color" content="#14151c">
 <meta charset="UTF-8">
 <title>SNKRDUNK Watch — Sold Portfolio</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -727,6 +728,8 @@
       var v = c[m[0]]; if (!v) return;
       [28, 60, 100].forEach(function (p, i) { css += 'body .q-vs' + m[1] + '.q-lv' + (i + 1) + '{--g:color-mix(in srgb,' + v + ' ' + p + '%,#101118);--b:' + v + ';--a:' + (p === 100 && lum(v) > .4 ? '#14151c' : '#fff') + '}'; });
     });
+    // the phone browser's own bar gets the colour at the top of the page
+    var bar = document.querySelector('meta[name=theme-color]'); if (!bar) { bar = document.createElement('meta'); bar.name = 'theme-color'; document.head.appendChild(bar); } bar.content = th.bs === 'fade' ? b2 : b;
     var tag = document.getElementById('thCss'); if (!tag) { tag = document.createElement('style'); tag.id = 'thCss'; document.head.appendChild(tag); } tag.textContent = css;
     document.body.classList.toggle('q-noholo', fxNow().kind === 'none');
     for (var i = 0; i < 9; i++) document.body.classList.toggle('tx' + i, tx() === String(i));
@@ -1078,7 +1081,7 @@
 
 <header>
   <h1>SOLD <span>PORTFOLIO</span></h1>
-  <div class="updated">Last checked: <span class="updated__time">11:01 AM</span> on 2026-12-31</div>
+  <div class="updated">Last checked: <span class="updated__time">11:06 AM</span> on 2026-12-31</div>
 </header>
 <script>if (window.phoneBar) phoneBar();</script>
 

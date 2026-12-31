@@ -990,9 +990,9 @@ window.ginFx = (function () {
     el.textContent = '';
     list.forEach(function (x) { var e = document.createElement('button'); e.type = 'button'; e.className = 'bc__btn'; e.textContent = x[1]; e.setAttribute('aria-pressed', x[0] === now); e.onclick = function () { pick(x[0]); var now = el.querySelector('[aria-pressed="true"]'); if (now) now.focus({ preventScroll: true }); }; el.appendChild(e); });
   }
-  function pickRange(r) { var d = (o.ranges.filter(function (x) { return x[0] === r; })[0] || o.ranges[0])[1]; range = r; b = last; a = d ? last - d * DAY : first; at = P.length - 1; }
+  function pickRange(r) { var d = (o.ranges.filter(function (x) { return x[0] === r; })[0] || o.ranges[0])[1]; range = r; aim = null; b = last; a = d ? last - d * DAY : first; at = P.length - 1; }
   function load() {
-    P = tab().points; last = P[P.length - 1][0]; first = Math.min(P[0][0], last - o.min * DAY);
+    aim = null; P = tab().points; last = P[P.length - 1][0]; first = Math.min(P[0][0], last - o.min * DAY);
   }
   function draw() {
     $('bcTitle').textContent = o.title; $('bcTitle').hidden = o.tabs.length > 1; $('bcTabs').hidden = o.tabs.length < 2;
@@ -1083,7 +1083,7 @@ window.ginFx = (function () {
   function gap(f) { return Math.max(20, Math.hypot(f[0][0] - f[1][0], f[0][1] - f[1][1])); }
   // the box holds on to every finger, because painting removes the element it started on
   plot.addEventListener('pointerdown', function (e) {
-    if (e.button) return;
+    if (e.button) return; aim = null;
     plot.setPointerCapture(e.pointerId); touches[e.pointerId] = [e.clientX, e.clientY]; var f = fingers();
     if (f.length === 2) {
       if (down && down.fresh) { from = null; paint(); }      // two fingers never draw
@@ -1094,6 +1094,7 @@ window.ginFx = (function () {
     }
   });
   plot.addEventListener('pointermove', function (e) {
+    if (aim && !pen && !touches[e.pointerId] && aimed(e, Date.now() - aim.last < 400 ? 14 : 5)) return; aim = null;      // a hand that trembles while it scrolls
     if (touches[e.pointerId]) touches[e.pointerId] = [e.clientX, e.clientY];
     var f = fingers();
     if (pinch) { if (f.length === 2) { var r = plot.getBoundingClientRect(); zoom(pinch.span * pinch.gap / gap(f), pinch.t, ((f[0][0] + f[1][0]) / 2 - r.left - view.L) / view.w); } return; }
@@ -1109,15 +1110,20 @@ window.ginFx = (function () {
     delete touches[e.pointerId]; if (!fingers().length) pinch = null;      // the finger left over after a pinch does nothing
   }
   plot.addEventListener('pointerup', lift); plot.addEventListener('pointercancel', lift);
-  // the wheel: as far as it was really turned, whether the mouse reports that in one step or in fifty small ones; it glides there, at most 3.3 times wider or closer in a second
-  var turn = 0, turnAt = 0, turnT = 0;
+  // the wheel: as far as it was really turned, whether the mouse reports that in one step or in fifty small ones; it glides there, at most 3.3 times wider or closer in a second.
+  // The point under the mouse is the aim: zooming in brings it to the middle (as far as the first and last price allow), and it stays the aim until the mouse really moves
+  var turn = 0, turnT = 0, aim = null;
+  function aimed(e, near) { return aim && Math.hypot(e.clientX - aim.x, e.clientY - aim.y) < near; }
   function glide(t) {
-    if (!o || Math.abs(turn) < .002) { turn = turnT = 0; return; }
-    var dt = Math.min(.05, turnT ? (t - turnT) / 1000 : .016), d = clamp(turn * 12, -1.2, 1.2) * dt; turnT = t; turn -= d; zoom((b - a) * Math.exp(d), a + turnAt * (b - a), turnAt); requestAnimationFrame(glide);
+    if (!o || !aim || Math.abs(turn) < .002) { turn = turnT = 0; return; }
+    var dt = Math.min(.05, turnT ? (t - turnT) / 1000 : .016), d = clamp(turn * 12, -1.2, 1.2) * dt; turnT = t; turn -= d;
+    var share = (aim.t - a) / (b - a); if (d < 0) share = .5 + (share - .5) * Math.exp(d * 1.8); zoom((b - a) * Math.exp(d), aim.t, share); requestAnimationFrame(glide);
   }
   plot.addEventListener('wheel', function (e) {
     e.preventDefault(); var d = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 300 : 1), still = !turn; if (!d) return;      // lines or pages, for some mice
-    if (turn * d < 0) turn = 0; turnAt = spot(e)[0]; turn = clamp(turn + d * (e.ctrlKey ? .008 : .0013), -.3, .3); if (still) requestAnimationFrame(glide);      // ctrlKey: two fingers on a touchpad
+    if (!aimed(e, 14)) { var i = nearest(e), X = view.L + spot(e)[0] * view.w, off = function (n) { return Math.abs(view.x(P[n][0]) - X); }; if (off(at) < off(i) + 2) i = at;      // a tie: the day that is shown
+      if (view.some) read(i); aim = { t: view.some ? P[i][0] : a + spot(e)[0] * (b - a), x: e.clientX, y: e.clientY }; } aim.last = Date.now();
+    if (turn * d < 0) turn = 0; turn = clamp(turn + d * (e.ctrlKey ? .008 : .0013), -.3, .3); if (still) requestAnimationFrame(glide);      // ctrlKey: two fingers on a touchpad
   }, { passive: false });
   var hold = 0;
   function letGo() { clearTimeout(hold); hold = 0; }
@@ -1321,7 +1327,7 @@ window.ginFx = (function () {
   if (window.ResizeObserver) new ResizeObserver(function () { if (o) paint(); }).observe(plot);
   window.bigChart = function (opts) {
     opts.tabs = opts.tabs.filter(function (x) { return x.points.length; }); if (!opts.tabs.length) return;
-    o = opts; o.min = o.min || 6; o.ranges = o.ranges || [['1W', 7], ['1M', 30], ['3M', 90], ['6M', 182], ['1Y', 365], ['All', 0]];
+    o = opts; o.min = o.min || 3; o.ranges = o.ranges || [['1W', 7], ['1M', 30], ['3M', 90], ['6M', 182], ['1Y', 365], ['All', 0]];
     callGin(); back = document.activeElement; document.body.appendChild(box); box.hidden = false; document.documentElement.style.overflow = 'hidden';      // last in the page, so nothing covers it
     $('bcNote').innerHTML = o.note || ''; $('bcNote').hidden = !o.note;
     lines = {}; load(); pickRange(o.range || '1W'); draw(); hint(); box.firstElementChild.focus({ preventScroll: true });
@@ -1653,7 +1659,7 @@ async function refreshDashboards() {
 }
 </script>
     </div>
-    <div class="updated">Last checked: <span class="updated__time">5:10 PM</span> on 2026-12-31</div>
+    <div class="updated">Last checked: <span class="updated__time">5:20 PM</span> on 2026-12-31</div>
     <a class="edit-link local-only" href="http://127.0.0.1:8971/watch" target="_blank" rel="noopener">✎ Edit watchlist cards &amp; settings</a>
   </div>
 </header>
@@ -1717,7 +1723,7 @@ async function refreshDashboards() {
   ask();
 })();
 </script>
-  <div class="ebay-bar"><b>🇺🇸 US demand check due for 6 cards</b> <span class="muted">(not checked in 21+ days). Open each link — the Tampermonkey script counts the eBay sales and updates the card; close the tab afterwards.</span><div class="ebay-bar__links"><a href="https://www.ebay.com/sch/i.html?_nkw=Mew+ex+SAR+205%2F165+Japanese+PSA+10&amp;LH_Sold=1&amp;LH_Complete=1&amp;_sop=13&amp;_ipg=240" target="_blank" rel="noopener">Mew ex SAR</a> <span class="muted">(38 days ago)</span> · <a href="https://www.ebay.com/sch/i.html?_nkw=Armored+Mewtwo+SM-P+365+Japanese+PSA+10&amp;LH_Sold=1&amp;LH_Complete=1&amp;_sop=13&amp;_ipg=240" target="_blank" rel="noopener">Armored Mewtwo</a> <span class="muted">(38 days ago)</span> · <a href="https://www.ebay.com/sch/i.html?_nkw=Charizard+V+SR+103%2F100+Japanese+PSA+10&amp;LH_Sold=1&amp;LH_Complete=1&amp;_sop=13&amp;_ipg=240" target="_blank" rel="noopener">Charizard V SR</a> <span class="muted">(25 days ago)</span> · <a href="https://www.ebay.com/sch/i.html?_nkw=Espeon+S-P+189+Japanese+PSA+10&amp;LH_Sold=1&amp;LH_Complete=1&amp;_sop=13&amp;_ipg=240" target="_blank" rel="noopener">Espeon</a> <span class="muted">(37 days ago)</span> · <a href="https://www.ebay.com/sch/i.html?_nkw=Pikachu+playing+in+the+sea+SM-P+392+Japanese+PSA+10&amp;LH_Sold=1&amp;LH_Complete=1&amp;_sop=13&amp;_ipg=240" target="_blank" rel="noopener">Pikachu playing in the sea</a> <span class="muted">(35 days ago)</span> · <a href="https://www.ebay.com/sch/i.html?_nkw=Umbreon+V+SR+085%2F069+Japanese+PSA+10&amp;LH_Sold=1&amp;LH_Complete=1&amp;_sop=13&amp;_ipg=240" target="_blank" rel="noopener">Umbreon V SR</a> <span class="muted">(26 days ago)</span></div></div>
+  <div class="ebay-bar"><b>🇺🇸 US demand check due for 6 cards</b> <span class="muted">(not checked in 21+ days). Open each link — the Tampermonkey script counts the eBay sales and updates the card; close the tab afterwards.</span><div class="ebay-bar__links"><a href="https://www.ebay.com/sch/i.html?_nkw=Mew+ex+SAR+205%2F165+Japanese+PSA+10&amp;LH_Sold=1&amp;LH_Complete=1&amp;_sop=13&amp;_ipg=240" target="_blank" rel="noopener">Mew ex SAR</a> <span class="muted">(38 days ago)</span> · <a href="https://www.ebay.com/sch/i.html?_nkw=Armored+Mewtwo+SM-P+365+Japanese+PSA+10&amp;LH_Sold=1&amp;LH_Complete=1&amp;_sop=13&amp;_ipg=240" target="_blank" rel="noopener">Armored Mewtwo</a> <span class="muted">(38 days ago)</span> · <a href="https://www.ebay.com/sch/i.html?_nkw=Charizard+V+SR+103%2F100+Japanese+PSA+10&amp;LH_Sold=1&amp;LH_Complete=1&amp;_sop=13&amp;_ipg=240" target="_blank" rel="noopener">Charizard V SR</a> <span class="muted">(25 days ago)</span> · <a href="https://www.ebay.com/sch/i.html?_nkw=Espeon+S-P+189+Japanese+PSA+10&amp;LH_Sold=1&amp;LH_Complete=1&amp;_sop=13&amp;_ipg=240" target="_blank" rel="noopener">Espeon</a> <span class="muted">(38 days ago)</span> · <a href="https://www.ebay.com/sch/i.html?_nkw=Pikachu+playing+in+the+sea+SM-P+392+Japanese+PSA+10&amp;LH_Sold=1&amp;LH_Complete=1&amp;_sop=13&amp;_ipg=240" target="_blank" rel="noopener">Pikachu playing in the sea</a> <span class="muted">(35 days ago)</span> · <a href="https://www.ebay.com/sch/i.html?_nkw=Umbreon+V+SR+085%2F069+Japanese+PSA+10&amp;LH_Sold=1&amp;LH_Complete=1&amp;_sop=13&amp;_ipg=240" target="_blank" rel="noopener">Umbreon V SR</a> <span class="muted">(26 days ago)</span></div></div>
 
   <div class="toolbar">
     <button type="button" class="chip chip--info" onclick="openModal('infoModal')">ⓘ How it works</button>
@@ -1905,7 +1911,7 @@ async function refreshDashboards() {
         <div><span>Artwork</span><b>10/10</b></div>
         <div><span>Checklist</span><b>100%</b></div>
         <div><span>Data confidence</span><b>100%</b></div>
-        <div><span>US demand (eBay)</span><b><a class="us us--medium" href="https://www.ebay.com/sch/i.html?_nkw=Espeon+S-P+189+Japanese+PSA+10&amp;LH_Sold=1&amp;LH_Complete=1&amp;_sop=13&amp;_ipg=240" target="_blank" rel="noopener" title="eBay sold listings — opens the search">Medium</a> <span class="muted">10/30d · <span title="Checked 37 days ago — open the link to update">⏰ 37d</span></span></b></div>
+        <div><span>US demand (eBay)</span><b><a class="us us--medium" href="https://www.ebay.com/sch/i.html?_nkw=Espeon+S-P+189+Japanese+PSA+10&amp;LH_Sold=1&amp;LH_Complete=1&amp;_sop=13&amp;_ipg=240" target="_blank" rel="noopener" title="eBay sold listings — opens the search">Medium</a> <span class="muted">10/30d · <span title="Checked 38 days ago — open the link to update">⏰ 38d</span></span></b></div>
       </div>
       <ul class="w__reasons"><li>+5% in 7 days</li><li>+22% vs 90-day average</li></ul>
       <button type="button" class="w__more" onclick="toggleDetails(this)">Details ▾</button>

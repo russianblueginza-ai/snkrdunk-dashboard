@@ -2242,9 +2242,9 @@ window.ginFx = (function () {
     el.textContent = '';
     list.forEach(function (x) { var e = document.createElement('button'); e.type = 'button'; e.className = 'bc__btn'; e.textContent = x[1]; e.setAttribute('aria-pressed', x[0] === now); e.onclick = function () { pick(x[0]); var now = el.querySelector('[aria-pressed="true"]'); if (now) now.focus({ preventScroll: true }); }; el.appendChild(e); });
   }
-  function pickRange(r) { var d = (o.ranges.filter(function (x) { return x[0] === r; })[0] || o.ranges[0])[1]; range = r; b = last; a = d ? last - d * DAY : first; at = P.length - 1; }
+  function pickRange(r) { var d = (o.ranges.filter(function (x) { return x[0] === r; })[0] || o.ranges[0])[1]; range = r; aim = null; b = last; a = d ? last - d * DAY : first; at = P.length - 1; }
   function load() {
-    P = tab().points; last = P[P.length - 1][0]; first = Math.min(P[0][0], last - o.min * DAY);
+    aim = null; P = tab().points; last = P[P.length - 1][0]; first = Math.min(P[0][0], last - o.min * DAY);
   }
   function draw() {
     $('bcTitle').textContent = o.title; $('bcTitle').hidden = o.tabs.length > 1; $('bcTabs').hidden = o.tabs.length < 2;
@@ -2335,7 +2335,7 @@ window.ginFx = (function () {
   function gap(f) { return Math.max(20, Math.hypot(f[0][0] - f[1][0], f[0][1] - f[1][1])); }
   // the box holds on to every finger, because painting removes the element it started on
   plot.addEventListener('pointerdown', function (e) {
-    if (e.button) return;
+    if (e.button) return; aim = null;
     plot.setPointerCapture(e.pointerId); touches[e.pointerId] = [e.clientX, e.clientY]; var f = fingers();
     if (f.length === 2) {
       if (down && down.fresh) { from = null; paint(); }      // two fingers never draw
@@ -2346,6 +2346,7 @@ window.ginFx = (function () {
     }
   });
   plot.addEventListener('pointermove', function (e) {
+    if (aim && !pen && !touches[e.pointerId] && aimed(e, Date.now() - aim.last < 400 ? 14 : 5)) return; aim = null;      // a hand that trembles while it scrolls
     if (touches[e.pointerId]) touches[e.pointerId] = [e.clientX, e.clientY];
     var f = fingers();
     if (pinch) { if (f.length === 2) { var r = plot.getBoundingClientRect(); zoom(pinch.span * pinch.gap / gap(f), pinch.t, ((f[0][0] + f[1][0]) / 2 - r.left - view.L) / view.w); } return; }
@@ -2361,15 +2362,20 @@ window.ginFx = (function () {
     delete touches[e.pointerId]; if (!fingers().length) pinch = null;      // the finger left over after a pinch does nothing
   }
   plot.addEventListener('pointerup', lift); plot.addEventListener('pointercancel', lift);
-  // the wheel: as far as it was really turned, whether the mouse reports that in one step or in fifty small ones; it glides there, at most 3.3 times wider or closer in a second
-  var turn = 0, turnAt = 0, turnT = 0;
+  // the wheel: as far as it was really turned, whether the mouse reports that in one step or in fifty small ones; it glides there, at most 3.3 times wider or closer in a second.
+  // The point under the mouse is the aim: zooming in brings it to the middle (as far as the first and last price allow), and it stays the aim until the mouse really moves
+  var turn = 0, turnT = 0, aim = null;
+  function aimed(e, near) { return aim && Math.hypot(e.clientX - aim.x, e.clientY - aim.y) < near; }
   function glide(t) {
-    if (!o || Math.abs(turn) < .002) { turn = turnT = 0; return; }
-    var dt = Math.min(.05, turnT ? (t - turnT) / 1000 : .016), d = clamp(turn * 12, -1.2, 1.2) * dt; turnT = t; turn -= d; zoom((b - a) * Math.exp(d), a + turnAt * (b - a), turnAt); requestAnimationFrame(glide);
+    if (!o || !aim || Math.abs(turn) < .002) { turn = turnT = 0; return; }
+    var dt = Math.min(.05, turnT ? (t - turnT) / 1000 : .016), d = clamp(turn * 12, -1.2, 1.2) * dt; turnT = t; turn -= d;
+    var share = (aim.t - a) / (b - a); if (d < 0) share = .5 + (share - .5) * Math.exp(d * 1.8); zoom((b - a) * Math.exp(d), aim.t, share); requestAnimationFrame(glide);
   }
   plot.addEventListener('wheel', function (e) {
     e.preventDefault(); var d = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 300 : 1), still = !turn; if (!d) return;      // lines or pages, for some mice
-    if (turn * d < 0) turn = 0; turnAt = spot(e)[0]; turn = clamp(turn + d * (e.ctrlKey ? .008 : .0013), -.3, .3); if (still) requestAnimationFrame(glide);      // ctrlKey: two fingers on a touchpad
+    if (!aimed(e, 14)) { var i = nearest(e), X = view.L + spot(e)[0] * view.w, off = function (n) { return Math.abs(view.x(P[n][0]) - X); }; if (off(at) < off(i) + 2) i = at;      // a tie: the day that is shown
+      if (view.some) read(i); aim = { t: view.some ? P[i][0] : a + spot(e)[0] * (b - a), x: e.clientX, y: e.clientY }; } aim.last = Date.now();
+    if (turn * d < 0) turn = 0; turn = clamp(turn + d * (e.ctrlKey ? .008 : .0013), -.3, .3); if (still) requestAnimationFrame(glide);      // ctrlKey: two fingers on a touchpad
   }, { passive: false });
   var hold = 0;
   function letGo() { clearTimeout(hold); hold = 0; }
@@ -2573,7 +2579,7 @@ window.ginFx = (function () {
   if (window.ResizeObserver) new ResizeObserver(function () { if (o) paint(); }).observe(plot);
   window.bigChart = function (opts) {
     opts.tabs = opts.tabs.filter(function (x) { return x.points.length; }); if (!opts.tabs.length) return;
-    o = opts; o.min = o.min || 6; o.ranges = o.ranges || [['1W', 7], ['1M', 30], ['3M', 90], ['6M', 182], ['1Y', 365], ['All', 0]];
+    o = opts; o.min = o.min || 3; o.ranges = o.ranges || [['1W', 7], ['1M', 30], ['3M', 90], ['6M', 182], ['1Y', 365], ['All', 0]];
     callGin(); back = document.activeElement; document.body.appendChild(box); box.hidden = false; document.documentElement.style.overflow = 'hidden';      // last in the page, so nothing covers it
     $('bcNote').innerHTML = o.note || ''; $('bcNote').hidden = !o.note;
     lines = {}; load(); pickRange(o.range || '1W'); draw(); hint(); box.firstElementChild.focus({ preventScroll: true });
@@ -2905,7 +2911,7 @@ async function refreshDashboards() {
 }
 </script>
     </div>
-    <div class="updated">Last checked: <span class="updated__time">5:10 PM</span> on 2026-12-31</div>
+    <div class="updated">Last checked: <span class="updated__time">5:20 PM</span> on 2026-12-31</div>
   </div>
 </header>
 <script>if (window.phoneBar) phoneBar();</script>
@@ -2922,7 +2928,7 @@ async function refreshDashboards() {
           <span class="portfolio__value">¥106,747</span>
           <span class="portfolio__badge profit--up">▲ +¥197 (+0.2%)</span>
         </div>
-        <p class="portfolio__sub">Since Dec 30, 5:10 PM: ¥106,550 → ¥106,747</p>
+        <p class="portfolio__sub">Since Dec 30, 5:20 PM: ¥106,550 → ¥106,747</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥107,870</span><span>¥106,785</span><span>¥105,700</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -2938,18 +2944,18 @@ async function refreshDashboards() {
       </defs>
       <line x1="0" y1="163.0" x2="1052" y2="163.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" /><line x1="0" y1="95.0" x2="1052" y2="95.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" /><line x1="0" y1="27.0" x2="1052" y2="27.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" />
       <line x1="0" y1="109.7" x2="1052" y2="109.7" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="5 5" opacity="0.6" />
-      <path d="M 0.0,109.7 C 11.3,127.5 22.7,163.0 34.0,163.0 C 48.9,163.0 63.8,35.1 78.8,35.1 C 93.2,35.1 107.7,35.1 122.2,35.1 C 151.6,35.1 181.1,37.7 210.6,37.7 C 225.4,37.7 240.1,36.8 254.9,35.8 C 269.7,34.7 284.4,27.0 299.2,27.0 C 314.0,27.0 328.8,34.5 343.6,34.5 C 358.3,34.5 373.0,34.5 387.7,34.5 C 402.4,34.5 417.2,72.1 431.9,72.1 C 446.7,72.1 461.4,72.1 476.2,72.1 C 491.0,72.1 505.7,72.1 520.5,72.1 C 535.2,72.1 550.0,72.1 564.8,72.1 C 579.5,72.1 594.3,81.5 609.1,81.5 C 623.8,81.5 638.6,75.3 653.3,75.3 C 668.1,75.3 682.9,106.7 697.6,106.7 C 712.4,106.7 727.1,84.8 741.9,84.8 C 771.4,84.8 801.0,86.2 830.5,87.4 C 845.3,87.9 860.1,90.3 874.8,90.4 C 889.6,90.4 904.3,90.4 919.0,90.5 C 933.8,90.6 948.6,123.8 963.3,123.8 C 992.9,123.8 1022.4,106.2 1052.0,97.4 L 1052.0,163.0 L 0.0,163.0 Z" fill="url(#portfolioFillUp_1D)" stroke="none" />
-      <path d="M 0.0,109.7 C 11.3,127.5 22.7,163.0 34.0,163.0 C 48.9,163.0 63.8,35.1 78.8,35.1 C 93.2,35.1 107.7,35.1 122.2,35.1 C 151.6,35.1 181.1,37.7 210.6,37.7 C 225.4,37.7 240.1,36.8 254.9,35.8 C 269.7,34.7 284.4,27.0 299.2,27.0 C 314.0,27.0 328.8,34.5 343.6,34.5 C 358.3,34.5 373.0,34.5 387.7,34.5 C 402.4,34.5 417.2,72.1 431.9,72.1 C 446.7,72.1 461.4,72.1 476.2,72.1 C 491.0,72.1 505.7,72.1 520.5,72.1 C 535.2,72.1 550.0,72.1 564.8,72.1 C 579.5,72.1 594.3,81.5 609.1,81.5 C 623.8,81.5 638.6,75.3 653.3,75.3 C 668.1,75.3 682.9,106.7 697.6,106.7 C 712.4,106.7 727.1,84.8 741.9,84.8 C 771.4,84.8 801.0,86.2 830.5,87.4 C 845.3,87.9 860.1,90.3 874.8,90.4 C 889.6,90.4 904.3,90.4 919.0,90.5 C 933.8,90.6 948.6,123.8 963.3,123.8 C 992.9,123.8 1022.4,106.2 1052.0,97.4" fill="none" stroke="var(--t-up,#34d399)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M 0.0,109.7 C 9.1,127.5 18.2,163.0 27.3,163.0 C 42.3,163.0 57.3,35.1 72.3,35.1 C 86.9,35.1 101.5,35.1 116.0,35.1 C 145.7,35.1 175.3,37.7 205.0,37.7 C 219.9,37.7 234.8,36.8 249.7,35.8 C 264.5,34.7 279.4,27.0 294.2,27.0 C 309.1,27.0 324.0,34.5 338.9,34.5 C 353.7,34.5 368.5,34.5 383.3,34.5 C 398.1,34.5 413.0,72.1 427.8,72.1 C 442.7,72.1 457.5,72.1 472.4,72.1 C 487.3,72.1 502.1,72.1 517.0,72.1 C 531.8,72.1 546.7,72.1 561.5,72.1 C 576.4,72.1 591.3,81.5 606.1,81.5 C 621.0,81.5 635.8,75.3 650.7,75.3 C 665.6,75.3 680.4,106.7 695.3,106.7 C 710.1,106.7 725.0,84.8 739.8,84.8 C 769.6,84.8 799.3,86.2 829.1,87.4 C 843.9,87.9 858.8,90.3 873.7,90.4 C 888.5,90.4 903.3,90.4 918.2,90.5 C 933.0,90.6 947.9,123.8 962.7,123.8 C 992.5,123.8 1022.2,106.2 1052.0,97.4 L 1052.0,163.0 L 0.0,163.0 Z" fill="url(#portfolioFillUp_1D)" stroke="none" />
+      <path d="M 0.0,109.7 C 9.1,127.5 18.2,163.0 27.3,163.0 C 42.3,163.0 57.3,35.1 72.3,35.1 C 86.9,35.1 101.5,35.1 116.0,35.1 C 145.7,35.1 175.3,37.7 205.0,37.7 C 219.9,37.7 234.8,36.8 249.7,35.8 C 264.5,34.7 279.4,27.0 294.2,27.0 C 309.1,27.0 324.0,34.5 338.9,34.5 C 353.7,34.5 368.5,34.5 383.3,34.5 C 398.1,34.5 413.0,72.1 427.8,72.1 C 442.7,72.1 457.5,72.1 472.4,72.1 C 487.3,72.1 502.1,72.1 517.0,72.1 C 531.8,72.1 546.7,72.1 561.5,72.1 C 576.4,72.1 591.3,81.5 606.1,81.5 C 621.0,81.5 635.8,75.3 650.7,75.3 C 665.6,75.3 680.4,106.7 695.3,106.7 C 710.1,106.7 725.0,84.8 739.8,84.8 C 769.6,84.8 799.3,86.2 829.1,87.4 C 843.9,87.9 858.8,90.3 873.7,90.4 C 888.5,90.4 903.3,90.4 918.2,90.5 C 933.0,90.6 947.9,123.8 962.7,123.8 C 992.5,123.8 1022.2,106.2 1052.0,97.4" fill="none" stroke="var(--t-up,#34d399)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
     </svg><span class="portfolio__chart-dot portfolio__chart-dot--up" style="left:100.00%; top:51.25%;"></span></div>
       </div>
-      <div class="portfolio__chart-xlabels"><span>5 PM</span><span>11 PM</span><span>5 AM</span><span>10 AM</span><span>4 PM</span></div></div>
+      <div class="portfolio__chart-xlabels"><span>5 PM</span><span>11 PM</span><span>5 AM</span><span>11 AM</span><span>4 PM</span></div></div>
       </div>
       <div class="portfolio__panel" data-range-panel="1W" style="display:none;">
         <div class="portfolio__totals">
           <span class="portfolio__value">¥106,747</span>
           <span class="portfolio__badge profit--up">▲ +¥10,049 (+10.4%)</span>
         </div>
-        <p class="portfolio__sub">Since Dec 24, 5:10 PM: ¥96,698 → ¥106,747</p>
+        <p class="portfolio__sub">Since Dec 24, 5:20 PM: ¥96,698 → ¥106,747</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥108,877</span><span>¥101,728</span><span>¥94,578</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -2965,8 +2971,8 @@ async function refreshDashboards() {
       </defs>
       <line x1="0" y1="163.0" x2="1052" y2="163.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" /><line x1="0" y1="95.0" x2="1052" y2="95.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" /><line x1="0" y1="27.0" x2="1052" y2="27.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" />
       <line x1="0" y1="142.8" x2="1052" y2="142.8" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="5 5" opacity="0.6" />
-      <path d="M 0.0,142.8 C 7.8,142.8 15.6,142.8 23.4,142.8 C 31.8,142.8 40.2,155.4 48.7,155.4 C 57.0,155.4 65.4,137.7 73.7,137.7 C 82.1,137.7 90.5,140.0 98.8,140.0 C 107.2,140.0 115.6,128.6 123.9,128.6 C 132.3,128.6 140.7,135.7 149.0,135.7 C 157.4,135.7 165.7,131.6 174.1,129.4 C 182.5,127.2 190.8,122.6 199.2,122.6 C 207.6,122.6 215.9,127.0 224.3,127.0 C 232.7,127.0 241.1,127.0 249.4,127.0 C 257.8,127.0 266.1,163.0 274.5,163.0 C 282.9,163.0 291.2,27.0 299.6,27.0 C 308.0,27.0 316.3,34.5 324.7,34.5 C 333.1,34.5 341.4,30.5 349.8,30.5 C 358.1,30.5 366.5,30.7 374.9,31.1 C 383.2,31.4 391.6,35.6 400.0,36.2 C 408.3,36.8 416.7,36.7 425.0,37.3 C 433.4,38.0 441.8,48.2 450.1,48.2 C 458.5,48.2 466.8,34.6 475.2,34.6 C 483.6,34.6 492.0,48.8 500.4,48.8 C 508.7,48.8 517.0,46.3 525.4,46.3 C 533.7,46.3 542.1,50.7 550.4,51.0 C 558.8,51.3 567.2,51.5 575.5,51.5 C 583.9,51.5 592.3,50.8 600.6,50.1 C 609.0,49.4 617.3,47.8 625.7,46.3 C 634.1,44.8 642.4,41.5 650.8,40.6 C 659.2,39.6 667.5,38.7 675.9,38.7 C 684.2,38.7 692.6,43.3 700.9,43.4 C 709.3,43.6 717.7,43.5 726.0,43.6 C 734.4,43.7 742.8,53.3 751.1,53.3 C 759.5,53.3 767.9,43.5 776.2,43.5 C 784.6,43.5 793.0,49.1 801.3,49.1 C 809.7,49.1 818.1,39.6 826.4,39.6 C 834.8,39.6 843.2,39.6 851.5,39.6 C 859.9,39.6 868.3,30.1 876.7,30.1 C 885.0,30.1 893.4,49.1 901.7,49.1 C 907.9,49.1 914.1,37.9 920.3,37.8 C 930.8,37.8 941.2,37.7 951.7,37.7 C 960.0,37.7 968.4,41.6 976.7,43.4 C 985.1,45.2 993.5,48.7 1001.8,48.7 C 1010.2,48.7 1018.5,46.2 1026.9,46.2 C 1035.3,46.2 1043.6,46.9 1052.0,47.3 L 1052.0,163.0 L 0.0,163.0 Z" fill="url(#portfolioFillUp_1W)" stroke="none" />
-      <path d="M 0.0,142.8 C 7.8,142.8 15.6,142.8 23.4,142.8 C 31.8,142.8 40.2,155.4 48.7,155.4 C 57.0,155.4 65.4,137.7 73.7,137.7 C 82.1,137.7 90.5,140.0 98.8,140.0 C 107.2,140.0 115.6,128.6 123.9,128.6 C 132.3,128.6 140.7,135.7 149.0,135.7 C 157.4,135.7 165.7,131.6 174.1,129.4 C 182.5,127.2 190.8,122.6 199.2,122.6 C 207.6,122.6 215.9,127.0 224.3,127.0 C 232.7,127.0 241.1,127.0 249.4,127.0 C 257.8,127.0 266.1,163.0 274.5,163.0 C 282.9,163.0 291.2,27.0 299.6,27.0 C 308.0,27.0 316.3,34.5 324.7,34.5 C 333.1,34.5 341.4,30.5 349.8,30.5 C 358.1,30.5 366.5,30.7 374.9,31.1 C 383.2,31.4 391.6,35.6 400.0,36.2 C 408.3,36.8 416.7,36.7 425.0,37.3 C 433.4,38.0 441.8,48.2 450.1,48.2 C 458.5,48.2 466.8,34.6 475.2,34.6 C 483.6,34.6 492.0,48.8 500.4,48.8 C 508.7,48.8 517.0,46.3 525.4,46.3 C 533.7,46.3 542.1,50.7 550.4,51.0 C 558.8,51.3 567.2,51.5 575.5,51.5 C 583.9,51.5 592.3,50.8 600.6,50.1 C 609.0,49.4 617.3,47.8 625.7,46.3 C 634.1,44.8 642.4,41.5 650.8,40.6 C 659.2,39.6 667.5,38.7 675.9,38.7 C 684.2,38.7 692.6,43.3 700.9,43.4 C 709.3,43.6 717.7,43.5 726.0,43.6 C 734.4,43.7 742.8,53.3 751.1,53.3 C 759.5,53.3 767.9,43.5 776.2,43.5 C 784.6,43.5 793.0,49.1 801.3,49.1 C 809.7,49.1 818.1,39.6 826.4,39.6 C 834.8,39.6 843.2,39.6 851.5,39.6 C 859.9,39.6 868.3,30.1 876.7,30.1 C 885.0,30.1 893.4,49.1 901.7,49.1 C 907.9,49.1 914.1,37.9 920.3,37.8 C 930.8,37.8 941.2,37.7 951.7,37.7 C 960.0,37.7 968.4,41.6 976.7,43.4 C 985.1,45.2 993.5,48.7 1001.8,48.7 C 1010.2,48.7 1018.5,46.2 1026.9,46.2 C 1035.3,46.2 1043.6,46.9 1052.0,47.3" fill="none" stroke="var(--t-up,#34d399)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M 0.0,142.8 C 7.5,142.8 14.9,142.8 22.4,142.8 C 30.9,142.8 39.3,155.4 47.7,155.4 C 56.1,155.4 64.5,137.7 72.8,137.7 C 81.2,137.7 89.6,140.0 97.9,140.0 C 106.3,140.0 114.7,128.6 123.1,128.6 C 131.4,128.6 139.8,135.7 148.2,135.7 C 156.6,135.7 164.9,131.6 173.3,129.4 C 181.6,127.2 190.0,122.6 198.4,122.6 C 206.8,122.6 215.2,127.0 223.6,127.0 C 231.9,127.0 240.3,127.0 248.7,127.0 C 257.0,127.0 265.4,163.0 273.8,163.0 C 282.2,163.0 290.5,27.0 298.9,27.0 C 307.3,27.0 315.6,34.5 324.0,34.5 C 332.4,34.5 340.8,30.5 349.1,30.5 C 357.5,30.5 365.9,30.7 374.2,31.1 C 382.6,31.4 391.0,35.6 399.3,36.2 C 407.7,36.8 416.1,36.7 424.4,37.3 C 432.8,38.0 441.2,48.2 449.6,48.2 C 457.9,48.2 466.3,34.6 474.7,34.6 C 483.1,34.6 491.5,48.8 499.9,48.8 C 508.2,48.8 516.5,46.3 524.9,46.3 C 533.2,46.3 541.6,50.7 550.0,51.0 C 558.3,51.3 566.7,51.5 575.1,51.5 C 583.5,51.5 591.8,50.8 600.2,50.1 C 608.6,49.4 616.9,47.8 625.3,46.3 C 633.7,44.8 642.1,41.5 650.4,40.6 C 658.8,39.6 667.2,38.7 675.5,38.7 C 683.9,38.7 692.2,43.3 700.6,43.4 C 709.0,43.6 717.4,43.5 725.7,43.6 C 734.1,43.7 742.5,53.3 750.8,53.3 C 759.2,53.3 767.6,43.5 776.0,43.5 C 784.3,43.5 792.7,49.1 801.1,49.1 C 809.5,49.1 817.9,39.6 826.2,39.6 C 834.6,39.6 843.0,39.6 851.3,39.6 C 859.7,39.6 868.1,30.1 876.5,30.1 C 884.9,30.1 893.2,49.1 901.6,49.1 C 907.8,49.1 914.0,37.9 920.2,37.8 C 930.7,37.8 941.1,37.7 951.6,37.7 C 959.9,37.7 968.3,41.6 976.7,43.4 C 985.0,45.2 993.4,48.7 1001.8,48.7 C 1010.1,48.7 1018.5,46.2 1026.9,46.2 C 1035.3,46.2 1043.6,46.9 1052.0,47.3 L 1052.0,163.0 L 0.0,163.0 Z" fill="url(#portfolioFillUp_1W)" stroke="none" />
+      <path d="M 0.0,142.8 C 7.5,142.8 14.9,142.8 22.4,142.8 C 30.9,142.8 39.3,155.4 47.7,155.4 C 56.1,155.4 64.5,137.7 72.8,137.7 C 81.2,137.7 89.6,140.0 97.9,140.0 C 106.3,140.0 114.7,128.6 123.1,128.6 C 131.4,128.6 139.8,135.7 148.2,135.7 C 156.6,135.7 164.9,131.6 173.3,129.4 C 181.6,127.2 190.0,122.6 198.4,122.6 C 206.8,122.6 215.2,127.0 223.6,127.0 C 231.9,127.0 240.3,127.0 248.7,127.0 C 257.0,127.0 265.4,163.0 273.8,163.0 C 282.2,163.0 290.5,27.0 298.9,27.0 C 307.3,27.0 315.6,34.5 324.0,34.5 C 332.4,34.5 340.8,30.5 349.1,30.5 C 357.5,30.5 365.9,30.7 374.2,31.1 C 382.6,31.4 391.0,35.6 399.3,36.2 C 407.7,36.8 416.1,36.7 424.4,37.3 C 432.8,38.0 441.2,48.2 449.6,48.2 C 457.9,48.2 466.3,34.6 474.7,34.6 C 483.1,34.6 491.5,48.8 499.9,48.8 C 508.2,48.8 516.5,46.3 524.9,46.3 C 533.2,46.3 541.6,50.7 550.0,51.0 C 558.3,51.3 566.7,51.5 575.1,51.5 C 583.5,51.5 591.8,50.8 600.2,50.1 C 608.6,49.4 616.9,47.8 625.3,46.3 C 633.7,44.8 642.1,41.5 650.4,40.6 C 658.8,39.6 667.2,38.7 675.5,38.7 C 683.9,38.7 692.2,43.3 700.6,43.4 C 709.0,43.6 717.4,43.5 725.7,43.6 C 734.1,43.7 742.5,53.3 750.8,53.3 C 759.2,53.3 767.6,43.5 776.0,43.5 C 784.3,43.5 792.7,49.1 801.1,49.1 C 809.5,49.1 817.9,39.6 826.2,39.6 C 834.6,39.6 843.0,39.6 851.3,39.6 C 859.7,39.6 868.1,30.1 876.5,30.1 C 884.9,30.1 893.2,49.1 901.6,49.1 C 907.8,49.1 914.0,37.9 920.2,37.8 C 930.7,37.8 941.1,37.7 951.6,37.7 C 959.9,37.7 968.3,41.6 976.7,43.4 C 985.0,45.2 993.4,48.7 1001.8,48.7 C 1010.1,48.7 1018.5,46.2 1026.9,46.2 C 1035.3,46.2 1043.6,46.9 1052.0,47.3" fill="none" stroke="var(--t-up,#34d399)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
     </svg><span class="portfolio__chart-dot portfolio__chart-dot--up" style="left:100.00%; top:24.87%;"></span></div>
       </div>
       <div class="portfolio__chart-xlabels"><span>12/24</span><span>12/26</span><span>12/28</span><span>12/29</span><span>12/31</span></div></div>

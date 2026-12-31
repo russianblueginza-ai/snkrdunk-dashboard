@@ -885,7 +885,8 @@
 (function () {
   var API = 'http://127.0.0.1:8971/api/', panel = null, view = '', data = null, open = '', note = {};
   var ICONS = { fire: '🔥', moneybag: '💰', bell: '🔔', dart: '🎯', chart_with_upwards_trend: '📈', chart_with_downwards_trend: '📉', bar_chart: '📊', star: '⭐', gem: '💎', rocket: '🚀',
-    rotating_light: '🚨', warning: '⚠️', shopping_cart: '🛒', package: '📦', snowflake: '❄️', eyes: '👀', us: '🇺🇸', tada: '🎉' };
+    rotating_light: '🚨', warning: '⚠️', shopping_cart: '🛒', package: '📦', snowflake: '❄️', eyes: '👀', us: '🇺🇸', tada: '🎉',
+    white_check_mark: '✅', calendar: '📅', money_with_wings: '💸', wrench: '🔧' };
   var LEVELS = [[5, 'Urgent: keeps buzzing'], [4, 'High: pops up'], [3, 'Normal: sound'], [2, 'Low: silent'], [1, 'Lowest: tucked away']];
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function num(v) { return Number(v).toLocaleString('en-US'); }
@@ -898,7 +899,7 @@
   }
   function sum(a) {
     var l = a.limits.filter(function (x) { return x.key !== 'again'; })[0], out = [];
-    if (l) out.push(l.unit === '¥' ? '¥' + num(l.value) + '+' : l.unit === '%' ? num(l.value) + '%+' : 'score ' + num(l.value) + '+');
+    if (l) out.push(l.unit === '¥' ? '¥' + num(l.value) + '+' : l.unit === '%' ? num(l.value) + '%+' : l.key === 'score' ? 'score ' + num(l.value) + '+' : num(l.value) + (l.unit ? ' ' + l.unit : '+'));
     out.push(a.last ? 'last ' + when(a.last) : 'none sent lately'); if (a.week) out.push(a.week + ' in 7 days');
     return out.join(' · ');
   }
@@ -1077,7 +1078,7 @@
 
 <header>
   <h1>SOLD <span>PORTFOLIO</span></h1>
-  <div class="updated">Last checked: <span class="updated__time">10:55 AM</span> on 2026-12-31</div>
+  <div class="updated">Last checked: <span class="updated__time">11:02 AM</span> on 2026-12-31</div>
 </header>
 <script>if (window.phoneBar) phoneBar();</script>
 

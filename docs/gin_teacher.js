@@ -2,7 +2,7 @@
 /* Professor Gin-chan, who answers beside a chart (templates/big_chart.html). The user's own picture, cut into parts by gin_teacher/make_gin.py and moved by the graphics chip (WebGL 2).
    Every part is a mesh that bends: his arm at shoulder, elbow and wrist, the pointer a little when it is swung, his tail along its whole length; his head turns, his eyelids and pupils move, his mouth speaks.
    Each movement is a goal that springs pull him to, so everything swings through and settles, and one mood runs into the next.
-   ginTeacher.make(holder, still) -> { mood('look' | 'talk' | 'idle' | 'sorry'), poke(), run(on), show(seconds, mood): one moment, for tests } or null without WebGL 2.
+   ginTeacher.make(holder, still) -> { mood('look' | 'talk' | 'idle' | 'sorry'), poke(), run(on), hear = function giving [how open, how wide] his mouth is, from the sound of his voice, show(seconds, mood): one moment, for tests } or null without WebGL 2.
    look: studies the chart while Claude reads it. talk: explains while the answer is being written. idle: done. sorry: it didn't work.
    Places are pixels of the 1024 x 1024 picture; y goes down, angles are degrees, clockwise. */
 window.ginTeacher = (function () {
@@ -38,7 +38,7 @@ window.ginTeacher = (function () {
 
   function make(holder, still) {
     var canvas = document.createElement('canvas'), gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false }); if (!gl) return null;
-    var progs = {}, parts = {}, ready = false, tex = gl.createTexture(), light = gl.createBuffer(), lightBox = gl.createVertexArray(), frame = 0, last = 0, seen = true, on = false, skip = false;
+    var progs = {}, parts = {}, ready = false, tex = gl.createTexture(), light = gl.createBuffer(), lightBox = gl.createVertexArray(), frame = 0, last = 0, heard = null, seen = true, on = false, skip = false;
     canvas.setAttribute('aria-hidden', 'true');
     function program(name, code) {
       var p = gl.createProgram(); [[gl.VERTEX_SHADER, PLACE], [gl.FRAGMENT_SHADER, code]].forEach(function (x) { var s = gl.createShader(x[0]); gl.shaderSource(s, x[1]); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(name + ': ' + gl.getShaderInfoLog(s)); gl.attachShader(p, s); });
@@ -72,7 +72,7 @@ window.ginTeacher = (function () {
         else if (u < 4.5) aim({ elbow: -9, wrist: -2 - 17 * (bump(u, 3.35, .3) + bump(u, 3.8, .3)), brow: .5 });      // tap, tap
         else aim({ elbow: 7, wrist: 8, shoulder: 2, yaw: -.1, pitch: -.35, roll: 5, lookX: 3, lookY: -6, brow: 1, open: 0, paw: .7 });      // hm...
       } else if (mood === 'talk') {
-        n = Math.floor(m / 1.35); u = m / 1.35 - n; k = (n + Math.floor(hash(Math.floor(n / 4)) * 4)) % 4; a = talkMouth(m); aim({ open: a[0], wide: a[1], tail: 1, pitch: .22 * sin(u * TAU), brow: .3 });
+        k = heard ? 2.2 : 1.35; n = Math.floor(m / k); u = m / k - n; k = (n + Math.floor(hash(Math.floor(n / 4)) * 4)) % 4; a = heard || talkMouth(m); aim({ open: a[0], wide: a[1], tail: 1, pitch: .22 * sin(u * TAU), brow: .3 });
         if (k === 0) aim({ elbow: -13, wrist: -2 - 16 * (bump(u, .22, .24) + bump(u, .52, .24)), yaw: -.75, lookX: -5.5, lookY: -3.5, lean: -1.3 });      // look here
         else if (k === 1) aim({ elbow: 9 * bump(u, .02, 1.1), wrist: 7 * bump(u, .1, .8), shoulder: 4 * bump(u, 0, 1.1), yaw: .2, brow: 1, paw: bump(u, .1, .8), roll: 2.5, lean: .8 });      // remember this
         else if (k === 2) aim({ elbow: -16 + 24 * step(.1, .8, u), wrist: -7 + 12 * step(.15, .85, u), shoulder: -3 + 5 * u, yaw: -.7 + .7 * u, lookX: -5 + 5 * u, lookY: -2, lean: -1.4 + 2 * u });      // from here to there
@@ -145,7 +145,7 @@ window.ginTeacher = (function () {
     }
     function loop(now) {
       frame = 0; if (!on || !seen) return; frame = requestAnimationFrame(loop); if (mood === 'idle' && T - since > 25 && T - poked > 3 && (skip = !skip)) return;      // standing around: half the frames, to save the battery
-      var d = Math.min(.05, (now - last) / 1000 || 0); last = now; for (var n = Math.max(1, Math.ceil(d * 120)), i = 0; i < n; i++) tick(d / n); draw();
+      var d = Math.min(.05, (now - last) / 1000 || 0); last = now; heard = me.hear ? me.hear() : null; for (var n = Math.max(1, Math.ceil(d * 120)), i = 0; i < n; i++) tick(d / n); draw();
     }
     function wake() { if (!frame && on && seen && ready && !still) { last = performance.now(); frame = requestAnimationFrame(loop); } }
     function size(css) { var s = Math.min(720, Math.round(css * Math.min(3, window.devicePixelRatio || 1))); if (canvas.width !== s) { canvas.width = s; canvas.height = Math.round(s * H / W); } }
@@ -155,7 +155,7 @@ window.ginTeacher = (function () {
     gl.bindVertexArray(lightBox); gl.bindBuffer(gl.ARRAY_BUFFER, light); [[0, 2, 0], [1, 2, 8], [2, 2, 16], [3, 4, 24]].forEach(function (x) { gl.enableVertexAttribArray(x[0]); gl.vertexAttribPointer(x[0], x[1], gl.FLOAT, false, 40, x[2]); });
     size(230); holder.appendChild(canvas);
     var me = {
-      canvas: canvas, ready: null, size: size,
+      canvas: canvas, ready: null, size: size, hear: null,
       mood: function (m) { if (m === mood) return; mood = m; since = T; if (still && ready) me.show(m === 'sorry' ? 1.3 : 0, m); },
       poke: function () { if (!still) { poked = T; wake(); } },
       run: function (yes) { on = yes; if (yes) wake(); else if (frame) { cancelAnimationFrame(frame); frame = 0; } },

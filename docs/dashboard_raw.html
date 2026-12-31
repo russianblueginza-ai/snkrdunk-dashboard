@@ -2170,16 +2170,20 @@ window.ginFx = (function () {
   .bc__drawn { stroke: #fbbf24; fill: #fbbf24; stroke-width: 2; stroke-linecap: round; }
   .bc__say { position: absolute; left: 50%; bottom: 30px; transform: translateX(-50%); width: max-content; max-width: min(320px, 90%); box-sizing: border-box; padding: 9px 14px; font-size: 13px; line-height: 1.45; text-align: center; background: var(--bg); border: 1px solid var(--foil-teal); border-radius: 10px; pointer-events: none; }
   .bc__area2 { position: relative; display: flex; flex: 1; min-height: 0; } .bc__area2 .bc__plot { min-width: 0; }
-  .bc__ans { display: flex; flex-direction: column; flex: 0 0 min(400px, 44%); min-height: 0; margin-left: 14px; padding-left: 14px; border-left: 1px solid var(--surface-border); font-size: 14px; line-height: 1.55; }
+  .bc__ans { display: flex; flex-direction: column; flex: 0 0 min(400px, 44%); box-sizing: border-box; min-width: 0; min-height: 0; margin-left: 14px; padding-left: 14px; border-left: 1px solid var(--surface-border); font-size: 14px; line-height: 1.55; }
   .bc__anshead { display: flex; align-items: center; gap: 2px 8px; } .bc__anshead span { flex: 1; min-width: 0; font-size: 12px; line-height: 1.35; color: var(--text-muted); }
   .bc__anstext { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 2px 6px 6px 0; } .bc__anstext:focus { outline: 0; }
   .bc__anstext p { margin: 0 0 8px; } .bc__anstext h3 { margin: 12px 0 3px; font: 600 14px/1.4 'Inter', sans-serif; color: var(--foil-teal); } .bc__anstext ul { margin: 0; padding-left: 17px; } .bc__anstext li { margin: 0 0 4px; }
   .bc__teach { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
   .bc__gin { position: relative; flex: 0 0 auto; width: 158px; aspect-ratio: 1036 / 980; padding: 0; border: 0; background: none; cursor: pointer; transition: width .5s cubic-bezier(.3, 1.3, .5, 1); -webkit-tap-highlight-color: transparent; } .bc__teach.is-look .bc__gin { width: 205px; }
   .bc__gin canvas { position: absolute; inset: 0; width: 100%; height: 100%; } .bc__gin img { position: absolute; left: 22%; bottom: 8%; width: 66%; } .bc__gin.is-live img { display: none; } .bc__gin:focus-visible { outline: 2px solid var(--foil-teal); border-radius: 12px; }
-  .bc__bub { position: relative; flex: 1; min-width: 0; padding: 10px 13px; background: rgba(79,209,197,.10); border: 1px solid rgba(79,209,197,.38); border-radius: 14px; } .bc__bub p:last-child { margin: 0; }
+  .bc__bub { position: relative; flex: 1; min-width: 0; padding: 10px 13px; background: rgba(79,209,197,.10); border: 1px solid rgba(79,209,197,.38); border-radius: 14px; } .bc__bub p:last-child { margin: 0; } .bc__bub, .bc__anstext li { overflow-wrap: anywhere; }
   .bc__bub::before { content: ''; position: absolute; left: -6px; top: 38%; width: 10px; height: 10px; background: inherit; border: inherit; border-width: 0 0 1px 1px; border-style: solid; transform: rotate(45deg); clip-path: polygon(0 0, 0 100%, 100% 100%); }
   .bc__tool img { width: 31px; height: 31px; display: block; } @media (hover: hover) { #bcAsk:hover img { transform: rotate(-7deg) scale(1.08); } } #bcAsk img { transition: transform .2s; }
+  .bc__ans.is-aloud .bc__teach { position: sticky; top: -2px; z-index: 1; padding-bottom: 6px; margin-bottom: 2px; background: var(--surface); } .bc__ans .is-said { background: rgba(79,209,197,.13); border-radius: 4px; box-shadow: 0 0 0 4px rgba(79,209,197,.13); }
+  #bcLoud .w { opacity: 0; } #bcLoud[aria-pressed="true"] .w { opacity: 1; } #bcLoud[aria-pressed="true"] .x { opacity: 0; } #bcLoud.is-busy svg { animation: bcWait .7s ease-in-out infinite alternate; }
+  .bc__voice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 14px 0 4px; font-size: 12px; color: var(--text-muted); } .bc__voice[hidden] { display: none; }
+  .bc__voice select { max-width: 190px; font: 600 12px 'Inter', sans-serif; color: var(--text); background: var(--bg); border: 1px solid var(--surface-border); border-radius: 10px; padding: 6px 8px; }
   .bc__wait { color: var(--text-muted); animation: bcWait 1.6s ease-in-out infinite alternate; } @keyframes bcWait { to { opacity: .45; } } @media (prefers-reduced-motion: reduce) { .bc__wait { animation: none; } }
   .bc__acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; } .bc__acts .bc__btn { padding: 9px 14px; font-size: 12.5px; color: var(--text); }
   .bc-told { position: fixed; z-index: 1001; bottom: 90px; background: var(--surface); color: var(--text); font-family: 'Inter', sans-serif; }
@@ -2191,6 +2195,7 @@ window.ginFx = (function () {
     .bc__box { width: 100%; height: 100%; margin: 0; border: 0; border-radius: 0; padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
   }
   @media (max-width: 760px) { .bc__row { flex-wrap: wrap; } .bc__title { flex: 1 1 0; } .bc__ranges { flex: 1 0 100%; order: 1; } .bc__ranges .bc__btn { flex: 1; padding: 7px 0; } }
+  @media (max-height: 520px) { .bc__ans.is-aloud .bc__teach { position: static; } }
   @media (max-width: 760px) and (orientation: portrait) { .bc__area2 { flex-direction: column; } .bc__ans { flex: 0 0 60%; margin: 6px 0 0; padding: 4px 0 0; border-left: 0; border-top: 1px solid var(--surface-border); font-size: 15px; } .bc__gin { width: 128px; } .bc__teach.is-look .bc__gin { width: 172px; } }
   @media (max-width: 420px) { .bc__row { gap: 6px; } .bc__tools { gap: 2px; } .bc__tool { width: 34px; } .bc__btn { padding: 6px 9px; } }   /* four buttons beside the index's three */
   @media (max-height: 520px) and (min-width: 561px) {   /* phone held sideways: give the height to the chart */
@@ -2214,9 +2219,10 @@ window.ginFx = (function () {
   <div class="bc__note" id="bcNote"></div>
   <div class="bc__area2"><div class="bc__plot" id="bcPlot"></div><div class="bc__say" id="bcSay" role="status" hidden></div>
     <section class="bc__ans" id="bcAns" aria-label="Gin-chan's answer" hidden><div class="bc__anshead"><b>Gin-chan</b><span id="bcAnsFor"></span>
+      <button type="button" class="bc__tool" id="bcLoud" aria-pressed="false" aria-label="Read aloud" title="Read aloud" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path class="w" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
       <button type="button" class="bc__tool" id="bcAgain" aria-label="Ask again" title="Ask again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/></svg></button>
       <button type="button" class="bc__tool" id="bcAnsClose" aria-label="Close the answer" title="Close the answer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
-      <div class="bc__anstext" id="bcAnsText" tabindex="0" aria-live="polite"><div class="bc__teach" id="bcTeach"><button type="button" class="bc__gin" id="bcGin" aria-label="Pat Gin-chan" title="Pat Gin-chan"><img alt=""></button><div class="bc__bub" id="bcBub"></div></div><div id="bcRest"></div></div></section></div>
+      <div class="bc__anstext" id="bcAnsText" tabindex="0" aria-live="polite"><div class="bc__teach" id="bcTeach"><button type="button" class="bc__gin" id="bcGin" aria-label="Pat Gin-chan" title="Pat Gin-chan"><img alt=""></button><div class="bc__bub" id="bcBub"></div></div><div id="bcRest"></div><div class="bc__voice" id="bcVoice" hidden><label>Voice <select id="bcWho"><option value="george">George, British professor</option><option value="fable">Fable, British storyteller</option><option value="emma">Emma, British</option><option value="michael">Michael, American</option><option value="puck">Puck, American, lively</option><option value="heart">Heart, American</option></select></label><label>Speed <select id="bcFast"><option value="0.85">Slow</option><option value="1">Normal</option><option value="1.15">Brisk</option><option value="1.3">Fast</option></select></label></div></div></section></div>
   <div class="bc__foot"><button type="button" class="bc__key" data-step="-1" aria-label="One point back">‹</button><button type="button" class="bc__key" data-step="1" aria-label="One point forward">›</button><span id="bcHint"></span>
     <button type="button" class="bc__key" data-zoom="1.6" aria-label="Zoom out">−</button><button type="button" class="bc__key" data-zoom="0.625" aria-label="Zoom in">+</button></div>
 </div></div>
@@ -2355,7 +2361,16 @@ window.ginFx = (function () {
     delete touches[e.pointerId]; if (!fingers().length) pinch = null;      // the finger left over after a pinch does nothing
   }
   plot.addEventListener('pointerup', lift); plot.addEventListener('pointercancel', lift);
-  plot.addEventListener('wheel', function (e) { e.preventDefault(); var s = spot(e)[0]; zoom((b - a) * (e.deltaY > 0 ? 1.2 : 1 / 1.2), a + s * (b - a), s); }, { passive: false });
+  // the wheel: as far as it was really turned, whether the mouse reports that in one step or in fifty small ones; it glides there, at most 3.3 times wider or closer in a second
+  var turn = 0, turnAt = 0, turnT = 0;
+  function glide(t) {
+    if (!o || Math.abs(turn) < .002) { turn = turnT = 0; return; }
+    var dt = Math.min(.05, turnT ? (t - turnT) / 1000 : .016), d = clamp(turn * 12, -1.2, 1.2) * dt; turnT = t; turn -= d; zoom((b - a) * Math.exp(d), a + turnAt * (b - a), turnAt); requestAnimationFrame(glide);
+  }
+  plot.addEventListener('wheel', function (e) {
+    e.preventDefault(); var d = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 300 : 1), still = !turn; if (!d) return;      // lines or pages, for some mice
+    if (turn * d < 0) turn = 0; turnAt = spot(e)[0]; turn = clamp(turn + d * (e.ctrlKey ? .008 : .0013), -.3, .3); if (still) requestAnimationFrame(glide);      // ctrlKey: two fingers on a touchpad
+  }, { passive: false });
   var hold = 0;
   function letGo() { clearTimeout(hold); hold = 0; }
   Array.prototype.forEach.call(box.querySelectorAll('.bc__key'), function (k) {      // ‹ › keep going while held
@@ -2418,7 +2433,7 @@ window.ginFx = (function () {
     var s = document.createElement('script'); s.src = (location.protocol === 'file:' ? 'templates/' : '') + 'gin_teacher.js';
     s.onload = function () {
       var fx = null, off; try { fx = localStorage.getItem('ginFx'); } catch (e) {} off = fx ? fx !== 'on' : window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      try { gin = window.ginTeacher.make($('bcGin'), off); } catch (e) { gin = null; } if (!gin) return;
+      try { gin = window.ginTeacher.make($('bcGin'), off); } catch (e) { gin = null; } if (!gin) return; if (reading) gin.hear = hear;
       gin.size(window.innerWidth <= 760 ? 172 : 205); gin.ready.then(function () { $('bcGin').classList.add('is-live'); mood(now); }, function () { gin = null; });
     }; document.head.appendChild(s);
   }
@@ -2427,29 +2442,85 @@ window.ginFx = (function () {
   $('bcGin').onclick = function () { if (gin) gin.poke(); };
   function write(text) {      // ## headings, - points and **bold** only, always as text and never as html. What comes before the first heading is said in his speech bubble
     var box2 = $('bcAnsText'), y = box2.scrollTop, list = null, el = $('bcBub'); el.textContent = ''; $('bcRest').textContent = '';
-    if (/^\s*(#|[-*•]\s)/.test(text)) text = "Here's what I see.\n" + text;
-    text.split('\n').forEach(function (l) {
+    whole = text; var extra = /^\s*(#|[-*•]\s)/.test(text) ? 1 : 0; if (extra) text = "Here's what I see.\n" + text;
+    text.split('\n').forEach(function (l, n) {
       if (/^\s*(#{1,4}\s|[-*•]\s|\d+\.\s)/.test(l)) el = $('bcRest');
       if (!l.trim()) { list = null; return; } if (/^\s*(#{1,4}|[-*•])\s*$/.test(l)) return;
       l = l.replace(/([^*])\*$/, '$1'); if (l.split('**').length % 2 === 0) l = /\*\*$/.test(l) ? l.slice(0, -2) : l + '**';      // bold that is still being written
       var h = /^#{1,4}\s+(.*)/.exec(l), li = /^\s*(?:[-*•]|\d+\.)\s+(.*)/.exec(l), e = document.createElement(li ? 'li' : h ? 'h3' : 'p');
       if (li && !list) el.appendChild(list = document.createElement('ul')); else if (!li) list = null;
-      (list || el).appendChild(e);
+      e.dataset.n = n - extra; (list || el).appendChild(e);
       (li || h || [0, l])[1].split(/\*\*(.+?)\*\*/).forEach(function (part, i) { if (i % 2) { var s = document.createElement('strong'); s.textContent = part; e.appendChild(s); } else if (part) e.appendChild(document.createTextNode(part)); });
     });
-    box2.scrollTop = y;
+    box2.scrollTop = y; if (said > -1) mark();
   }
+  // ---- his voice: the scanner makes it on the PC (gin_voice.py), a piece at a time; the next one is fetched while one plays. His mouth follows the sound, and his bubble has the line he is saying
+  var whole = '', said = -1, sound = null, ear = null, wave = null, playing = null, job = null, reading = 0, sounds = {}, awake = null, scrolled = 0, KEEP = { bcWho: ['ginWho', 'george'], bcFast: ['ginFast', '1'] };
+  function kept(k, v) { try { if (v !== undefined) localStorage.setItem(k, v); return localStorage.getItem(k); } catch (e) { return null; } }
+  Object.keys(KEEP).forEach(function (id) {
+    var s = $(id), k = KEEP[id]; s.value = kept(k[0]) || k[1]; if (!s.value) s.value = k[1];
+    s.onchange = function () { kept(k[0], s.value); if (job) { kept('ginAloud', 'on'); readAloud(); } };      // goes on with the piece he is at
+  });
+  ['wheel', 'touchmove', 'pointerdown'].forEach(function (n) { $('bcAnsText').addEventListener(n, function () { scrolled = Date.now(); }, { passive: true }); });
+  function ready() {      // a browser only lets a page make sound after a tap
+    var A = window.AudioContext || window.webkitAudioContext; if (!A) return false;
+    if (!sound) { sound = new A(); ear = sound.createAnalyser(); ear.fftSize = 1024; ear.connect(sound.destination); wave = new Uint8Array(1024); }
+    if (sound.state !== 'running') sound.resume(); return true;
+  }
+  function hear() {      // how loud he is just now, and how much it hisses: an s is said with a narrow mouth
+    if (!playing) return [0, 1]; ear.getByteTimeDomainData(wave); for (var i = 0, l = 0, z = 0; i < 1024; i++) { var v = (wave[i] - 128) / 128; l += v * v; if (i && (wave[i] > 128) !== (wave[i - 1] > 128)) z++; }
+    l = Math.sqrt(l / 1024); z = Math.min(1, z / 260); return [clamp((l - .012) * 7.5, 0, 1.3) * (1 - .55 * z), 1.04 - .24 * z];
+  }
+  function mark() {
+    var box2 = $('bcAnsText'), e = box2.querySelector('[data-n="' + said + '"]'), bub = $('bcBub'), teach = $('bcTeach'); if (!e) return;
+    if (!bub.contains(e)) { var p = document.createElement('p'); Array.prototype.forEach.call(e.childNodes, function (c) { p.appendChild(c.cloneNode(true)); }); bub.textContent = ''; bub.appendChild(p); e.classList.add('is-said'); }
+    teach.style.minHeight = Math.max(parseFloat(teach.style.minHeight) || 0, teach.offsetHeight) + 'px';      // so the text under him doesn't jump from line to line
+    if (e.classList.contains('is-said') && getComputedStyle(teach).position === 'sticky' && Date.now() - scrolled > 5000) {
+      var r = e.getBoundingClientRect(), t = teach.getBoundingClientRect().bottom + 8, low = box2.getBoundingClientRect().bottom - 40;
+      if (r.top < t || r.bottom > low) box2.scrollBy({ top: r.top - t - 24, behavior: 'smooth' });
+    }
+  }
+  function fetchPiece(n) {      // { line, buffer }, or null after the last one
+    var key = [job.id, n, $('bcWho').value, $('bcFast').value].join('|'); if (sounds[key]) return sounds[key];
+    var url = pc + '/api/ask?id=' + job.id + '&say=' + n + '&voice=' + $('bcWho').value + '&speed=' + $('bcFast').value;
+    function get() { return fetch(url).then(function (r) {
+      if (r.status === 202) return get(); if (r.status === 204) return null; if (r.status !== 200) throw new Error('voice ' + r.status);
+      var line = Number(r.headers.get('X-Line')); return r.arrayBuffer().then(function (d) { return sound.decodeAudioData(d); }).then(function (d) { return { line: line, buffer: d }; });
+    }); }
+    var p = sounds[key] = get(); p.catch(function () { delete sounds[key]; }); return p;
+  }
+  function loud(on, busy) { var e = $('bcLoud'), t = on ? 'Stop reading' : 'Read aloud'; e.setAttribute('aria-pressed', on); e.classList.toggle('is-busy', !!busy); e.setAttribute('aria-label', t); e.title = t; $('bcAns').classList.toggle('is-aloud', on); $('bcAnsText').setAttribute('aria-live', on ? 'off' : 'polite'); if (on) $('bcVoice').hidden = false; }
+  function quiet() {      // stops at once; the place is kept
+    var was = reading; reading = 0; if (playing) { playing.onended = null; try { playing.stop(); } catch (e) {} playing = null; }
+    if (awake) { awake.release().catch(function () {}); awake = null; }
+    if (was) { loud(false); said = -1; $('bcTeach').style.minHeight = ''; if (gin) gin.hear = null; write(whole); }
+  }
+  function readAloud() {
+    quiet(); if (!job || !ready()) return; var me = reading = Date.now() + Math.random(); loud(true, true); if (gin) gin.hear = hear;
+    if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (w) { if (me === reading) awake = w; else w.release(); }).catch(function () {});      // a phone that goes dark would cut him off
+    function end(fault) { if (me !== reading) return; quiet(); if (fault) { say("My voice didn't answer. Tap the speaker to try again."); setTimeout(function () { say(''); }, 5000); } else job.at = 0; if (now !== 'sorry') mood('idle'); }
+    (function next() {
+      var n = job.at; loud(true, true);
+      fetchPiece(n).then(function (p) {
+        if (me !== reading) return; if (!p) return end(); fetchPiece(n + 1).catch(function () {});
+        var s = sound.createBufferSource(); s.buffer = p.buffer; s.connect(ear); playing = s; loud(true); if (said !== p.line) { said = p.line; write(whole); } if (now !== 'talk') mood('talk');
+        s.onended = function () { if (me !== reading) return; playing = null; job.at = n + 1; setTimeout(function () { if (me === reading) next(); }, 160); }; s.start();
+      }).catch(function () { end(true); });
+    })();
+  }
+  $('bcLoud').onclick = function () { if (reading) { kept('ginAloud', 'off'); quiet(); if (now === 'talk' && $('bcAnsText').getAttribute('aria-busy') !== 'true') mood('idle'); } else { kept('ginAloud', 'on'); readAloud(); } };
   function call(path, body) {
     var stop = new AbortController(), t = setTimeout(function () { stop.abort(); }, 45000);      // long, because the phone may first ask whether this site may reach the PC
     return fetch(pc + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: stop.signal } : { signal: stop.signal })
       .then(function (r) { return r.json(); }).then(function (d) { clearTimeout(t); return d; }, function (e) { clearTimeout(t); throw e; });
   }
-  function closeAnswer() { asked++; $('bcAns').hidden = true; $('bcAsk').setAttribute('aria-pressed', 'false'); mood('idle'); }
+  function closeAnswer() { asked++; quiet(); job = null; $('bcAns').hidden = true; $('bcAsk').setAttribute('aria-pressed', 'false'); mood('idle'); }
   function ask(again) {
     var me = ++asked, most = 150, q = question(most), have = 0, missed = 0, T = tab(), el = $('bcAnsText');
     while ((q.length > 14000 || encodeURIComponent(q).length > 25000) && most > 20) q = question(most = Math.round(most * .7));      // the most a claude:// link can carry
     var i0 = view.some ? view.i0 : at, i1 = view.some ? view.i1 : at, y = stamp(P[i0][0]).slice(0, 4) !== stamp(last).slice(0, 4);      // the year only where it helps
     $('bcAnsFor').textContent = (T.label ? T.label + ' · ' : '') + (range || 'Zoomed in') + ' · ' + name(P[i0][0], y) + ' to ' + name(P[i1][0], y);
+    quiet(); job = null; sounds = {}; $('bcLoud').hidden = $('bcVoice').hidden = true; var aloud = kept('ginAloud') === 'on' && !!pc && ready();
     say(''); $('bcAns').hidden = false; $('bcAsk').setAttribute('aria-pressed', 'true'); el.scrollTop = 0;
     if (el.contains(document.activeElement)) el.focus({ preventScroll: true });      // the button just pressed goes away: keep Esc working
     function wait(s) { write(s); mood('look'); $('bcBub').firstChild.className = 'bc__wait'; el.setAttribute('aria-busy', 'true'); }
@@ -2462,14 +2533,15 @@ window.ginFx = (function () {
       stop(touch ? "Your PC didn't answer. It has to be on, and **Tailscale** has to be on in this phone. If the phone asked whether this site may connect to devices on your network, that has to be allowed." : "The scanner program on this PC didn't answer. It starts by itself when you sign in to Windows.", true);
     }
     wait('Let me look at this chart…');
-    call('/api/ask', { question: q, again: !!again }).then(function (d) {
+    call('/api/ask', { question: q, again: !!again, aloud: aloud }).then(function (d) {
       if (me !== asked) return; if (!d.id) return stop(d.error || "Your PC couldn't ask Claude.", true);
+      job = { id: d.id, at: 0 }; $('bcLoud').hidden = !d.voice; var tell = aloud && d.voice;
       (function more() {
         call('/api/ask?id=' + d.id + '&have=' + have).then(function (r) {
           if (me !== asked) return; missed = 0;
-          if (r.error) return stop(r.error, true);
-          if (r.text) { have = r.text.length; write(r.text); if (now !== 'talk') mood('talk'); }
-          if (r.done) { el.setAttribute('aria-busy', 'false'); calm = setTimeout(function () { mood('idle'); }, Math.max(300, 2600 - (Date.now() - spoke))); } else more();
+          if (r.error) { quiet(); $('bcLoud').hidden = true; return stop(r.error, true); }
+          if (r.text) { have = r.text.length; write(r.text); if (tell) { tell = false; readAloud(); } if (now !== 'talk') mood('talk'); }
+          if (r.done) { el.setAttribute('aria-busy', 'false'); calm = setTimeout(function () { if (!reading) mood('idle'); }, Math.max(300, 2600 - (Date.now() - spoke))); } else more();
         }, function () { if (me === asked) { if (++missed < 5) setTimeout(more, 1500); else lost(); } });      // a phone that slept picks the answer up again
       })();
     }, function () { if (me === asked) lost(); });
@@ -2833,7 +2905,7 @@ async function refreshDashboards() {
 }
 </script>
     </div>
-    <div class="updated">Last checked: <span class="updated__time">4:55 PM</span> on 2026-12-31</div>
+    <div class="updated">Last checked: <span class="updated__time">5:10 PM</span> on 2026-12-31</div>
   </div>
 </header>
 <script>if (window.phoneBar) phoneBar();</script>
@@ -2896,9 +2968,9 @@ async function refreshDashboards() {
       <div class="portfolio__panel" data-range-panel="1D">
         <div class="portfolio__totals">
           <span class="portfolio__value">¥560,179</span>
-          <span class="portfolio__badge profit--down">▼ -¥7,269 (-1.3%)</span>
+          <span class="portfolio__badge profit--down">▼ -¥6,899 (-1.2%)</span>
         </div>
-        <p class="portfolio__sub">Since Dec 30, 4:55 PM: ¥567,448 → ¥560,179</p>
+        <p class="portfolio__sub">Since Dec 30, 5:10 PM: ¥567,078 → ¥560,179</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥567,678</span><span>¥563,928</span><span>¥560,179</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -2913,19 +2985,19 @@ async function refreshDashboards() {
         </linearGradient>
       </defs>
       <line x1="0" y1="163.0" x2="1052" y2="163.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" /><line x1="0" y1="95.0" x2="1052" y2="95.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" /><line x1="0" y1="27.0" x2="1052" y2="27.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" />
-      <line x1="0" y1="31.2" x2="1052" y2="31.2" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="5 5" opacity="0.6" />
-      <path d="M 0.0,31.2 C 0.5,33.4 1.1,37.9 1.6,37.9 C 15.8,37.9 30.1,37.9 44.3,37.9 C 59.1,37.9 73.9,27.0 88.6,27.0 C 102.9,27.0 117.2,27.0 131.5,27.0 C 146.3,27.0 161.0,27.0 175.8,27.0 C 190.3,27.0 204.7,44.6 219.1,45.2 C 233.7,45.7 248.4,46.1 263.0,46.1 C 277.6,46.1 292.2,46.1 306.8,46.1 C 321.5,46.1 336.1,46.1 350.8,46.1 C 365.3,46.1 379.9,46.1 394.4,46.1 C 409.0,46.1 423.6,46.1 438.2,46.1 C 452.8,46.1 467.4,140.3 482.0,140.3 C 496.6,140.3 511.3,140.3 525.9,140.3 C 540.5,140.3 555.1,125.7 569.7,125.7 C 584.3,125.7 598.9,125.7 613.6,125.7 C 628.2,125.7 642.8,125.7 657.4,125.7 C 672.0,125.7 686.6,125.7 701.2,125.7 C 715.8,125.7 730.4,125.8 745.0,125.8 C 759.7,125.8 774.3,125.8 789.0,125.8 C 803.6,125.8 818.2,125.8 832.8,125.8 C 847.4,125.8 862.0,125.8 876.6,125.8 C 891.2,125.8 905.8,125.8 920.4,125.8 C 935.0,125.8 949.6,162.1 964.2,162.1 C 978.5,162.1 992.8,162.1 1007.0,162.1 C 1022.0,162.1 1037.0,162.7 1052.0,163.0 L 1052.0,163.0 L 0.0,163.0 Z" fill="url(#portfolioFillDown_1D)" stroke="none" />
-      <path d="M 0.0,31.2 C 0.5,33.4 1.1,37.9 1.6,37.9 C 15.8,37.9 30.1,37.9 44.3,37.9 C 59.1,37.9 73.9,27.0 88.6,27.0 C 102.9,27.0 117.2,27.0 131.5,27.0 C 146.3,27.0 161.0,27.0 175.8,27.0 C 190.3,27.0 204.7,44.6 219.1,45.2 C 233.7,45.7 248.4,46.1 263.0,46.1 C 277.6,46.1 292.2,46.1 306.8,46.1 C 321.5,46.1 336.1,46.1 350.8,46.1 C 365.3,46.1 379.9,46.1 394.4,46.1 C 409.0,46.1 423.6,46.1 438.2,46.1 C 452.8,46.1 467.4,140.3 482.0,140.3 C 496.6,140.3 511.3,140.3 525.9,140.3 C 540.5,140.3 555.1,125.7 569.7,125.7 C 584.3,125.7 598.9,125.7 613.6,125.7 C 628.2,125.7 642.8,125.7 657.4,125.7 C 672.0,125.7 686.6,125.7 701.2,125.7 C 715.8,125.7 730.4,125.8 745.0,125.8 C 759.7,125.8 774.3,125.8 789.0,125.8 C 803.6,125.8 818.2,125.8 832.8,125.8 C 847.4,125.8 862.0,125.8 876.6,125.8 C 891.2,125.8 905.8,125.8 920.4,125.8 C 935.0,125.8 949.6,162.1 964.2,162.1 C 978.5,162.1 992.8,162.1 1007.0,162.1 C 1022.0,162.1 1037.0,162.7 1052.0,163.0" fill="none" stroke="var(--t-down,#f87171)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+      <line x1="0" y1="37.9" x2="1052" y2="37.9" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="5 5" opacity="0.6" />
+      <path d="M 0.0,37.9 C 11.1,37.9 22.2,37.9 33.3,37.9 C 48.2,37.9 63.2,27.0 78.1,27.0 C 92.5,27.0 107.0,27.0 121.4,27.0 C 136.4,27.0 151.3,27.0 166.3,27.0 C 180.8,27.0 195.4,44.6 210.0,45.2 C 224.8,45.7 239.6,46.1 254.4,46.1 C 269.1,46.1 283.9,46.1 298.6,46.1 C 313.5,46.1 328.3,46.1 343.1,46.1 C 357.8,46.1 372.5,46.1 387.2,46.1 C 402.0,46.1 416.7,46.1 431.5,46.1 C 446.3,46.1 461.0,140.3 475.8,140.3 C 490.6,140.3 505.4,140.3 520.1,140.3 C 534.9,140.3 549.7,125.7 564.4,125.7 C 579.2,125.7 594.0,125.7 608.8,125.7 C 623.5,125.7 638.3,125.7 653.1,125.7 C 667.8,125.7 682.6,125.7 697.4,125.7 C 712.1,125.7 726.9,125.8 741.7,125.8 C 756.5,125.8 771.3,125.8 786.1,125.8 C 800.9,125.8 815.6,125.8 830.4,125.8 C 845.2,125.8 859.9,125.8 874.7,125.8 C 889.5,125.8 904.2,125.8 918.9,125.8 C 933.7,125.8 948.5,162.1 963.3,162.1 C 977.7,162.1 992.1,162.1 1006.6,162.1 C 1021.7,162.1 1036.9,162.7 1052.0,163.0 L 1052.0,163.0 L 0.0,163.0 Z" fill="url(#portfolioFillDown_1D)" stroke="none" />
+      <path d="M 0.0,37.9 C 11.1,37.9 22.2,37.9 33.3,37.9 C 48.2,37.9 63.2,27.0 78.1,27.0 C 92.5,27.0 107.0,27.0 121.4,27.0 C 136.4,27.0 151.3,27.0 166.3,27.0 C 180.8,27.0 195.4,44.6 210.0,45.2 C 224.8,45.7 239.6,46.1 254.4,46.1 C 269.1,46.1 283.9,46.1 298.6,46.1 C 313.5,46.1 328.3,46.1 343.1,46.1 C 357.8,46.1 372.5,46.1 387.2,46.1 C 402.0,46.1 416.7,46.1 431.5,46.1 C 446.3,46.1 461.0,140.3 475.8,140.3 C 490.6,140.3 505.4,140.3 520.1,140.3 C 534.9,140.3 549.7,125.7 564.4,125.7 C 579.2,125.7 594.0,125.7 608.8,125.7 C 623.5,125.7 638.3,125.7 653.1,125.7 C 667.8,125.7 682.6,125.7 697.4,125.7 C 712.1,125.7 726.9,125.8 741.7,125.8 C 756.5,125.8 771.3,125.8 786.1,125.8 C 800.9,125.8 815.6,125.8 830.4,125.8 C 845.2,125.8 859.9,125.8 874.7,125.8 C 889.5,125.8 904.2,125.8 918.9,125.8 C 933.7,125.8 948.5,162.1 963.3,162.1 C 977.7,162.1 992.1,162.1 1006.6,162.1 C 1021.7,162.1 1036.9,162.7 1052.0,163.0" fill="none" stroke="var(--t-down,#f87171)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
     </svg><span class="portfolio__chart-dot portfolio__chart-dot--down" style="left:100.00%; top:85.79%;"></span></div>
       </div>
-      <div class="portfolio__chart-xlabels"><span>4 PM</span><span>10 PM</span><span>4 AM</span><span>10 AM</span><span>4 PM</span></div></div>
+      <div class="portfolio__chart-xlabels"><span>5 PM</span><span>11 PM</span><span>5 AM</span><span>10 AM</span><span>4 PM</span></div></div>
       </div>
       <div class="portfolio__panel" data-range-panel="1W" style="display:none;">
         <div class="portfolio__totals">
           <span class="portfolio__value">¥560,179</span>
           <span class="portfolio__badge profit--up">▲ +¥130,742 (+30.4%)</span>
         </div>
-        <p class="portfolio__sub">Since Dec 24, 4:55 PM: ¥429,437 → ¥560,179</p>
+        <p class="portfolio__sub">Since Dec 24, 5:10 PM: ¥429,437 → ¥560,179</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥575,309</span><span>¥484,960</span><span>¥394,610</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -2941,8 +3013,8 @@ async function refreshDashboards() {
       </defs>
       <line x1="0" y1="163.0" x2="1052" y2="163.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" /><line x1="0" y1="95.0" x2="1052" y2="95.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" /><line x1="0" y1="27.0" x2="1052" y2="27.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" />
       <line x1="0" y1="136.8" x2="1052" y2="136.8" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="5 5" opacity="0.6" />
-      <path d="M 0.0,136.8 C 8.3,136.8 16.6,136.8 24.9,136.8 C 33.3,136.8 41.7,162.5 50.0,162.5 C 58.4,162.5 66.7,162.5 75.1,162.5 C 83.4,162.5 91.8,162.5 100.1,162.5 C 108.5,162.5 116.9,162.6 125.2,162.6 C 133.6,162.6 141.9,162.9 150.3,162.9 C 158.6,163.0 167.0,163.0 175.3,163.0 C 183.7,163.0 192.0,163.0 200.3,163.0 C 208.7,163.0 217.1,163.0 225.5,163.0 C 233.8,163.0 242.2,163.0 250.5,163.0 C 258.9,163.0 267.2,162.9 275.6,162.9 C 283.9,162.9 292.3,162.9 300.6,162.9 C 309.0,162.9 317.3,149.7 325.7,149.7 C 334.0,149.6 342.4,149.6 350.7,149.6 C 359.1,149.6 367.4,149.6 375.8,149.6 C 384.1,149.6 392.5,158.4 400.8,158.4 C 409.2,158.4 417.5,158.4 425.9,158.4 C 434.2,158.4 442.6,158.3 450.9,158.3 C 459.3,158.3 467.6,158.3 476.0,158.3 C 484.3,158.3 492.7,158.7 501.1,158.7 C 509.4,158.7 517.7,158.7 526.0,158.7 C 534.4,158.7 542.7,158.7 551.1,158.7 C 559.4,158.7 567.8,158.7 576.2,158.7 C 584.5,158.7 592.9,158.7 601.2,158.7 C 609.5,158.7 617.9,158.4 626.2,158.4 C 634.6,158.4 643.0,158.4 651.3,158.4 C 659.6,158.4 668.0,158.4 676.3,158.4 C 684.7,158.4 693.0,158.4 701.4,158.4 C 709.7,158.4 718.1,158.4 726.4,158.4 C 734.8,158.4 743.1,158.4 751.5,158.3 C 759.8,158.3 768.2,157.9 776.5,157.9 C 784.9,157.9 793.2,158.3 801.6,158.3 C 810.0,158.3 818.4,27.0 826.8,27.0 C 835.1,27.0 843.5,27.0 851.8,27.0 C 860.2,27.0 868.6,27.0 876.9,27.0 C 885.3,27.0 893.6,33.2 901.9,33.2 C 910.2,33.2 918.5,32.7 926.8,32.7 C 935.2,32.7 943.5,33.1 951.8,33.5 C 960.2,34.0 968.5,37.4 976.8,37.4 C 985.2,37.4 993.5,36.8 1001.9,36.8 C 1010.2,36.8 1018.6,36.8 1026.9,36.8 C 1035.3,36.8 1043.6,37.9 1052.0,38.4 L 1052.0,163.0 L 0.0,163.0 Z" fill="url(#portfolioFillUp_1W)" stroke="none" />
-      <path d="M 0.0,136.8 C 8.3,136.8 16.6,136.8 24.9,136.8 C 33.3,136.8 41.7,162.5 50.0,162.5 C 58.4,162.5 66.7,162.5 75.1,162.5 C 83.4,162.5 91.8,162.5 100.1,162.5 C 108.5,162.5 116.9,162.6 125.2,162.6 C 133.6,162.6 141.9,162.9 150.3,162.9 C 158.6,163.0 167.0,163.0 175.3,163.0 C 183.7,163.0 192.0,163.0 200.3,163.0 C 208.7,163.0 217.1,163.0 225.5,163.0 C 233.8,163.0 242.2,163.0 250.5,163.0 C 258.9,163.0 267.2,162.9 275.6,162.9 C 283.9,162.9 292.3,162.9 300.6,162.9 C 309.0,162.9 317.3,149.7 325.7,149.7 C 334.0,149.6 342.4,149.6 350.7,149.6 C 359.1,149.6 367.4,149.6 375.8,149.6 C 384.1,149.6 392.5,158.4 400.8,158.4 C 409.2,158.4 417.5,158.4 425.9,158.4 C 434.2,158.4 442.6,158.3 450.9,158.3 C 459.3,158.3 467.6,158.3 476.0,158.3 C 484.3,158.3 492.7,158.7 501.1,158.7 C 509.4,158.7 517.7,158.7 526.0,158.7 C 534.4,158.7 542.7,158.7 551.1,158.7 C 559.4,158.7 567.8,158.7 576.2,158.7 C 584.5,158.7 592.9,158.7 601.2,158.7 C 609.5,158.7 617.9,158.4 626.2,158.4 C 634.6,158.4 643.0,158.4 651.3,158.4 C 659.6,158.4 668.0,158.4 676.3,158.4 C 684.7,158.4 693.0,158.4 701.4,158.4 C 709.7,158.4 718.1,158.4 726.4,158.4 C 734.8,158.4 743.1,158.4 751.5,158.3 C 759.8,158.3 768.2,157.9 776.5,157.9 C 784.9,157.9 793.2,158.3 801.6,158.3 C 810.0,158.3 818.4,27.0 826.8,27.0 C 835.1,27.0 843.5,27.0 851.8,27.0 C 860.2,27.0 868.6,27.0 876.9,27.0 C 885.3,27.0 893.6,33.2 901.9,33.2 C 910.2,33.2 918.5,32.7 926.8,32.7 C 935.2,32.7 943.5,33.1 951.8,33.5 C 960.2,34.0 968.5,37.4 976.8,37.4 C 985.2,37.4 993.5,36.8 1001.9,36.8 C 1010.2,36.8 1018.6,36.8 1026.9,36.8 C 1035.3,36.8 1043.6,37.9 1052.0,38.4" fill="none" stroke="var(--t-up,#34d399)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M 0.0,136.8 C 7.8,136.8 15.5,136.8 23.3,136.8 C 31.7,136.8 40.1,162.5 48.5,162.5 C 56.9,162.5 65.2,162.5 73.6,162.5 C 81.9,162.5 90.3,162.5 98.7,162.5 C 107.0,162.5 115.4,162.6 123.8,162.6 C 132.1,162.6 140.5,162.9 148.9,162.9 C 157.2,163.0 165.6,163.0 173.9,163.0 C 182.3,163.0 190.7,163.0 199.0,163.0 C 207.4,163.0 215.8,163.0 224.2,163.0 C 232.5,163.0 240.9,163.0 249.3,163.0 C 257.6,163.0 266.0,162.9 274.4,162.9 C 282.7,162.9 291.1,162.9 299.5,162.9 C 307.8,162.9 316.2,149.7 324.5,149.7 C 332.9,149.6 341.3,149.6 349.6,149.6 C 358.0,149.6 366.4,149.6 374.7,149.6 C 383.1,149.6 391.4,158.4 399.8,158.4 C 408.2,158.4 416.5,158.4 424.9,158.4 C 433.3,158.4 441.6,158.3 450.0,158.3 C 458.3,158.3 466.7,158.3 475.1,158.3 C 483.5,158.3 491.8,158.7 500.2,158.7 C 508.6,158.7 516.9,158.7 525.2,158.7 C 533.6,158.7 542.0,158.7 550.3,158.7 C 558.7,158.7 567.1,158.7 575.4,158.7 C 583.8,158.7 592.1,158.7 600.5,158.7 C 608.9,158.7 617.2,158.4 625.6,158.4 C 634.0,158.4 642.3,158.4 650.7,158.4 C 659.0,158.4 667.4,158.4 675.7,158.4 C 684.1,158.4 692.5,158.4 700.8,158.4 C 709.2,158.4 717.6,158.4 725.9,158.4 C 734.3,158.4 742.7,158.4 751.0,158.3 C 759.4,158.3 767.8,157.9 776.1,157.9 C 784.5,157.9 792.8,158.3 801.2,158.3 C 809.6,158.3 818.0,27.0 826.4,27.0 C 834.8,27.0 843.2,27.0 851.5,27.0 C 859.9,27.0 868.3,27.0 876.6,27.0 C 885.0,27.0 893.4,33.2 901.7,33.2 C 910.0,33.2 918.3,32.7 926.6,32.7 C 935.0,32.7 943.3,33.1 951.7,33.5 C 960.0,34.0 968.4,37.4 976.7,37.4 C 985.1,37.4 993.5,36.8 1001.8,36.8 C 1010.2,36.8 1018.5,36.8 1026.9,36.8 C 1035.3,36.8 1043.6,37.9 1052.0,38.4 L 1052.0,163.0 L 0.0,163.0 Z" fill="url(#portfolioFillUp_1W)" stroke="none" />
+      <path d="M 0.0,136.8 C 7.8,136.8 15.5,136.8 23.3,136.8 C 31.7,136.8 40.1,162.5 48.5,162.5 C 56.9,162.5 65.2,162.5 73.6,162.5 C 81.9,162.5 90.3,162.5 98.7,162.5 C 107.0,162.5 115.4,162.6 123.8,162.6 C 132.1,162.6 140.5,162.9 148.9,162.9 C 157.2,163.0 165.6,163.0 173.9,163.0 C 182.3,163.0 190.7,163.0 199.0,163.0 C 207.4,163.0 215.8,163.0 224.2,163.0 C 232.5,163.0 240.9,163.0 249.3,163.0 C 257.6,163.0 266.0,162.9 274.4,162.9 C 282.7,162.9 291.1,162.9 299.5,162.9 C 307.8,162.9 316.2,149.7 324.5,149.7 C 332.9,149.6 341.3,149.6 349.6,149.6 C 358.0,149.6 366.4,149.6 374.7,149.6 C 383.1,149.6 391.4,158.4 399.8,158.4 C 408.2,158.4 416.5,158.4 424.9,158.4 C 433.3,158.4 441.6,158.3 450.0,158.3 C 458.3,158.3 466.7,158.3 475.1,158.3 C 483.5,158.3 491.8,158.7 500.2,158.7 C 508.6,158.7 516.9,158.7 525.2,158.7 C 533.6,158.7 542.0,158.7 550.3,158.7 C 558.7,158.7 567.1,158.7 575.4,158.7 C 583.8,158.7 592.1,158.7 600.5,158.7 C 608.9,158.7 617.2,158.4 625.6,158.4 C 634.0,158.4 642.3,158.4 650.7,158.4 C 659.0,158.4 667.4,158.4 675.7,158.4 C 684.1,158.4 692.5,158.4 700.8,158.4 C 709.2,158.4 717.6,158.4 725.9,158.4 C 734.3,158.4 742.7,158.4 751.0,158.3 C 759.4,158.3 767.8,157.9 776.1,157.9 C 784.5,157.9 792.8,158.3 801.2,158.3 C 809.6,158.3 818.0,27.0 826.4,27.0 C 834.8,27.0 843.2,27.0 851.5,27.0 C 859.9,27.0 868.3,27.0 876.6,27.0 C 885.0,27.0 893.4,33.2 901.7,33.2 C 910.0,33.2 918.3,32.7 926.6,32.7 C 935.0,32.7 943.3,33.1 951.7,33.5 C 960.0,34.0 968.4,37.4 976.7,37.4 C 985.1,37.4 993.5,36.8 1001.8,36.8 C 1010.2,36.8 1018.5,36.8 1026.9,36.8 C 1035.3,36.8 1043.6,37.9 1052.0,38.4" fill="none" stroke="var(--t-up,#34d399)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
     </svg><span class="portfolio__chart-dot portfolio__chart-dot--up" style="left:100.00%; top:20.20%;"></span></div>
       </div>
       <div class="portfolio__chart-xlabels"><span>12/24</span><span>12/26</span><span>12/28</span><span>12/29</span><span>12/31</span></div></div>
@@ -2952,7 +3024,7 @@ async function refreshDashboards() {
           <span class="portfolio__value">¥560,179</span>
           <span class="portfolio__badge profit--up">▲ +¥375,343 (+203.1%)</span>
         </div>
-        <p class="portfolio__sub">Since Dec 01, 4:55 PM: ¥184,836 → ¥560,179</p>
+        <p class="portfolio__sub">Since Dec 01, 5:10 PM: ¥184,836 → ¥560,179</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥575,309</span><span>¥343,572</span><span>¥111,836</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -2968,8 +3040,8 @@ async function refreshDashboards() {
       </defs>
       <line x1="0" y1="163.0" x2="1052" y2="163.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" /><line x1="0" y1="95.0" x2="1052" y2="95.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" /><line x1="0" y1="27.0" x2="1052" y2="27.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" />
       <line x1="0" y1="141.6" x2="1052" y2="141.6" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="5 5" opacity="0.6" />
-      <path d="M 0.0,141.6 C 7.8,141.6 15.5,141.6 23.3,141.5 C 35.0,141.5 46.7,141.0 58.4,141.0 C 70.1,141.0 81.8,141.5 93.4,141.5 C 105.1,141.5 116.8,140.9 128.5,140.9 C 140.2,140.9 151.9,161.3 163.6,161.6 C 175.3,161.8 187.0,162.0 198.6,162.0 C 210.3,162.0 222.0,161.9 233.7,161.9 C 245.4,161.9 257.1,161.4 268.8,161.4 C 280.5,161.4 292.2,161.7 303.8,161.7 C 315.5,161.7 327.2,160.3 338.9,160.3 C 350.6,160.3 362.3,160.3 374.0,160.3 C 385.7,160.3 397.4,160.5 409.1,160.8 C 420.8,161.1 432.4,163.0 444.1,163.0 C 455.8,163.0 467.5,162.4 479.2,162.4 C 490.9,162.4 502.6,162.8 514.3,162.8 C 525.9,162.8 537.6,162.6 549.3,162.5 C 561.0,162.4 572.7,162.3 584.4,162.2 C 596.1,162.0 607.8,162.0 619.5,161.7 C 631.2,161.3 642.8,82.5 654.5,82.5 C 666.2,82.5 677.9,82.5 689.6,82.5 C 701.3,82.5 713.0,83.1 724.7,83.1 C 736.4,83.1 748.0,69.7 759.7,69.7 C 771.4,69.7 783.1,69.7 794.8,69.9 C 806.5,70.0 818.2,79.7 829.9,79.8 C 841.6,80.0 853.3,80.0 865.0,80.0 C 876.7,80.0 888.4,78.2 900.1,78.2 C 911.7,78.2 923.4,78.4 935.1,78.4 C 946.8,78.4 958.5,78.3 970.2,78.2 C 981.9,78.1 993.6,27.0 1005.3,27.0 C 1017.0,27.0 1028.6,30.0 1040.3,30.8 C 1044.2,31.1 1048.1,31.2 1052.0,31.4 L 1052.0,163.0 L 0.0,163.0 Z" fill="url(#portfolioFillUp_1M)" stroke="none" />
-      <path d="M 0.0,141.6 C 7.8,141.6 15.5,141.6 23.3,141.5 C 35.0,141.5 46.7,141.0 58.4,141.0 C 70.1,141.0 81.8,141.5 93.4,141.5 C 105.1,141.5 116.8,140.9 128.5,140.9 C 140.2,140.9 151.9,161.3 163.6,161.6 C 175.3,161.8 187.0,162.0 198.6,162.0 C 210.3,162.0 222.0,161.9 233.7,161.9 C 245.4,161.9 257.1,161.4 268.8,161.4 C 280.5,161.4 292.2,161.7 303.8,161.7 C 315.5,161.7 327.2,160.3 338.9,160.3 C 350.6,160.3 362.3,160.3 374.0,160.3 C 385.7,160.3 397.4,160.5 409.1,160.8 C 420.8,161.1 432.4,163.0 444.1,163.0 C 455.8,163.0 467.5,162.4 479.2,162.4 C 490.9,162.4 502.6,162.8 514.3,162.8 C 525.9,162.8 537.6,162.6 549.3,162.5 C 561.0,162.4 572.7,162.3 584.4,162.2 C 596.1,162.0 607.8,162.0 619.5,161.7 C 631.2,161.3 642.8,82.5 654.5,82.5 C 666.2,82.5 677.9,82.5 689.6,82.5 C 701.3,82.5 713.0,83.1 724.7,83.1 C 736.4,83.1 748.0,69.7 759.7,69.7 C 771.4,69.7 783.1,69.7 794.8,69.9 C 806.5,70.0 818.2,79.7 829.9,79.8 C 841.6,80.0 853.3,80.0 865.0,80.0 C 876.7,80.0 888.4,78.2 900.1,78.2 C 911.7,78.2 923.4,78.4 935.1,78.4 C 946.8,78.4 958.5,78.3 970.2,78.2 C 981.9,78.1 993.6,27.0 1005.3,27.0 C 1017.0,27.0 1028.6,30.0 1040.3,30.8 C 1044.2,31.1 1048.1,31.2 1052.0,31.4" fill="none" stroke="var(--t-up,#34d399)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M 0.0,141.6 C 7.6,141.6 15.3,141.6 22.9,141.5 C 34.6,141.5 46.3,141.0 58.0,141.0 C 69.7,141.0 81.4,141.5 93.1,141.5 C 104.8,141.5 116.5,140.9 128.2,140.9 C 139.9,140.9 151.6,161.3 163.3,161.6 C 175.0,161.8 186.6,162.0 198.3,162.0 C 210.0,162.0 221.7,161.9 233.4,161.9 C 245.1,161.9 256.8,161.4 268.5,161.4 C 280.2,161.4 291.9,161.7 303.6,161.7 C 315.3,161.7 327.0,160.3 338.7,160.3 C 350.4,160.3 362.0,160.3 373.7,160.3 C 385.4,160.3 397.1,160.5 408.8,160.8 C 420.5,161.1 432.2,163.0 443.9,163.0 C 455.6,163.0 467.3,162.4 479.0,162.4 C 490.7,162.4 502.4,162.8 514.1,162.8 C 525.8,162.8 537.4,162.6 549.1,162.5 C 560.8,162.4 572.5,162.3 584.2,162.2 C 595.9,162.0 607.6,162.0 619.3,161.7 C 631.0,161.3 642.7,82.5 654.4,82.5 C 666.1,82.5 677.8,82.5 689.5,82.5 C 701.2,82.5 712.9,83.1 724.5,83.1 C 736.2,83.1 747.9,69.7 759.6,69.7 C 771.3,69.7 783.0,69.7 794.7,69.9 C 806.4,70.0 818.1,79.7 829.8,79.8 C 841.5,80.0 853.2,80.0 864.9,80.0 C 876.6,80.0 888.3,78.2 900.0,78.2 C 911.7,78.2 923.4,78.4 935.1,78.4 C 946.8,78.4 958.5,78.3 970.2,78.2 C 981.9,78.1 993.6,27.0 1005.3,27.0 C 1017.0,27.0 1028.6,30.0 1040.3,30.8 C 1044.2,31.1 1048.1,31.2 1052.0,31.4 L 1052.0,163.0 L 0.0,163.0 Z" fill="url(#portfolioFillUp_1M)" stroke="none" />
+      <path d="M 0.0,141.6 C 7.6,141.6 15.3,141.6 22.9,141.5 C 34.6,141.5 46.3,141.0 58.0,141.0 C 69.7,141.0 81.4,141.5 93.1,141.5 C 104.8,141.5 116.5,140.9 128.2,140.9 C 139.9,140.9 151.6,161.3 163.3,161.6 C 175.0,161.8 186.6,162.0 198.3,162.0 C 210.0,162.0 221.7,161.9 233.4,161.9 C 245.1,161.9 256.8,161.4 268.5,161.4 C 280.2,161.4 291.9,161.7 303.6,161.7 C 315.3,161.7 327.0,160.3 338.7,160.3 C 350.4,160.3 362.0,160.3 373.7,160.3 C 385.4,160.3 397.1,160.5 408.8,160.8 C 420.5,161.1 432.2,163.0 443.9,163.0 C 455.6,163.0 467.3,162.4 479.0,162.4 C 490.7,162.4 502.4,162.8 514.1,162.8 C 525.8,162.8 537.4,162.6 549.1,162.5 C 560.8,162.4 572.5,162.3 584.2,162.2 C 595.9,162.0 607.6,162.0 619.3,161.7 C 631.0,161.3 642.7,82.5 654.4,82.5 C 666.1,82.5 677.8,82.5 689.5,82.5 C 701.2,82.5 712.9,83.1 724.5,83.1 C 736.2,83.1 747.9,69.7 759.6,69.7 C 771.3,69.7 783.0,69.7 794.7,69.9 C 806.4,70.0 818.1,79.7 829.8,79.8 C 841.5,80.0 853.2,80.0 864.9,80.0 C 876.6,80.0 888.3,78.2 900.0,78.2 C 911.7,78.2 923.4,78.4 935.1,78.4 C 946.8,78.4 958.5,78.3 970.2,78.2 C 981.9,78.1 993.6,27.0 1005.3,27.0 C 1017.0,27.0 1028.6,30.0 1040.3,30.8 C 1044.2,31.1 1048.1,31.2 1052.0,31.4" fill="none" stroke="var(--t-up,#34d399)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
     </svg><span class="portfolio__chart-dot portfolio__chart-dot--up" style="left:100.00%; top:16.55%;"></span></div>
       </div>
       <div class="portfolio__chart-xlabels"><span>12/1</span><span>12/9</span><span>12/16</span><span>12/24</span><span>12/31</span></div></div>
@@ -2979,7 +3051,7 @@ async function refreshDashboards() {
           <span class="portfolio__value">¥560,179</span>
           <span class="portfolio__badge profit--up">▲ +¥517,229 (+1204.3%)</span>
         </div>
-        <p class="portfolio__sub">Since Oct 02, 4:55 PM: ¥42,950 → ¥560,179</p>
+        <p class="portfolio__sub">Since Oct 02, 5:10 PM: ¥42,950 → ¥560,179</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥562,237</span><span>¥299,324</span><span>¥36,410</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -2995,8 +3067,8 @@ async function refreshDashboards() {
       </defs>
       <line x1="0" y1="163.0" x2="1052" y2="163.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" /><line x1="0" y1="95.0" x2="1052" y2="95.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" /><line x1="0" y1="27.0" x2="1052" y2="27.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" />
       <line x1="0" y1="161.3" x2="1052" y2="161.3" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="5 5" opacity="0.6" />
-      <path d="M 0.0,161.3 C 6.5,161.7 13.0,162.4 19.5,162.4 C 27.2,162.4 35.0,161.3 42.8,161.3 C 50.6,161.3 58.4,162.0 66.2,162.0 C 74.0,162.0 81.8,161.5 89.6,161.5 C 97.4,161.4 105.2,161.4 113.0,161.4 C 120.8,161.4 128.5,161.6 136.3,161.6 C 144.1,161.6 151.9,161.2 159.7,161.2 C 167.5,161.2 175.3,161.3 183.1,161.4 C 190.9,161.6 198.7,162.0 206.5,162.0 C 214.3,162.0 222.1,162.0 229.9,162.0 C 237.6,162.0 245.4,162.0 253.2,161.9 C 261.0,161.9 268.8,161.6 276.6,161.6 C 284.4,161.6 292.2,161.7 300.0,161.7 C 307.8,161.7 315.6,161.2 323.4,161.2 C 331.2,161.2 338.9,161.9 346.7,161.9 C 354.5,161.9 362.3,161.8 370.1,161.7 C 377.9,161.5 385.7,161.0 393.5,161.0 C 401.1,161.0 408.8,161.7 416.4,162.0 C 424.3,162.2 432.3,162.6 440.3,162.6 C 448.0,162.6 455.8,161.5 463.6,161.5 C 471.4,161.5 479.2,161.7 487.0,161.8 C 494.8,161.8 502.6,161.8 510.4,161.9 C 518.2,162.0 526.0,162.3 533.8,162.4 C 541.6,162.4 549.4,162.4 557.1,162.5 C 564.9,162.6 572.7,163.0 580.5,163.0 C 588.3,163.0 596.1,142.2 603.9,142.2 C 611.7,142.2 619.5,142.4 627.3,142.4 C 635.1,142.4 642.9,142.4 650.7,142.4 C 658.5,142.4 666.2,142.7 674.0,142.7 C 681.8,142.7 689.6,125.1 697.4,124.7 C 705.2,124.3 713.0,124.1 720.8,124.1 C 728.6,124.1 736.4,124.0 744.2,124.0 C 752.0,124.0 759.8,142.6 767.5,142.6 C 775.3,142.6 783.1,142.3 790.9,142.1 C 798.7,141.9 806.5,141.1 814.3,141.1 C 822.1,141.1 829.9,141.3 837.7,141.6 C 845.5,141.8 853.3,142.9 861.1,142.9 C 868.9,143.0 876.6,143.0 884.4,143.0 C 892.2,143.0 900.0,142.8 907.8,142.3 C 915.6,141.8 923.4,79.1 931.2,72.6 C 939.0,66.1 946.8,61.2 954.6,61.2 C 962.4,61.2 970.2,70.2 978.0,70.2 C 985.8,70.2 993.6,68.8 1001.4,68.8 C 1009.1,68.8 1016.9,68.8 1024.7,68.8 C 1032.5,68.8 1040.3,27.0 1048.1,27.0 C 1049.4,27.0 1050.7,27.4 1052.0,27.5 L 1052.0,163.0 L 0.0,163.0 Z" fill="url(#portfolioFillUp_3M)" stroke="none" />
-      <path d="M 0.0,161.3 C 6.5,161.7 13.0,162.4 19.5,162.4 C 27.2,162.4 35.0,161.3 42.8,161.3 C 50.6,161.3 58.4,162.0 66.2,162.0 C 74.0,162.0 81.8,161.5 89.6,161.5 C 97.4,161.4 105.2,161.4 113.0,161.4 C 120.8,161.4 128.5,161.6 136.3,161.6 C 144.1,161.6 151.9,161.2 159.7,161.2 C 167.5,161.2 175.3,161.3 183.1,161.4 C 190.9,161.6 198.7,162.0 206.5,162.0 C 214.3,162.0 222.1,162.0 229.9,162.0 C 237.6,162.0 245.4,162.0 253.2,161.9 C 261.0,161.9 268.8,161.6 276.6,161.6 C 284.4,161.6 292.2,161.7 300.0,161.7 C 307.8,161.7 315.6,161.2 323.4,161.2 C 331.2,161.2 338.9,161.9 346.7,161.9 C 354.5,161.9 362.3,161.8 370.1,161.7 C 377.9,161.5 385.7,161.0 393.5,161.0 C 401.1,161.0 408.8,161.7 416.4,162.0 C 424.3,162.2 432.3,162.6 440.3,162.6 C 448.0,162.6 455.8,161.5 463.6,161.5 C 471.4,161.5 479.2,161.7 487.0,161.8 C 494.8,161.8 502.6,161.8 510.4,161.9 C 518.2,162.0 526.0,162.3 533.8,162.4 C 541.6,162.4 549.4,162.4 557.1,162.5 C 564.9,162.6 572.7,163.0 580.5,163.0 C 588.3,163.0 596.1,142.2 603.9,142.2 C 611.7,142.2 619.5,142.4 627.3,142.4 C 635.1,142.4 642.9,142.4 650.7,142.4 C 658.5,142.4 666.2,142.7 674.0,142.7 C 681.8,142.7 689.6,125.1 697.4,124.7 C 705.2,124.3 713.0,124.1 720.8,124.1 C 728.6,124.1 736.4,124.0 744.2,124.0 C 752.0,124.0 759.8,142.6 767.5,142.6 C 775.3,142.6 783.1,142.3 790.9,142.1 C 798.7,141.9 806.5,141.1 814.3,141.1 C 822.1,141.1 829.9,141.3 837.7,141.6 C 845.5,141.8 853.3,142.9 861.1,142.9 C 868.9,143.0 876.6,143.0 884.4,143.0 C 892.2,143.0 900.0,142.8 907.8,142.3 C 915.6,141.8 923.4,79.1 931.2,72.6 C 939.0,66.1 946.8,61.2 954.6,61.2 C 962.4,61.2 970.2,70.2 978.0,70.2 C 985.8,70.2 993.6,68.8 1001.4,68.8 C 1009.1,68.8 1016.9,68.8 1024.7,68.8 C 1032.5,68.8 1040.3,27.0 1048.1,27.0 C 1049.4,27.0 1050.7,27.4 1052.0,27.5" fill="none" stroke="var(--t-up,#34d399)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M 0.0,161.3 C 6.4,161.7 12.9,162.4 19.3,162.4 C 27.1,162.4 34.9,161.3 42.7,161.3 C 50.5,161.3 58.3,162.0 66.1,162.0 C 73.9,162.0 81.7,161.5 89.5,161.5 C 97.3,161.4 105.1,161.4 112.8,161.4 C 120.6,161.4 128.4,161.6 136.2,161.6 C 144.0,161.6 151.8,161.2 159.6,161.2 C 167.4,161.2 175.2,161.3 183.0,161.4 C 190.8,161.6 198.6,162.0 206.4,162.0 C 214.2,162.0 222.0,162.0 229.8,162.0 C 237.5,162.0 245.3,162.0 253.1,161.9 C 260.9,161.9 268.7,161.6 276.5,161.6 C 284.3,161.6 292.1,161.7 299.9,161.7 C 307.7,161.7 315.5,161.2 323.3,161.2 C 331.1,161.2 338.9,161.9 346.7,161.9 C 354.5,161.9 362.2,161.8 370.0,161.7 C 377.8,161.5 385.6,161.0 393.4,161.0 C 401.0,161.0 408.7,161.7 416.3,162.0 C 424.3,162.2 432.2,162.6 440.2,162.6 C 448.0,162.6 455.8,161.5 463.6,161.5 C 471.4,161.5 479.1,161.7 486.9,161.8 C 494.7,161.8 502.5,161.8 510.3,161.9 C 518.1,162.0 525.9,162.3 533.7,162.4 C 541.5,162.4 549.3,162.4 557.1,162.5 C 564.9,162.6 572.7,163.0 580.5,163.0 C 588.3,163.0 596.1,142.2 603.9,142.2 C 611.6,142.2 619.4,142.4 627.2,142.4 C 635.0,142.4 642.8,142.4 650.6,142.4 C 658.4,142.4 666.2,142.7 674.0,142.7 C 681.8,142.7 689.6,125.1 697.4,124.7 C 705.2,124.3 713.0,124.1 720.8,124.1 C 728.5,124.1 736.3,124.0 744.1,124.0 C 751.9,124.0 759.7,142.6 767.5,142.6 C 775.3,142.6 783.1,142.3 790.9,142.1 C 798.7,141.9 806.5,141.1 814.3,141.1 C 822.1,141.1 829.9,141.3 837.7,141.6 C 845.5,141.8 853.2,142.9 861.0,142.9 C 868.8,143.0 876.6,143.0 884.4,143.0 C 892.2,143.0 900.0,142.8 907.8,142.3 C 915.6,141.8 923.4,79.1 931.2,72.6 C 939.0,66.1 946.8,61.2 954.6,61.2 C 962.4,61.2 970.2,70.2 978.0,70.2 C 985.8,70.2 993.6,68.8 1001.3,68.8 C 1009.1,68.8 1016.9,68.8 1024.7,68.8 C 1032.5,68.8 1040.3,27.0 1048.1,27.0 C 1049.4,27.0 1050.7,27.4 1052.0,27.5 L 1052.0,163.0 L 0.0,163.0 Z" fill="url(#portfolioFillUp_3M)" stroke="none" />
+      <path d="M 0.0,161.3 C 6.4,161.7 12.9,162.4 19.3,162.4 C 27.1,162.4 34.9,161.3 42.7,161.3 C 50.5,161.3 58.3,162.0 66.1,162.0 C 73.9,162.0 81.7,161.5 89.5,161.5 C 97.3,161.4 105.1,161.4 112.8,161.4 C 120.6,161.4 128.4,161.6 136.2,161.6 C 144.0,161.6 151.8,161.2 159.6,161.2 C 167.4,161.2 175.2,161.3 183.0,161.4 C 190.8,161.6 198.6,162.0 206.4,162.0 C 214.2,162.0 222.0,162.0 229.8,162.0 C 237.5,162.0 245.3,162.0 253.1,161.9 C 260.9,161.9 268.7,161.6 276.5,161.6 C 284.3,161.6 292.1,161.7 299.9,161.7 C 307.7,161.7 315.5,161.2 323.3,161.2 C 331.1,161.2 338.9,161.9 346.7,161.9 C 354.5,161.9 362.2,161.8 370.0,161.7 C 377.8,161.5 385.6,161.0 393.4,161.0 C 401.0,161.0 408.7,161.7 416.3,162.0 C 424.3,162.2 432.2,162.6 440.2,162.6 C 448.0,162.6 455.8,161.5 463.6,161.5 C 471.4,161.5 479.1,161.7 486.9,161.8 C 494.7,161.8 502.5,161.8 510.3,161.9 C 518.1,162.0 525.9,162.3 533.7,162.4 C 541.5,162.4 549.3,162.4 557.1,162.5 C 564.9,162.6 572.7,163.0 580.5,163.0 C 588.3,163.0 596.1,142.2 603.9,142.2 C 611.6,142.2 619.4,142.4 627.2,142.4 C 635.0,142.4 642.8,142.4 650.6,142.4 C 658.4,142.4 666.2,142.7 674.0,142.7 C 681.8,142.7 689.6,125.1 697.4,124.7 C 705.2,124.3 713.0,124.1 720.8,124.1 C 728.5,124.1 736.3,124.0 744.1,124.0 C 751.9,124.0 759.7,142.6 767.5,142.6 C 775.3,142.6 783.1,142.3 790.9,142.1 C 798.7,141.9 806.5,141.1 814.3,141.1 C 822.1,141.1 829.9,141.3 837.7,141.6 C 845.5,141.8 853.2,142.9 861.0,142.9 C 868.8,143.0 876.6,143.0 884.4,143.0 C 892.2,143.0 900.0,142.8 907.8,142.3 C 915.6,141.8 923.4,79.1 931.2,72.6 C 939.0,66.1 946.8,61.2 954.6,61.2 C 962.4,61.2 970.2,70.2 978.0,70.2 C 985.8,70.2 993.6,68.8 1001.3,68.8 C 1009.1,68.8 1016.9,68.8 1024.7,68.8 C 1032.5,68.8 1040.3,27.0 1048.1,27.0 C 1049.4,27.0 1050.7,27.4 1052.0,27.5" fill="none" stroke="var(--t-up,#34d399)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
     </svg><span class="portfolio__chart-dot portfolio__chart-dot--up" style="left:100.00%; top:14.49%;"></span></div>
       </div>
       <div class="portfolio__chart-xlabels"><span>10/2</span><span>10/25</span><span>11/16</span><span>12/9</span><span>12/31</span></div></div>
@@ -6466,12 +6538,12 @@ window.hubKit = (function () {
   </div>
 </div><script type="application/json" id="chartdata_chartModal_Celebi_V_SR" data-title="Celebi V SR" data-about="ungraded card, condition A, SNKRDUNK&#39;s own price history">[[1778252400000, 1010], [1779462000000, 1400]]</script>
 
-        <article class="card" id="c-Cinccino_ex_SAR" data-order="1" data-price="2295" data-profit-pct="-999999" data-profit-amount="-999999999" data-has-profit="0" data-psa-population="-1" data-has-psa="0" data-release-date="-1" data-has-release="0" data-sales-volume="-1" data-has-volume="0" data-change24h="-185" data-has-change24h="1" data-change7d="295" data-has-change7d="1" data-hot-mover="0" data-mover-name="Cinccino ex SAR" data-mover-price="2295" data-card-key="sellModal_Cinccino_ex_SAR">
+        <article class="card" id="c-Cinccino_ex_SAR" data-order="1" data-price="2295" data-profit-pct="-999999" data-profit-amount="-999999999" data-has-profit="0" data-psa-population="-1" data-has-psa="0" data-release-date="-1" data-has-release="0" data-sales-volume="-1" data-has-volume="0" data-change24h="0" data-has-change24h="1" data-change7d="295" data-has-change7d="1" data-hot-mover="0" data-mover-name="Cinccino ex SAR" data-mover-price="2295" data-card-key="sellModal_Cinccino_ex_SAR">
           
           <div class="card__header"><h2 class="card__name"><a class="card__name-link" href="https://snkrdunk.com/apparels/776368/sales-histories" target="_blank" rel="noopener">Cinccino ex SAR</a> <button type="button" class="card__qty-pill card__qty-pill--btn" data-card="Cinccino ex SAR" data-copies="[null, null]" onclick="copyEdit(this)" title="You own 2 copies — click to see or change each one's price">×2</button> <button type="button" class="card__copy-add" data-card="Cinccino ex SAR" onclick="copyAdd(this)" title="Add another copy of this card">＋</button></h2><div class="card__header-right card__header-right--thumb"><img class="card__thumb" src="data/images/s776368.webp" alt="Cinccino ex SAR" loading="lazy"></div></div>
           <div class="card__price-row">
             <button type="button" class="card__price" onclick="openGenericModal('feeModal_Cinccino_ex_SAR')">¥2,295</button>
-            <span class="badge badge--down" title="vs price ~24 hours ago">▼ -¥185</span>
+            <span class="badge badge--flat" title="vs price ~24 hours ago">— no change</span>
           </div><div class="card__copies-click" role="button" tabindex="0" title="See every copy and what you paid for each" onclick="openGenericModal('copiesModal_Cinccino_ex_SAR')" onkeydown="if(event.key==='Enter')openGenericModal('copiesModal_Cinccino_ex_SAR')"><p class="card__bought-cost">You own 2</p><p class="card__qty-total">¥4,590 for 2 <span class="card__fee-note">(¥4,200 after the 8.5% fee)</span></p><p class="card__copies-more">See each copy ›</p></div>
           <p class="card__trend-label trend--up">▲ +¥295 (+14.8%) vs 7d ago</p>
           <div class="card__spark" onclick="cardChart('chartModal_Cinccino_ex_SAR')" style="cursor:pointer" title="Click for SNKRDUNK&#39;s own price history"><svg class="spark" viewBox="0 0 220 48" preserveAspectRatio="none">

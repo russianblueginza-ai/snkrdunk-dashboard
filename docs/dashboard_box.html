@@ -2421,15 +2421,12 @@ window.ginFx = (function () {
   .bc__bub::before { content: ''; position: absolute; left: -6px; top: 38%; width: 10px; height: 10px; background: inherit; border: inherit; border-width: 0 0 1px 1px; border-style: solid; transform: rotate(45deg); clip-path: polygon(0 0, 0 100%, 100% 100%); }
   .bc__tool img { width: 31px; height: 31px; display: block; } @media (hover: hover) { #bcAsk:hover img { transform: rotate(-7deg) scale(1.08); } } #bcAsk img { transition: transform .2s; }
   .bc__ans.is-aloud .bc__teach { position: sticky; top: -2px; z-index: 1; padding-bottom: 6px; margin-bottom: 2px; background: var(--surface); } .bc__ans .is-said { background: rgba(79,209,197,.13); border-radius: 4px; box-shadow: 0 0 0 4px rgba(79,209,197,.13); }
-  #bcLoud .w { opacity: 0; } #bcLoud[aria-pressed="true"] .w { opacity: 1; } #bcLoud[aria-pressed="true"] .x { opacity: 0; } #bcLoud.is-busy svg { animation: bcWait .7s ease-in-out infinite alternate; }
+  .bc__acts .bc__btn[aria-pressed="true"], .bc__acts #bcLoud { border-color: var(--foil-teal); } #bcLoud.is-busy { animation: bcWait .7s ease-in-out infinite alternate; }
   .bc__voice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 14px 0 4px; font-size: 12px; color: var(--text-muted); } .bc__voice[hidden] { display: none; }
   .bc__voice select { max-width: 190px; font: 600 12px 'Inter', sans-serif; color: var(--text); background: var(--bg); border: 1px solid var(--surface-border); border-radius: 10px; padding: 6px 8px; }
   .bc__wait { color: var(--text-muted); animation: bcWait 1.6s ease-in-out infinite alternate; } @keyframes bcWait { to { opacity: .45; } } @media (prefers-reduced-motion: reduce) { .bc__wait { animation: none; } }
-  .bc__pick { display: grid; gap: 8px; margin-top: 4px; } .bc__pick .bc__set { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 4px; } .bc__pick .bc__btn { padding: 9px 6px; font-size: 13px; }
-  .bc__q { display: block; width: 100%; padding: 11px 14px; border: 1px solid var(--surface-border); border-radius: 12px; background: var(--bg); color: var(--text); font: 600 14px/1.35 'Inter', sans-serif; text-align: left; cursor: pointer; touch-action: manipulation; }
-  .bc__q small { display: block; margin-top: 2px; font-weight: 400; font-size: 12.5px; color: var(--text-muted); } .bc__q small b { white-space: nowrap; } .bc__q:disabled { opacity: .6; cursor: default; } @media (hover: hover) { .bc__q:not(:disabled):hover { border-color: var(--foil-teal); } }
   .bc__join { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; } .bc__join input { flex: 1 1 180px; min-width: 0; padding: 10px 12px; font: 16px 'Inter', sans-serif; color: var(--text); background: var(--bg); border: 1px solid var(--surface-border); border-radius: 10px; } .bc__join .bc__btn { padding: 9px 16px; font-size: 13px; color: var(--text); } .bc__join p { flex: 1 0 100%; margin: 0; font-size: 13px; }
-  .bc__acts[hidden] { display: none; }
+  .bc__do { margin: 0; padding: 2px 0 10px; } .bc__ans.is-aloud .bc__do { position: sticky; z-index: 1; background: var(--surface); } .bc__do [hidden] { display: none; } .bc__acts[hidden] { display: none; }
   .bc__acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; } .bc__acts .bc__btn { padding: 9px 14px; font-size: 12.5px; color: var(--text); }
   .bc-told { position: fixed; z-index: 1001; bottom: 90px; background: var(--surface); color: var(--text); font-family: 'Inter', sans-serif; }
   .bc__foot { display: flex; align-items: center; gap: 8px; }
@@ -2440,7 +2437,7 @@ window.ginFx = (function () {
     .bc__box { width: 100%; height: 100%; margin: 0; border: 0; border-radius: 0; padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
   }
   @media (max-width: 760px) { .bc__row { flex-wrap: wrap; } .bc__title { flex: 1 1 0; } .bc__ranges { flex: 1 0 100%; order: 1; } .bc__ranges .bc__btn { flex: 1; padding: 7px 0; } }
-  @media (max-height: 520px) { .bc__ans.is-aloud .bc__teach { position: static; } .bc__ans.is-pick .bc__gin { width: 74px; } .bc__ans.is-pick .bc__teach { margin-bottom: 2px; } .is-pick .bc__q { padding: 7px 12px; } .is-pick .bc__q small { display: inline; margin-left: 6px; } .is-pick .bc__pick { gap: 6px; } }
+  @media (max-height: 520px) { .bc__ans.is-aloud .bc__teach { position: static; } .bc__ans.is-aloud .bc__do { top: -2px; } }
   @media (max-width: 760px) and (orientation: portrait) { .bc__area2 { flex-direction: column; } .bc__ans { flex: 0 0 60%; margin: 6px 0 0; padding: 4px 0 0; border-left: 0; border-top: 1px solid var(--surface-border); font-size: 15px; } .bc__gin { width: 128px; } .bc__teach.is-look .bc__gin { width: 172px; } }
   @media (max-width: 420px) { .bc__row { gap: 6px; } .bc__tools { gap: 2px; } .bc__tool { width: 34px; } .bc__btn { padding: 6px 9px; } }   /* four buttons beside the index's three */
   @media (max-height: 520px) and (min-width: 561px) {   /* phone held sideways: give the height to the chart */
@@ -2464,10 +2461,9 @@ window.ginFx = (function () {
   <div class="bc__note" id="bcNote"></div>
   <div class="bc__area2"><div class="bc__plot" id="bcPlot"></div><div class="bc__say" id="bcSay" role="status" hidden></div>
     <section class="bc__ans" id="bcAns" aria-label="Gin-chan's answer" hidden><div class="bc__anshead"><b>Gin-chan</b><span id="bcAnsFor"></span>
-      <button type="button" class="bc__tool" id="bcLoud" aria-pressed="false" aria-label="Read aloud" title="Read aloud" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path class="w" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
       <button type="button" class="bc__tool" id="bcAgain" aria-label="Ask again" title="Ask again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/></svg></button>
       <button type="button" class="bc__tool" id="bcAnsClose" aria-label="Close the answer" title="Close the answer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
-      <div class="bc__anstext" id="bcAnsText" tabindex="0" aria-live="polite"><div class="bc__teach" id="bcTeach"><button type="button" class="bc__gin" id="bcGin" aria-label="Pat Gin-chan" title="Pat Gin-chan"><img alt=""></button><div class="bc__bub" id="bcBub"></div></div><div id="bcRest"></div><div class="bc__acts" id="bcNext" hidden></div><div class="bc__voice" id="bcVoice" hidden><label>Voice <select id="bcWho"><option value="george">George, British professor</option><option value="fable">Fable, British storyteller</option><option value="emma">Emma, British</option><option value="michael">Michael, American</option><option value="puck">Puck, American, lively</option><option value="heart">Heart, American</option></select></label><label>Speed <select id="bcFast"><option value="0.85">Slow</option><option value="1">Normal</option><option value="1.15">Brisk</option><option value="1.3">Fast</option></select></label></div></div></section></div>
+      <div class="bc__anstext" id="bcAnsText" tabindex="0" aria-live="polite"><div class="bc__teach" id="bcTeach"><button type="button" class="bc__gin" id="bcGin" aria-label="Pat Gin-chan" title="Pat Gin-chan"><img alt=""></button><div class="bc__bub" id="bcBub"></div></div><div class="bc__acts bc__do" id="bcDo" hidden><button type="button" class="bc__btn" id="bcLoud" hidden>Read it</button><span id="bcNext" style="display: contents"></span></div><div id="bcRest"></div><div class="bc__voice" id="bcVoice" hidden><label>Voice <select id="bcWho"><option value="george">George, British professor</option><option value="fable">Fable, British storyteller</option><option value="emma">Emma, British</option><option value="michael">Michael, American</option><option value="puck">Puck, American, lively</option><option value="heart">Heart, American</option></select></label><label>Speed <select id="bcFast"><option value="0.85">Slow</option><option value="1">Normal</option><option value="1.15">Brisk</option><option value="1.3">Fast</option></select></label></div></div></section></div>
   <div class="bc__foot"><button type="button" class="bc__key" data-step="-1" aria-label="One point back">‹</button><button type="button" class="bc__key" data-step="1" aria-label="One point forward">›</button><span id="bcHint"></span>
     <button type="button" class="bc__key" data-zoom="1.6" aria-label="Zoom out">−</button><button type="button" class="bc__key" data-zoom="0.625" aria-label="Zoom in">+</button></div>
 </div></div>
@@ -2753,8 +2749,9 @@ window.ginFx = (function () {
     var box2 = $('bcAnsText'), e = box2.querySelector('[data-n="' + said + '"]'), bub = $('bcBub'), teach = $('bcTeach'); if (!e) return;
     if (!bub.contains(e)) { var p = document.createElement('p'); Array.prototype.forEach.call(e.childNodes, function (c) { p.appendChild(c.cloneNode(true)); }); bub.textContent = ''; bub.appendChild(p); e.classList.add('is-said'); }
     teach.style.minHeight = Math.max(parseFloat(teach.style.minHeight) || 0, teach.offsetHeight) + 'px';      // so the text under him doesn't jump from line to line
+    $('bcDo').style.top = getComputedStyle(teach).position === 'sticky' ? teach.offsetHeight - 3 + 'px' : '';      // Stop stays in reach
     if (e.classList.contains('is-said') && getComputedStyle(teach).position === 'sticky' && Date.now() - scrolled > 5000) {
-      var r = e.getBoundingClientRect(), t = teach.getBoundingClientRect().bottom + 8, low = box2.getBoundingClientRect().bottom - 40;
+      var r = e.getBoundingClientRect(), t = $('bcDo').getBoundingClientRect().bottom + 8, low = box2.getBoundingClientRect().bottom - 40;
       if (r.top < t || r.bottom > low) box2.scrollBy({ top: r.top - t - 24, behavior: 'smooth' });
     }
   }
@@ -2767,18 +2764,17 @@ window.ginFx = (function () {
     }); }
     var p = sounds[key] = get(); p.catch(function () { delete sounds[key]; }); return p;
   }
-  // he reads every answer (user, 2026-12-31: unmuted by default); the speaker is the switch, remembered, and shows on or off, not whether he is speaking just now
-  var failed = false; function muted() { return kept('ginMute') === 'on'; }
-  function loud(on, busy) { var e = $('bcLoud'), t = muted() ? 'Unmute Gin-chan' : 'Mute Gin-chan'; e.setAttribute('aria-pressed', !muted()); e.classList.toggle('is-busy', !!busy); e.setAttribute('aria-label', t); e.title = t; $('bcAns').classList.toggle('is-aloud', on); $('bcAnsText').setAttribute('aria-live', on ? 'off' : 'polite'); if (on) $('bcVoice').hidden = false; }
+  // he reads only when they tap Read it, and then always with sound (user, 2026-12-31)
+  function loud(on, busy) { var e = $('bcLoud'); e.textContent = on ? 'Stop' : 'Read it'; e.setAttribute('aria-pressed', on); e.classList.toggle('is-busy', !!busy); $('bcAns').classList.toggle('is-aloud', on); $('bcAnsText').setAttribute('aria-live', on ? 'off' : 'polite'); if (on) $('bcVoice').hidden = false; }
   function quiet() {      // stops at once; the place is kept
     var was = reading; reading = 0; if (playing) { playing.onended = null; try { playing.stop(); } catch (e) {} playing = null; }
     if (awake) { awake.release().catch(function () {}); awake = null; }
     if (was) { loud(false); said = -1; $('bcTeach').style.minHeight = ''; if (gin) gin.hear = null; write(whole); }
   }
   function readAloud() {
-    quiet(); failed = false; if (!job || !ready()) return; var me = reading = Date.now() + Math.random(); loud(true, true); if (gin) gin.hear = hear;
+    quiet(); if (!job || !ready()) return; var me = reading = Date.now() + Math.random(); loud(true, true); if (gin) gin.hear = hear;
     if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (w) { if (me === reading) awake = w; else w.release(); }).catch(function () {});      // a phone that goes dark would cut him off
-    function end(fault) { if (me !== reading) return; quiet(); if (fault) { failed = true; say("My voice didn't answer. Tap the speaker to try again."); setTimeout(function () { say(''); }, 5000); } else job.at = 0; if (now !== 'sorry') mood('idle'); }
+    function end(fault) { if (me !== reading) return; quiet(); if (fault) { say("My voice didn't answer. Tap Read it to try again."); setTimeout(function () { say(''); }, 5000); } else job.at = 0; if (now !== 'sorry') mood('idle'); }
     (function next() {
       var n = job.at; loud(true, true);
       fetchPiece(n).then(function (p) {
@@ -2788,35 +2784,23 @@ window.ginFx = (function () {
       }).catch(function () { end(true); });
     })();
   }
-  $('bcLoud').onclick = function () {
-    if (muted() || failed) { kept('ginMute', 'off'); loud(false); return readAloud(); }
-    kept('ginMute', 'on'); quiet(); loud(false); if (now === 'talk' && $('bcAnsText').getAttribute('aria-busy') !== 'true') mood('idle');
-  };
+  $('bcLoud').onclick = function () { if (!reading) { kept('ginAloud', 'on'); return readAloud(); } quiet(); if (now === 'talk' && $('bcAnsText').getAttribute('aria-busy') !== 'true') mood('idle'); };
   function call(path, body) {
     var stop = new AbortController(), t = setTimeout(function () { stop.abort(); }, 45000);      // long, because the phone may first ask whether this site may reach the PC
     return fetch(pc + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: stop.signal } : { signal: stop.signal })
       .then(function (r) { return r.json(); }).then(function (d) { clearTimeout(t); return d; }, function (e) { clearTimeout(t); throw e; });
   }
   function closeAnswer() { asked++; quiet(); job = null; $('bcAns').hidden = true; $('bcAsk').setAttribute('aria-pressed', 'false'); mood('idle'); }
-  // the two questions, and how long the answer should be (remembered)
+  // His head gives the detailed report at once (user, 2026-12-31: no menu first). The recap and the bought price are buttons under him
   var about = 'chart', short = false;
-  function pick(list, el) { list.forEach(function (x) { if (!x) return; var e = document.createElement('button'); e.type = 'button'; e.className = x[2] || 'bc__btn'; e.textContent = x[0]; e.onclick = x[1]; el.appendChild(e); }); }
-  function choose() {
-    asked++; quiet(); job = null; $('bcAnsFor').textContent = ''; $('bcLoud').hidden = $('bcVoice').hidden = $('bcNext').hidden = $('bcAgain').hidden = true; say(''); $('bcAns').hidden = false; $('bcAns').classList.add('is-pick'); $('bcAsk').setAttribute('aria-pressed', 'true');
-    $('bcAnsText').setAttribute('aria-busy', 'false'); $('bcAnsText').scrollTop = 0; write('What would you like to know?'); mood('idle');
-    var el = document.createElement('div'), size = document.createElement('div'), own = owned(), T = tab(); el.className = 'bc__pick'; size.className = 'bc__set'; size.setAttribute('role', 'group'); size.setAttribute('aria-label', 'How long'); el.appendChild(size); $('bcRest').appendChild(el);
-    set(size, [['on', 'Quick recap'], ['off', 'Detailed']], kept('ginShort') === 'on' ? 'on' : 'off', function (k) { kept('ginShort', k); Array.prototype.forEach.call(size.children, function (e, i) { e.setAttribute('aria-pressed', (k === 'on') === !i); }); });
-    pick([['What do you see in this chart?', function () { ask(false, 'chart', kept('ginShort') === 'on'); }, 'bc__q'], own && [T.paid.all ? 'How are my bought prices doing?' : 'How is my bought price doing?', function () { ask(false, 'paid', kept('ginShort') === 'on'); }, 'bc__q']], el);
-    function under(e, s, gain) { var m = document.createElement('small'); m.textContent = s; if (gain !== undefined) { var g = document.createElement('b'); g.className = gain < 0 ? 'bc__down' : 'bc__up'; g.textContent = (gain < 0 ? '−' : '+') + yen(Math.abs(gain)); m.appendChild(g); m.appendChild(document.createTextNode(' after the fee')); } e.appendChild(m); }
-    var qs = el.querySelectorAll('.bc__q'); under(qs[0], 'The trend, key prices and what to watch'); if (own) { if (own.none) { qs[1].disabled = true; under(qs[1], T.paid.all ? 'No bought prices are saved here' : 'No bought price is saved for this one'); } else under(qs[1], own.text + ' · ', own.gain); }
-  }
+  function pick(list, el) { list.forEach(function (x) { if (!x) return; var e = document.createElement('button'); e.type = 'button'; e.className = 'bc__btn'; e.textContent = x[0]; e.onclick = function () { x[1](); $('bcAnsText').focus({ preventScroll: true }); }; el.appendChild(e); }); }
   function connect(el) {      // saves the PC's address right where it is needed: each browser and home-screen app keeps its own
     var f = document.createElement('form'), i = document.createElement('input'), b = document.createElement('button'), m = document.createElement('p'); f.className = 'bc__join'; f.noValidate = true;
     i.type = 'url'; i.placeholder = 'https://….ts.net'; i.autocomplete = 'off'; i.setAttribute('autocapitalize', 'off'); i.spellcheck = false; i.setAttribute('aria-label', "Your card scanner's address"); b.className = 'bc__btn'; b.textContent = 'Connect'; m.setAttribute('role', 'status');
     f.onsubmit = function (e) {
       e.preventDefault(); var g = /(?:^|\/\/|\s)([a-z0-9-]+\.[a-z0-9-]+\.ts\.net)(?![a-z0-9.-])/i.exec(i.value.trim()), me = asked; if (!g) { m.textContent = "That isn't the scanner's address. It ends in .ts.net or .ts.net/connect."; return; }
       var to = 'https://' + g[1].toLowerCase(); b.disabled = true; m.textContent = 'Connecting… If the phone asks about devices on your network, choose Allow.';
-      fetch(to + '/api/ask?id=hello', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; pc = to; if (kept('askPc', to) !== to) say("Connected for now, but this browser doesn't keep it."); else if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {}); if (me === asked) choose(); })
+      fetch(to + '/api/ask?id=hello', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; pc = to; if (kept('askPc', to) !== to) say("Connected for now, but this browser doesn't keep it."); else if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {}); if (me === asked) ask(false, 'chart', false); })
         .catch(function () { b.disabled = false; m.textContent = "Your PC didn't answer. Check the address, that your PC is on and that Tailscale is on in this phone."; });
     };
     f.appendChild(i); f.appendChild(b); f.appendChild(m); el.appendChild(f);
@@ -2827,7 +2811,7 @@ window.ginFx = (function () {
     while ((q.length > 14000 || encodeURIComponent(q).length > 25000) && most > 20) q = question(most = Math.round(most * .7), about, short);      // the most a claude:// link can carry
     var i0 = view.some ? view.i0 : at, i1 = view.some ? view.i1 : at, y = stamp(P[i0][0]).slice(0, 4) !== stamp(last).slice(0, 4);      // the year only where it helps
     $('bcAnsFor').textContent = (about === 'paid' ? 'Bought price · ' : '') + (T.label ? T.label + ' · ' : '') + (range || 'Zoomed in') + ' · ' + name(P[i0][0], y) + ' to ' + name(P[i1][0], y);
-    $('bcAns').classList.remove('is-pick'); quiet(); job = null; sounds = {}; $('bcLoud').hidden = $('bcVoice').hidden = $('bcNext').hidden = true; $('bcAgain').hidden = false; $('bcNext').textContent = ''; failed = false; var aloud = !muted() && !!pc && ready();
+    quiet(); job = null; sounds = {}; $('bcLoud').hidden = $('bcVoice').hidden = $('bcDo').hidden = true; $('bcNext').textContent = ''; var aloud = kept('ginAloud') === 'on';      // used before: his voice is made ready while the answer comes
     say(''); $('bcAns').hidden = false; $('bcAsk').setAttribute('aria-pressed', 'true'); el.scrollTop = 0;
     if (el.contains(document.activeElement)) el.focus({ preventScroll: true });      // the button just pressed goes away: keep Esc working
     function wait(s) { write(s); mood('look'); $('bcBub').firstChild.className = 'bc__wait'; el.setAttribute('aria-busy', 'true'); }
@@ -2837,26 +2821,27 @@ window.ginFx = (function () {
     }
     if (!pc) return stop("I'm not connected to this phone yet.\n## Connect this phone once\nI answer through your PC. Paste your card scanner's address here once. It is saved in this app only, so another browser on this phone needs it too.", false, true);
     function lost() {
+      $('bcDo').hidden = true;
       stop(touch ? "Your PC didn't answer. It has to be on, and **Tailscale** has to be on in this phone. If the phone asked whether this site may connect to devices on your network, that has to be allowed." : "The scanner program on this PC didn't answer. It starts by itself when you sign in to Windows.", true);
     }
     wait(about === 'paid' ? 'Let me compare it with what you paid…' : 'Let me look at this chart…');
+    var own = owned(); $('bcDo').hidden = false;
+    pick([[short ? 'Detailed report' : 'Quick recap', function () { ask(false, about, !short); }], about === 'paid' ? ['The chart', function () { ask(false, 'chart', short); }] : own && own.text && [T.paid.all ? 'My bought prices' : 'My bought price', function () { ask(false, 'paid', short); }]], $('bcNext'));
     call('/api/ask', { question: q, again: !!again, aloud: aloud, short: short }).then(function (d) {
-      if (me !== asked) return; if (!d.id) return stop(d.error || "Your PC couldn't ask Claude.", true);
-      job = { id: d.id, at: 0 }; $('bcLoud').hidden = !d.voice; loud(false); var tell = d.voice;
+      if (me !== asked) return; if (!d.id) $('bcDo').hidden = true; if (!d.id) return stop(d.error || "Your PC couldn't ask Claude.", true);
+      job = { id: d.id, at: 0 }; $('bcLoud').hidden = !d.voice; loud(false);
       (function more() {
         call('/api/ask?id=' + d.id + '&have=' + have).then(function (r) {
           if (me !== asked) return; missed = 0;
-          if (r.error) { quiet(); $('bcLoud').hidden = true; return stop(r.error, true); }
-          if (r.text) { have = r.text.length; write(r.text); if (tell) { tell = false; if (!muted() && !reading) readAloud(); } if (now !== 'talk') mood('talk'); }
+          if (r.error) { quiet(); $('bcDo').hidden = true; return stop(r.error, true); }
+          if (r.text) { have = r.text.length; write(r.text); if (now !== 'talk') mood('talk'); }
           if (r.done) {
-            var own = owned(), other = about === 'paid' ? 'chart' : 'paid', s = short; $('bcNext').hidden = false;
-            pick([[s ? 'Detailed version' : 'Quick recap', function () { ask(false, about, !s); }], (other === 'chart' || own && own.text) && [other === 'chart' ? 'What do you see in this chart?' : 'And my bought price?', function () { ask(false, other, s); }]], $('bcNext'));
             el.setAttribute('aria-busy', 'false'); calm = setTimeout(function () { if (!reading) mood('idle'); }, Math.max(300, 2600 - (Date.now() - spoke))); } else more();
         }, function () { if (me === asked) { if (++missed < 5) setTimeout(more, 1500); else lost(); } });      // a phone that slept picks the answer up again
       })();
     }, function () { if (me === asked) lost(); });
   }
-  $('bcAsk').onclick = function () { if (!$('bcAns').hidden) closeAnswer(); else if (pc) choose(); else ask(); };
+  $('bcAsk').onclick = function () { if (!$('bcAns').hidden) closeAnswer(); else ask(false, 'chart', false); };
   $('bcAgain').onclick = function () { ask(true); }; $('bcAnsClose').onclick = function () { closeAnswer(); $('bcAsk').focus({ preventScroll: true }); };
   function handOff(q) {
     var share = touch && navigator.share, ok = copied(q);
@@ -3217,7 +3202,7 @@ async function refreshDashboards() {
 }
 </script>
     </div>
-    <div class="updated">Last checked: <span class="updated__time">6:57 PM</span> on 2026-12-31</div>
+    <div class="updated">Last checked: <span class="updated__time">7:01 PM</span> on 2026-12-31</div>
   </div>
 </header>
 <script>if (window.phoneBar) phoneBar();</script>
@@ -3234,7 +3219,7 @@ async function refreshDashboards() {
           <span class="portfolio__value">¥106,788</span>
           <span class="portfolio__badge profit--down">▼ -¥952 (-0.9%)</span>
         </div>
-        <p class="portfolio__sub">Since Dec 30, 6:57 PM: ¥107,740 → ¥106,788</p>
+        <p class="portfolio__sub">Since Dec 30, 7:01 PM: ¥107,740 → ¥106,788</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥107,870</span><span>¥107,098</span><span>¥106,326</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -3250,18 +3235,18 @@ async function refreshDashboards() {
       </defs>
       <line x1="0" y1="163.0" x2="1052" y2="163.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" /><line x1="0" y1="95.0" x2="1052" y2="95.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" /><line x1="0" y1="27.0" x2="1052" y2="27.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" />
       <line x1="0" y1="38.5" x2="1052" y2="38.5" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="5 5" opacity="0.6" />
-      <path d="M 0.0,38.5 C 14.3,38.5 28.6,38.5 42.9,38.5 C 72.0,38.5 101.2,42.0 130.3,42.0 C 145.0,42.0 159.6,40.8 174.3,39.3 C 188.9,37.9 203.5,27.0 218.1,27.0 C 232.7,27.0 247.4,37.6 262.1,37.6 C 276.6,37.6 291.1,37.6 305.7,37.6 C 320.3,37.6 334.8,90.4 349.4,90.4 C 364.1,90.4 378.7,90.4 393.3,90.4 C 407.9,90.4 422.5,90.4 437.1,90.4 C 451.7,90.4 466.3,90.4 481.0,90.4 C 495.6,90.4 510.2,103.6 524.8,103.6 C 539.4,103.6 554.0,94.9 568.6,94.9 C 583.2,94.9 597.8,139.0 612.5,139.0 C 627.1,139.0 641.7,108.3 656.2,108.3 C 685.5,108.3 714.8,110.2 744.0,111.8 C 758.6,112.7 773.3,115.9 787.9,116.1 C 802.5,116.2 817.0,116.1 831.6,116.2 C 846.2,116.3 860.9,163.0 875.5,163.0 C 904.7,163.0 934.0,128.1 963.2,125.9 C 992.8,123.7 1022.4,123.5 1052.0,122.3 L 1052.0,163.0 L 0.0,163.0 Z" fill="url(#portfolioFillDown_1D)" stroke="none" />
-      <path d="M 0.0,38.5 C 14.3,38.5 28.6,38.5 42.9,38.5 C 72.0,38.5 101.2,42.0 130.3,42.0 C 145.0,42.0 159.6,40.8 174.3,39.3 C 188.9,37.9 203.5,27.0 218.1,27.0 C 232.7,27.0 247.4,37.6 262.1,37.6 C 276.6,37.6 291.1,37.6 305.7,37.6 C 320.3,37.6 334.8,90.4 349.4,90.4 C 364.1,90.4 378.7,90.4 393.3,90.4 C 407.9,90.4 422.5,90.4 437.1,90.4 C 451.7,90.4 466.3,90.4 481.0,90.4 C 495.6,90.4 510.2,103.6 524.8,103.6 C 539.4,103.6 554.0,94.9 568.6,94.9 C 583.2,94.9 597.8,139.0 612.5,139.0 C 627.1,139.0 641.7,108.3 656.2,108.3 C 685.5,108.3 714.8,110.2 744.0,111.8 C 758.6,112.7 773.3,115.9 787.9,116.1 C 802.5,116.2 817.0,116.1 831.6,116.2 C 846.2,116.3 860.9,163.0 875.5,163.0 C 904.7,163.0 934.0,128.1 963.2,125.9 C 992.8,123.7 1022.4,123.5 1052.0,122.3" fill="none" stroke="var(--t-down,#f87171)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M 0.0,38.5 C 13.4,38.5 26.8,38.5 40.1,38.5 C 69.4,38.5 98.6,42.0 127.8,42.0 C 142.5,42.0 157.2,40.8 171.9,39.3 C 186.5,37.9 201.2,27.0 215.8,27.0 C 230.5,27.0 245.2,37.6 259.9,37.6 C 274.5,37.6 289.1,37.6 303.6,37.6 C 318.3,37.6 332.9,90.4 347.5,90.4 C 362.2,90.4 376.8,90.4 391.5,90.4 C 406.1,90.4 420.8,90.4 435.5,90.4 C 450.1,90.4 464.8,90.4 479.4,90.4 C 494.1,90.4 508.7,103.6 523.4,103.6 C 538.0,103.6 552.7,94.9 567.3,94.9 C 582.0,94.9 596.6,139.0 611.3,139.0 C 625.9,139.0 640.5,108.3 655.2,108.3 C 684.5,108.3 713.8,110.2 743.2,111.8 C 757.8,112.7 772.5,115.9 787.2,116.1 C 801.8,116.2 816.4,116.1 831.0,116.2 C 845.7,116.3 860.3,163.0 875.0,163.0 C 904.3,163.0 933.7,128.1 963.0,125.9 C 992.7,123.7 1022.3,123.5 1052.0,122.3 L 1052.0,163.0 L 0.0,163.0 Z" fill="url(#portfolioFillDown_1D)" stroke="none" />
+      <path d="M 0.0,38.5 C 13.4,38.5 26.8,38.5 40.1,38.5 C 69.4,38.5 98.6,42.0 127.8,42.0 C 142.5,42.0 157.2,40.8 171.9,39.3 C 186.5,37.9 201.2,27.0 215.8,27.0 C 230.5,27.0 245.2,37.6 259.9,37.6 C 274.5,37.6 289.1,37.6 303.6,37.6 C 318.3,37.6 332.9,90.4 347.5,90.4 C 362.2,90.4 376.8,90.4 391.5,90.4 C 406.1,90.4 420.8,90.4 435.5,90.4 C 450.1,90.4 464.8,90.4 479.4,90.4 C 494.1,90.4 508.7,103.6 523.4,103.6 C 538.0,103.6 552.7,94.9 567.3,94.9 C 582.0,94.9 596.6,139.0 611.3,139.0 C 625.9,139.0 640.5,108.3 655.2,108.3 C 684.5,108.3 713.8,110.2 743.2,111.8 C 757.8,112.7 772.5,115.9 787.2,116.1 C 801.8,116.2 816.4,116.1 831.0,116.2 C 845.7,116.3 860.3,163.0 875.0,163.0 C 904.3,163.0 933.7,128.1 963.0,125.9 C 992.7,123.7 1022.3,123.5 1052.0,122.3" fill="none" stroke="var(--t-down,#f87171)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
     </svg><span class="portfolio__chart-dot portfolio__chart-dot--down" style="left:100.00%; top:64.37%;"></span></div>
       </div>
-      <div class="portfolio__chart-xlabels"><span>6 PM</span><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span></div></div>
+      <div class="portfolio__chart-xlabels"><span>7 PM</span><span>1 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span></div></div>
       </div>
       <div class="portfolio__panel" data-range-panel="1W" style="display:none;">
         <div class="portfolio__totals">
           <span class="portfolio__value">¥106,788</span>
           <span class="portfolio__badge profit--up">▲ +¥9,988 (+10.3%)</span>
         </div>
-        <p class="portfolio__sub">Since Dec 24, 6:57 PM: ¥96,800 → ¥106,788</p>
+        <p class="portfolio__sub">Since Dec 24, 7:01 PM: ¥96,800 → ¥106,788</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥108,877</span><span>¥101,728</span><span>¥94,578</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -3277,8 +3262,8 @@ async function refreshDashboards() {
       </defs>
       <line x1="0" y1="163.0" x2="1052" y2="163.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" /><line x1="0" y1="95.0" x2="1052" y2="95.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" /><line x1="0" y1="27.0" x2="1052" y2="27.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" />
       <line x1="0" y1="141.9" x2="1052" y2="141.9" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="5 5" opacity="0.6" />
-      <path d="M 0.0,141.9 C 4.1,142.2 8.1,142.3 12.2,142.8 C 20.6,144.0 29.0,155.4 37.4,155.4 C 45.8,155.4 54.1,137.7 62.5,137.7 C 70.8,137.7 79.2,140.0 87.5,140.0 C 95.9,140.0 104.2,128.6 112.6,128.6 C 121.0,128.6 129.3,135.7 137.7,135.7 C 146.0,135.7 154.4,131.6 162.7,129.4 C 171.0,127.2 179.4,122.6 187.7,122.6 C 196.1,122.6 204.5,127.0 212.9,127.0 C 221.2,127.0 229.6,127.0 237.9,127.0 C 246.3,127.0 254.6,163.0 263.0,163.0 C 271.3,163.0 279.7,27.0 288.0,27.0 C 296.4,27.0 304.7,34.5 313.1,34.5 C 321.4,34.5 329.8,30.5 338.1,30.5 C 346.5,30.5 354.8,30.7 363.2,31.1 C 371.5,31.4 379.9,35.6 388.2,36.2 C 396.6,36.8 404.9,36.7 413.3,37.3 C 421.6,38.0 430.0,48.2 438.3,48.2 C 446.7,48.2 455.0,34.6 463.4,34.6 C 471.7,34.6 480.1,48.8 488.5,48.8 C 496.8,48.8 505.1,46.3 513.4,46.3 C 521.8,46.3 530.1,50.7 538.5,51.0 C 546.8,51.3 555.2,51.5 563.6,51.5 C 571.9,51.5 580.3,50.8 588.6,50.1 C 596.9,49.4 605.3,47.8 613.6,46.3 C 622.0,44.8 630.4,41.5 638.7,40.6 C 647.0,39.6 655.4,38.7 663.7,38.7 C 672.1,38.7 680.4,43.3 688.8,43.4 C 697.1,43.6 705.5,43.5 713.8,43.6 C 722.2,43.7 730.5,53.3 738.9,53.3 C 747.2,53.3 755.6,43.5 763.9,43.5 C 772.3,43.5 780.7,49.1 789.0,49.1 C 797.4,49.1 805.7,39.6 814.1,39.6 C 822.4,39.6 830.8,39.6 839.1,39.6 C 847.5,39.6 855.9,30.1 864.2,30.1 C 872.6,30.1 880.9,49.1 889.3,49.1 C 895.5,49.1 901.6,37.9 907.8,37.8 C 918.3,37.8 928.7,37.7 939.2,37.7 C 947.5,37.7 955.8,41.6 964.2,43.4 C 972.5,45.2 980.9,48.7 989.2,48.7 C 997.6,48.7 1005.9,46.2 1014.3,46.2 C 1022.6,46.2 1031.0,47.3 1039.3,47.3 C 1043.5,47.3 1047.8,47.0 1052.0,46.9 L 1052.0,163.0 L 0.0,163.0 Z" fill="url(#portfolioFillUp_1W)" stroke="none" />
-      <path d="M 0.0,141.9 C 4.1,142.2 8.1,142.3 12.2,142.8 C 20.6,144.0 29.0,155.4 37.4,155.4 C 45.8,155.4 54.1,137.7 62.5,137.7 C 70.8,137.7 79.2,140.0 87.5,140.0 C 95.9,140.0 104.2,128.6 112.6,128.6 C 121.0,128.6 129.3,135.7 137.7,135.7 C 146.0,135.7 154.4,131.6 162.7,129.4 C 171.0,127.2 179.4,122.6 187.7,122.6 C 196.1,122.6 204.5,127.0 212.9,127.0 C 221.2,127.0 229.6,127.0 237.9,127.0 C 246.3,127.0 254.6,163.0 263.0,163.0 C 271.3,163.0 279.7,27.0 288.0,27.0 C 296.4,27.0 304.7,34.5 313.1,34.5 C 321.4,34.5 329.8,30.5 338.1,30.5 C 346.5,30.5 354.8,30.7 363.2,31.1 C 371.5,31.4 379.9,35.6 388.2,36.2 C 396.6,36.8 404.9,36.7 413.3,37.3 C 421.6,38.0 430.0,48.2 438.3,48.2 C 446.7,48.2 455.0,34.6 463.4,34.6 C 471.7,34.6 480.1,48.8 488.5,48.8 C 496.8,48.8 505.1,46.3 513.4,46.3 C 521.8,46.3 530.1,50.7 538.5,51.0 C 546.8,51.3 555.2,51.5 563.6,51.5 C 571.9,51.5 580.3,50.8 588.6,50.1 C 596.9,49.4 605.3,47.8 613.6,46.3 C 622.0,44.8 630.4,41.5 638.7,40.6 C 647.0,39.6 655.4,38.7 663.7,38.7 C 672.1,38.7 680.4,43.3 688.8,43.4 C 697.1,43.6 705.5,43.5 713.8,43.6 C 722.2,43.7 730.5,53.3 738.9,53.3 C 747.2,53.3 755.6,43.5 763.9,43.5 C 772.3,43.5 780.7,49.1 789.0,49.1 C 797.4,49.1 805.7,39.6 814.1,39.6 C 822.4,39.6 830.8,39.6 839.1,39.6 C 847.5,39.6 855.9,30.1 864.2,30.1 C 872.6,30.1 880.9,49.1 889.3,49.1 C 895.5,49.1 901.6,37.9 907.8,37.8 C 918.3,37.8 928.7,37.7 939.2,37.7 C 947.5,37.7 955.8,41.6 964.2,43.4 C 972.5,45.2 980.9,48.7 989.2,48.7 C 997.6,48.7 1005.9,46.2 1014.3,46.2 C 1022.6,46.2 1031.0,47.3 1039.3,47.3 C 1043.5,47.3 1047.8,47.0 1052.0,46.9" fill="none" stroke="var(--t-up,#34d399)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M 0.0,141.9 C 3.9,142.2 7.9,142.3 11.8,142.8 C 20.2,144.0 28.6,155.4 37.0,155.4 C 45.4,155.4 53.7,137.7 62.1,137.7 C 70.4,137.7 78.8,140.0 87.2,140.0 C 95.5,140.0 103.9,128.6 112.2,128.6 C 120.6,128.6 129.0,135.7 137.3,135.7 C 145.7,135.7 154.0,131.6 162.3,129.4 C 170.7,127.2 179.0,122.6 187.4,122.6 C 195.8,122.6 204.2,127.0 212.5,127.0 C 220.9,127.0 229.2,127.0 237.6,127.0 C 245.9,127.0 254.3,163.0 262.6,163.0 C 271.0,163.0 279.4,27.0 287.7,27.0 C 296.1,27.0 304.4,34.5 312.8,34.5 C 321.1,34.5 329.5,30.5 337.8,30.5 C 346.2,30.5 354.5,30.7 362.9,31.1 C 371.2,31.4 379.6,35.6 388.0,36.2 C 396.3,36.8 404.7,36.7 413.0,37.3 C 421.4,38.0 429.7,48.2 438.1,48.2 C 446.4,48.2 454.8,34.6 463.1,34.6 C 471.5,34.6 479.9,48.8 488.3,48.8 C 496.6,48.8 504.9,46.3 513.2,46.3 C 521.6,46.3 529.9,50.7 538.3,51.0 C 546.6,51.3 555.0,51.5 563.4,51.5 C 571.7,51.5 580.1,50.8 588.4,50.1 C 596.8,49.4 605.1,47.8 613.5,46.3 C 621.8,44.8 630.2,41.5 638.5,40.6 C 646.9,39.6 655.2,38.7 663.6,38.7 C 671.9,38.7 680.3,43.3 688.6,43.4 C 697.0,43.6 705.3,43.5 713.7,43.6 C 722.1,43.7 730.4,53.3 738.8,53.3 C 747.1,53.3 755.5,43.5 763.8,43.5 C 772.2,43.5 780.6,49.1 788.9,49.1 C 797.3,49.1 805.6,39.6 814.0,39.6 C 822.4,39.6 830.7,39.6 839.1,39.6 C 847.4,39.6 855.8,30.1 864.2,30.1 C 872.5,30.1 880.9,49.1 889.2,49.1 C 895.4,49.1 901.6,37.9 907.8,37.8 C 918.2,37.8 928.7,37.7 939.1,37.7 C 947.4,37.7 955.8,41.6 964.1,43.4 C 972.5,45.2 980.8,48.7 989.2,48.7 C 997.5,48.7 1005.9,46.2 1014.3,46.2 C 1022.6,46.2 1031.0,47.3 1039.3,47.3 C 1043.5,47.3 1047.8,47.0 1052.0,46.9 L 1052.0,163.0 L 0.0,163.0 Z" fill="url(#portfolioFillUp_1W)" stroke="none" />
+      <path d="M 0.0,141.9 C 3.9,142.2 7.9,142.3 11.8,142.8 C 20.2,144.0 28.6,155.4 37.0,155.4 C 45.4,155.4 53.7,137.7 62.1,137.7 C 70.4,137.7 78.8,140.0 87.2,140.0 C 95.5,140.0 103.9,128.6 112.2,128.6 C 120.6,128.6 129.0,135.7 137.3,135.7 C 145.7,135.7 154.0,131.6 162.3,129.4 C 170.7,127.2 179.0,122.6 187.4,122.6 C 195.8,122.6 204.2,127.0 212.5,127.0 C 220.9,127.0 229.2,127.0 237.6,127.0 C 245.9,127.0 254.3,163.0 262.6,163.0 C 271.0,163.0 279.4,27.0 287.7,27.0 C 296.1,27.0 304.4,34.5 312.8,34.5 C 321.1,34.5 329.5,30.5 337.8,30.5 C 346.2,30.5 354.5,30.7 362.9,31.1 C 371.2,31.4 379.6,35.6 388.0,36.2 C 396.3,36.8 404.7,36.7 413.0,37.3 C 421.4,38.0 429.7,48.2 438.1,48.2 C 446.4,48.2 454.8,34.6 463.1,34.6 C 471.5,34.6 479.9,48.8 488.3,48.8 C 496.6,48.8 504.9,46.3 513.2,46.3 C 521.6,46.3 529.9,50.7 538.3,51.0 C 546.6,51.3 555.0,51.5 563.4,51.5 C 571.7,51.5 580.1,50.8 588.4,50.1 C 596.8,49.4 605.1,47.8 613.5,46.3 C 621.8,44.8 630.2,41.5 638.5,40.6 C 646.9,39.6 655.2,38.7 663.6,38.7 C 671.9,38.7 680.3,43.3 688.6,43.4 C 697.0,43.6 705.3,43.5 713.7,43.6 C 722.1,43.7 730.4,53.3 738.8,53.3 C 747.1,53.3 755.5,43.5 763.8,43.5 C 772.2,43.5 780.6,49.1 788.9,49.1 C 797.3,49.1 805.6,39.6 814.0,39.6 C 822.4,39.6 830.7,39.6 839.1,39.6 C 847.4,39.6 855.8,30.1 864.2,30.1 C 872.5,30.1 880.9,49.1 889.2,49.1 C 895.4,49.1 901.6,37.9 907.8,37.8 C 918.2,37.8 928.7,37.7 939.1,37.7 C 947.4,37.7 955.8,41.6 964.1,43.4 C 972.5,45.2 980.8,48.7 989.2,48.7 C 997.5,48.7 1005.9,46.2 1014.3,46.2 C 1022.6,46.2 1031.0,47.3 1039.3,47.3 C 1043.5,47.3 1047.8,47.0 1052.0,46.9" fill="none" stroke="var(--t-up,#34d399)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
     </svg><span class="portfolio__chart-dot portfolio__chart-dot--up" style="left:100.00%; top:24.67%;"></span></div>
       </div>
       <div class="portfolio__chart-xlabels"><span>12/24</span><span>12/26</span><span>12/28</span><span>12/30</span><span>12/31</span></div></div>

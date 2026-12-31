@@ -1,6 +1,6 @@
 // The portfolio on the phone opens at once: the page saved last time is shown first, the newest one is fetched meanwhile
 // and the page is told when it is really different (phone_bar.html then shows it). Published as docs/sw.js.
-const STORE = 'portfolio-1', HOUR = 3600e3, BASE = new URL('./', self.location).pathname;
+const STORE = 'portfolio-2', HOUR = 3600e3, BASE = new URL('./', self.location).pathname;
 const OUTSIDE = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net'];
 
 function kind(url) {

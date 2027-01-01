@@ -223,10 +223,6 @@
   .w.is-hidden { display: none; }
   .us { font-weight: 700; text-decoration: none; color: var(--foil-teal); }
   .us--high { color: var(--up); } .us--medium { color: var(--buy); } .us--low { color: var(--down); }
-  .ebay-bar { margin: 0 0 14px; padding: 10px 14px; border: 1px solid rgba(var(--t-ink-rgb,255,255,255),.12); border-radius: 10px;
-    background: rgba(var(--t-ink-rgb,255,255,255),.04); font-size: 13px; }
-  .ebay-bar__links { margin-top: 6px; line-height: 1.8; }
-  .ebay-bar a { color: var(--foil-teal); }
 
   /* ---------- pop-ups ---------- */
   .chip--info { border-color: var(--foil-teal); color: var(--foil-teal); }
@@ -1967,7 +1963,7 @@ window.ginFx = (function () {
   if (!local) document.getElementById('scrapeNowBtn').style.display = 'none';
 })();
 const SCRAPE_TARGET = 'watch';
-const EXPECTED_EDITOR_VERSION = 37;
+const EXPECTED_EDITOR_VERSION = 38;
 function scrapeEditor() { try { return CONFIG_EDITOR_URL; } catch (e) { return 'http://127.0.0.1:8971'; } }
 let scrapeTimer = null;
 let scrapeSawOther = false;   // an outside scrape (e.g. scheduled) was running while this page was open
@@ -2126,7 +2122,7 @@ async function refreshDashboards() {
 }
 </script>
     </div>
-    <div class="updated">Last checked: <span class="updated__time">10:12 AM</span> on 2027-01-01</div>
+    <div class="updated">Last checked: <span class="updated__time">10:29 AM</span> on 2027-01-01</div>
     <a class="edit-link local-only" href="http://127.0.0.1:8971/watch" target="_blank" rel="noopener">✎ Edit watchlist cards &amp; settings</a>
   </div>
 </header>
@@ -2145,7 +2141,7 @@ async function refreshDashboards() {
 <script>
 (function () {
   var local = location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
-  var bar = document.getElementById('popBar'), url = 'http://127.0.0.1:8971/api/pop-auto', ran = false, timer = null;
+  var bar = document.getElementById('popBar'), T = {"url": "pop-auto", "name": "🔬 PSA pop: ", "busy": "🔬 Updating PSA pop in the background: ", "all": "All dashboards at once, in a minimised Chrome window", "days": 7, "script": "Faster script ready", "needs": false, "failed": "GemRate has no page that fits. Click the PSA pop on the card to open its PSA page or type the number:\n"}, url = 'http://127.0.0.1:8971/api/' + T.url, ran = false, timer = null;
   if (!local) return;
   function add(tag, text, title, act, cls) {
     var e = document.createElement(tag);
@@ -2165,32 +2161,89 @@ async function refreshDashboards() {
   function button(text, what, title, cls) { add('button', text, title, function () { ask(what); }, cls).type = 'button'; }
   function draw(d) {
     bar.textContent = '';
-    if (!d.ok) { bar.hidden = false; add('span', '🔬 PSA pop: ' + (d.error || 'something went wrong')); return; }
+    if (!d.ok) { bar.hidden = false; add('span', T.name + (d.error || 'something went wrong')); return; }
     var run = d.run, cards = function (n) { return n + ' card' + (n === 1 ? '' : 's'); };
-    bar.hidden = !run && !ran && !d.due && d.on && !d.failed.length;
+    bar.hidden = !run && !ran && !d.due && d.on && !d.failed.length && !d.note;
     if (bar.hidden) return;
     if (run) {
       ran = true;
       if (run.state === 'check') {
         add('span', '🔬 GemRate asks if you are human. Tick its box and the rest goes by itself.');
         button('👀 Show window', 'show', '', 'pop-main');
-      } else add('span', '🔬 Updating PSA pop in the background: ' + run.i + ' of ' + run.of, (run.name || '') + '\nIt runs in its own minimised Chrome window. You can keep using Chrome.');
+      } else add('span', T.busy + run.i + ' of ' + run.of, (run.name || '') + '\nIt runs in its own minimised Chrome window. You can keep using Chrome.');
       button('Stop', 'stop');
       return;
     }
     var text = ran && d.last ? cards(d.last.done) + ' updated' + (d.last.end === 'done' || d.last.end === 'stopped' ? '' : ' (' + d.last.end + ')') : d.due ? cards(d.due) + ' due' : 'up to date';
-    if (d.due && d.on && !ran) text += !d.chrome ? ', starts when Chrome is open' : d.wait > 60 ? ', next in ' + (d.wait > 5400 ? Math.round(d.wait / 3600) + ' h' : Math.ceil(d.wait / 60) + ' min') : ', starts in a minute';
-    add('span', '🔬 PSA pop: ' + text, d.names.join('\n'));
+    if (d.due && d.on && !ran) text += T.needs && d.old_script ? ', update the script first, then press Update now' : !d.chrome ? ', starts when Chrome is open' : d.wait > 60 ? ', next in ' + (d.wait > 172800 ? Math.round(d.wait / 86400) + ' days' : d.wait > 5400 ? Math.round(d.wait / 3600) + ' h' : Math.ceil(d.wait / 60) + ' min') : ', starts in a minute';
+    if (d.note && !(ran && d.last)) text += ' (last time it stopped: ' + d.note + ')';
+    add('span', T.name + text, d.names.join('\n'));
     if (ran) add('button', '🔄 Show new numbers', '', function () { location.reload(); }, 'pop-main');
-    if (d.due || d.failed.length) button('Update now', 'start', 'All dashboards at once, in a minimised Chrome window', ran ? '' : 'pop-main');
-    if (d.failed.length) add('span', cards(d.failed.length) + ' not found', 'GemRate has no page that fits. Click the PSA pop on the card to open its PSA page or type the number:\n' + d.failed.join('\n')).style.opacity = .7;
-    button(d.on ? 'Auto: on' : 'Auto: off', d.on ? 'off' : 'on', 'On: numbers older than 7 days are updated by themselves while Chrome is open');
-    if (d.old_script) { var a = add('a', 'Faster script ready', 'Opens the Tampermonkey page: press Update there, once'); a.href = 'http://127.0.0.1:8971/gemrate_to_tracker.user.js'; a.target = '_blank'; }
+    if (d.due || d.failed.length) button('Update now', 'start', T.all, ran ? '' : 'pop-main');
+    if (d.failed.length) add('span', cards(d.failed.length) + ' not found', T.failed + d.failed.join('\n')).style.opacity = .7;
+    button(d.on ? 'Auto: on' : 'Auto: off', d.on ? 'off' : 'on', 'On: numbers older than ' + T.days + ' days are updated by themselves while Chrome is open');
+    if (d.old_script) { var a = add('a', T.script, 'Opens the Tampermonkey page: press Update there, once'); a.href = 'http://127.0.0.1:8971/gemrate_to_tracker.user.js'; a.target = '_blank'; }
   }
   ask();
 })();
 </script>
-  <div class="ebay-bar"><b>🇺🇸 US demand check due for 6 cards</b> <span class="muted">(every 21 days, or when the search words changed). Open each link — the Tampermonkey script counts the eBay sales and updates the card; close the tab afterwards.</span><div class="ebay-bar__links"><a href="https://www.ebay.com/sch/i.html?_nkw=mew+%28205%2F165%2C205%29+%28Japanese%2CJapan%2CJPN%2CJP%2CJAP%29+PSA+10&amp;LH_Sold=1&amp;LH_Complete=1&amp;_sop=13&amp;_ipg=240" target="_blank" rel="noopener">Mew ex SAR</a> <span class="muted">(new search words)</span> · <a href="https://www.ebay.com/sch/i.html?_nkw=armored+mewtwo+%28365%2FSM-P%2C365%29+%28promo%2Cpromos%2CSM-P%29+%28Japanese%2CJapan%2CJPN%2CJP%2CJAP%2CSM-P%29+PSA+10&amp;LH_Sold=1&amp;LH_Complete=1&amp;_sop=13&amp;_ipg=240" target="_blank" rel="noopener">Armored Mewtwo</a> <span class="muted">(new search words)</span> · <a href="https://www.ebay.com/sch/i.html?_nkw=charizard+%28103%2F100%2C103%29+%28Japanese%2CJapan%2CJPN%2CJP%2CJAP%29+PSA+10&amp;LH_Sold=1&amp;LH_Complete=1&amp;_sop=13&amp;_ipg=240" target="_blank" rel="noopener">Charizard V SR</a> <span class="muted">(new search words)</span> · <a href="https://www.ebay.com/sch/i.html?_nkw=espeon+%28189%2FS-P%2C189%29+%28promo%2Cpromos%2CS-P%29+%28Japanese%2CJapan%2CJPN%2CJP%2CJAP%2CS-P%29+PSA+10&amp;LH_Sold=1&amp;LH_Complete=1&amp;_sop=13&amp;_ipg=240" target="_blank" rel="noopener">Espeon</a> <span class="muted">(new search words)</span> · <a href="https://www.ebay.com/sch/i.html?_nkw=pikachu+%28392%2FSM-P%2C392%29+%28promo%2Cpromos%2CSM-P%29+%28Japanese%2CJapan%2CJPN%2CJP%2CJAP%2CSM-P%29+PSA+10&amp;LH_Sold=1&amp;LH_Complete=1&amp;_sop=13&amp;_ipg=240" target="_blank" rel="noopener">Pikachu playing in the sea</a> <span class="muted">(new search words)</span> · <a href="https://www.ebay.com/sch/i.html?_nkw=umbreon+%28085%2F069%2C085%2C85%29+%28Japanese%2CJapan%2CJPN%2CJP%2CJAP%29+PSA+10&amp;LH_Sold=1&amp;LH_Complete=1&amp;_sop=13&amp;_ipg=240" target="_blank" rel="noopener">Umbreon V SR</a> <span class="muted">(new search words)</span></div></div>
+  
+<div id="usBar" hidden style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;max-width:1100px;margin:0 auto 10px;font-size:12px"></div>
+<style>
+  #usBar[hidden] { display: none !important; }
+  #usBar button, #usBar a { cursor: pointer; padding: 3px 10px; border-radius: 6px; border: 1px solid rgba(var(--t-ink-rgb,255,255,255),.28); background: transparent; color: inherit; font: inherit; font-weight: 600; text-decoration: none; }
+  #usBar button:hover, #usBar a:hover { background: rgba(var(--t-ink-rgb,255,255,255),.08); }
+  #usBar .pop-main { background: #e0a100; border-color: #e0a100; color: #1a1a1a; }
+</style>
+<script>
+(function () {
+  var local = location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  var bar = document.getElementById('usBar'), T = {"url": "us-demand", "name": "🇺🇸 US demand: ", "busy": "🇺🇸 Checking US demand on eBay in the background: ", "days": 21, "script": "Update the script", "needs": true, "all": "Your PSA 10 cards and the watchlist at once, in a minimised Chrome window, about a minute per card", "failed": "The eBay page showed no number. They are tried again in a few days, or open US demand on the card:\n"}, url = 'http://127.0.0.1:8971/api/' + T.url, ran = false, timer = null;
+  if (!local) return;
+  function add(tag, text, title, act, cls) {
+    var e = document.createElement(tag);
+    e.textContent = text;
+    if (title) e.title = title;
+    if (cls) e.className = cls;
+    if (act) e.onclick = act;
+    bar.appendChild(e);
+    return e;
+  }
+  function ask(what) {
+    fetch(url, what ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ do: what }) } : {})
+      .then(function (r) { return r.json(); }).then(draw).catch(function () { bar.hidden = true; });
+    clearTimeout(timer);
+    timer = setTimeout(ask, 15000);
+  }
+  function button(text, what, title, cls) { add('button', text, title, function () { ask(what); }, cls).type = 'button'; }
+  function draw(d) {
+    bar.textContent = '';
+    if (!d.ok) { bar.hidden = false; add('span', T.name + (d.error || 'something went wrong')); return; }
+    var run = d.run, cards = function (n) { return n + ' card' + (n === 1 ? '' : 's'); };
+    bar.hidden = !run && !ran && !d.due && d.on && !d.failed.length && !d.note;
+    if (bar.hidden) return;
+    if (run) {
+      ran = true;
+      if (run.state === 'check') {
+        add('span', '🔬 GemRate asks if you are human. Tick its box and the rest goes by itself.');
+        button('👀 Show window', 'show', '', 'pop-main');
+      } else add('span', T.busy + run.i + ' of ' + run.of, (run.name || '') + '\nIt runs in its own minimised Chrome window. You can keep using Chrome.');
+      button('Stop', 'stop');
+      return;
+    }
+    var text = ran && d.last ? cards(d.last.done) + ' updated' + (d.last.end === 'done' || d.last.end === 'stopped' ? '' : ' (' + d.last.end + ')') : d.due ? cards(d.due) + ' due' : 'up to date';
+    if (d.due && d.on && !ran) text += T.needs && d.old_script ? ', update the script first, then press Update now' : !d.chrome ? ', starts when Chrome is open' : d.wait > 60 ? ', next in ' + (d.wait > 172800 ? Math.round(d.wait / 86400) + ' days' : d.wait > 5400 ? Math.round(d.wait / 3600) + ' h' : Math.ceil(d.wait / 60) + ' min') : ', starts in a minute';
+    if (d.note && !(ran && d.last)) text += ' (last time it stopped: ' + d.note + ')';
+    add('span', T.name + text, d.names.join('\n'));
+    if (ran) add('button', '🔄 Show new numbers', '', function () { location.reload(); }, 'pop-main');
+    if (d.due || d.failed.length) button('Update now', 'start', T.all, ran ? '' : 'pop-main');
+    if (d.failed.length) add('span', cards(d.failed.length) + ' not found', T.failed + d.failed.join('\n')).style.opacity = .7;
+    button(d.on ? 'Auto: on' : 'Auto: off', d.on ? 'off' : 'on', 'On: numbers older than ' + T.days + ' days are updated by themselves while Chrome is open');
+    if (d.old_script) { var a = add('a', T.script, 'Opens the Tampermonkey page: press Update there, once'); a.href = 'http://127.0.0.1:8971/gemrate_to_tracker.user.js'; a.target = '_blank'; }
+  }
+  ask();
+})();
+</script>
 
   <div class="toolbar">
     <button type="button" class="chip chip--info" onclick="openModal('infoModal')">ⓘ How it works</button>
@@ -2584,14 +2637,14 @@ hype and old markets would mislead).</p>
 "Checklist %" is how many items could be evaluated.</p>
 
 <h3>US demand (eBay)</h3>
-<p>Each card's <b>Check on eBay</b> link opens eBay.com's <i>sold</i> listings for it (Pokémon + card number, written 245/184 or 245 + any word for Japanese + the grade,
-or your own search set in the editor). With the Tampermonkey script installed, opening that page counts the sales from the last
+<p>About every 21 days the tracker opens each card's <i>sold</i> listings on eBay.com in a minimised Chrome window (Pokémon + card number,
+written 245/184 or 245 + any word for Japanese + the grade, or your own search set in the editor). The Tampermonkey script counts the sales from the last
 30 days and saves <b>High</b> (15+), <b>Medium</b> (4+) or
-<b>Low</b> US demand on the card — a guide for your overseas-demand rating, not part of the score. A ⏰ appears when a check is
-21+ days old, and the bar at the top lists the cards that are due. When a card's level changes
+<b>Low</b> US demand on the card: a guide for your overseas-demand rating, not part of the score. A ⏰ appears when a check is due.
+You can also open a card's link yourself at any time. When a card's level changes
 you get a phone alert and it shows in the 🔔 banner.
 Keyword searches can catch the wrong card or English versions, and a full page of results shows as "240+" — use the link to check.
-eBay is only read when you open the page yourself; nothing scans it automatically.</p>
+The 🇺🇸 line at the top shows the progress, updates all at once or switches it off. If eBay asks whether you are human, it stops for a week.</p>
 
 <h3>PSA numbers</h3>
 <p>Added with your Tampermonkey script: open the card's GemRate (or PSA) page, or leave it to the tracker: numbers older than

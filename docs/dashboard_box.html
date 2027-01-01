@@ -3219,7 +3219,7 @@ window.ginFx = (function () {
   if (!local) document.getElementById('scrapeNowBtn').style.display = 'none';
 })();
 const SCRAPE_TARGET = 'box';
-const EXPECTED_EDITOR_VERSION = 38;
+const EXPECTED_EDITOR_VERSION = 39;
 function scrapeEditor() { try { return CONFIG_EDITOR_URL; } catch (e) { return 'http://127.0.0.1:8971'; } }
 let scrapeTimer = null;
 let scrapeSawOther = false;   // an outside scrape (e.g. scheduled) was running while this page was open
@@ -3378,7 +3378,7 @@ async function refreshDashboards() {
 }
 </script>
     </div>
-    <div class="updated">Last checked: <span class="updated__time">11:37 AM</span> on 2027-01-01</div>
+    <div class="updated">Last checked: <span class="updated__time">11:42 AM</span> on 2027-01-01</div>
   </div>
 </header>
 <script>if (window.phoneBar) phoneBar();</script>
@@ -3395,7 +3395,7 @@ async function refreshDashboards() {
           <span class="portfolio__value">¥105,408</span>
           <span class="portfolio__badge profit--down">▼ -¥1,539 (-1.4%)</span>
         </div>
-        <p class="portfolio__sub">Since Dec 31, 11:37 AM: ¥106,947 → ¥105,408</p>
+        <p class="portfolio__sub">Since Dec 31, 11:42 AM: ¥106,947 → ¥105,408</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥107,808</span><span>¥106,608</span><span>¥105,408</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -3411,8 +3411,8 @@ async function refreshDashboards() {
       </defs>
       <line x1="0" y1="163.0" x2="1052" y2="163.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" /><line x1="0" y1="95.0" x2="1052" y2="95.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" /><line x1="0" y1="27.0" x2="1052" y2="27.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" />
       <line x1="0" y1="75.8" x2="1052" y2="75.8" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="5 5" opacity="0.6" />
-      <path d="M 0.0,75.8 C 4.6,76.5 9.2,77.7 13.8,78.1 C 28.8,79.4 43.9,80.7 58.9,80.8 C 74.0,80.8 89.0,80.8 104.0,80.9 C 119.0,81.0 134.1,111.0 149.1,111.0 C 179.2,111.0 209.4,88.5 239.5,87.1 C 270.0,85.7 300.4,84.8 330.9,84.8 C 345.6,84.8 360.2,92.3 374.9,98.4 C 389.9,104.6 404.9,126.6 420.0,126.6 C 435.1,126.6 450.2,78.5 465.3,72.2 C 480.3,66.0 495.3,60.9 510.3,60.9 C 525.4,60.9 540.4,60.9 555.4,60.9 C 570.6,60.9 585.7,57.7 600.8,55.8 C 630.9,52.1 660.9,43.3 690.9,43.3 C 705.9,43.3 720.9,43.3 735.8,43.3 C 750.9,43.3 765.9,37.9 780.9,37.7 C 796.0,37.4 811.1,37.2 826.1,37.2 C 841.1,37.2 856.2,37.2 871.2,37.2 C 886.3,37.2 901.3,27.0 916.4,27.0 C 931.4,27.0 946.5,133.5 961.5,140.3 C 991.7,154.1 1021.8,155.4 1052.0,163.0 L 1052.0,163.0 L 0.0,163.0 Z" fill="url(#portfolioFillDown_1D)" stroke="none" />
-      <path d="M 0.0,75.8 C 4.6,76.5 9.2,77.7 13.8,78.1 C 28.8,79.4 43.9,80.7 58.9,80.8 C 74.0,80.8 89.0,80.8 104.0,80.9 C 119.0,81.0 134.1,111.0 149.1,111.0 C 179.2,111.0 209.4,88.5 239.5,87.1 C 270.0,85.7 300.4,84.8 330.9,84.8 C 345.6,84.8 360.2,92.3 374.9,98.4 C 389.9,104.6 404.9,126.6 420.0,126.6 C 435.1,126.6 450.2,78.5 465.3,72.2 C 480.3,66.0 495.3,60.9 510.3,60.9 C 525.4,60.9 540.4,60.9 555.4,60.9 C 570.6,60.9 585.7,57.7 600.8,55.8 C 630.9,52.1 660.9,43.3 690.9,43.3 C 705.9,43.3 720.9,43.3 735.8,43.3 C 750.9,43.3 765.9,37.9 780.9,37.7 C 796.0,37.4 811.1,37.2 826.1,37.2 C 841.1,37.2 856.2,37.2 871.2,37.2 C 886.3,37.2 901.3,27.0 916.4,27.0 C 931.4,27.0 946.5,133.5 961.5,140.3 C 991.7,154.1 1021.8,155.4 1052.0,163.0" fill="none" stroke="var(--t-down,#f87171)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M 0.0,75.8 C 3.4,76.5 6.7,77.7 10.1,78.1 C 25.2,79.5 40.3,80.7 55.4,80.8 C 70.5,80.8 85.5,80.8 100.6,80.9 C 115.7,81.0 130.8,111.0 145.9,111.0 C 176.2,111.0 206.4,88.5 236.6,87.1 C 267.2,85.7 297.8,84.8 328.3,84.8 C 343.0,84.8 357.8,92.3 372.5,98.4 C 387.6,104.6 402.6,126.6 417.7,126.6 C 432.9,126.6 448.0,78.5 463.2,72.2 C 478.3,66.0 493.3,60.9 508.4,60.9 C 523.5,60.9 538.6,60.9 553.7,60.9 C 568.9,60.9 584.0,57.7 599.2,55.8 C 629.4,52.1 659.5,43.3 689.7,43.3 C 704.7,43.3 719.7,43.3 734.7,43.3 C 749.8,43.3 764.9,37.9 780.0,37.7 C 795.1,37.4 810.2,37.2 825.3,37.2 C 840.4,37.2 855.5,37.2 870.6,37.2 C 885.7,37.2 900.8,27.0 915.9,27.0 C 931.0,27.0 946.1,133.5 961.2,140.3 C 991.5,154.1 1021.7,155.4 1052.0,163.0 L 1052.0,163.0 L 0.0,163.0 Z" fill="url(#portfolioFillDown_1D)" stroke="none" />
+      <path d="M 0.0,75.8 C 3.4,76.5 6.7,77.7 10.1,78.1 C 25.2,79.5 40.3,80.7 55.4,80.8 C 70.5,80.8 85.5,80.8 100.6,80.9 C 115.7,81.0 130.8,111.0 145.9,111.0 C 176.2,111.0 206.4,88.5 236.6,87.1 C 267.2,85.7 297.8,84.8 328.3,84.8 C 343.0,84.8 357.8,92.3 372.5,98.4 C 387.6,104.6 402.6,126.6 417.7,126.6 C 432.9,126.6 448.0,78.5 463.2,72.2 C 478.3,66.0 493.3,60.9 508.4,60.9 C 523.5,60.9 538.6,60.9 553.7,60.9 C 568.9,60.9 584.0,57.7 599.2,55.8 C 629.4,52.1 659.5,43.3 689.7,43.3 C 704.7,43.3 719.7,43.3 734.7,43.3 C 749.8,43.3 764.9,37.9 780.0,37.7 C 795.1,37.4 810.2,37.2 825.3,37.2 C 840.4,37.2 855.5,37.2 870.6,37.2 C 885.7,37.2 900.8,27.0 915.9,27.0 C 931.0,27.0 946.1,133.5 961.2,140.3 C 991.5,154.1 1021.7,155.4 1052.0,163.0" fill="none" stroke="var(--t-down,#f87171)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
     </svg><span class="portfolio__chart-dot portfolio__chart-dot--down" style="left:100.00%; top:85.79%;"></span></div>
       </div>
       <div class="portfolio__chart-xlabels"><span>11 AM</span><span>5 PM</span><span>11 PM</span><span>5 AM</span><span>10 AM</span></div></div>
@@ -3422,7 +3422,7 @@ async function refreshDashboards() {
           <span class="portfolio__value">¥105,408</span>
           <span class="portfolio__badge profit--up">▲ +¥7,308 (+7.4%)</span>
         </div>
-        <p class="portfolio__sub">Since Dec 25, 11:37 AM: ¥98,100 → ¥105,408</p>
+        <p class="portfolio__sub">Since Dec 25, 11:42 AM: ¥98,100 → ¥105,408</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥108,877</span><span>¥101,728</span><span>¥94,578</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -3438,8 +3438,8 @@ async function refreshDashboards() {
       </defs>
       <line x1="0" y1="163.0" x2="1052" y2="163.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" /><line x1="0" y1="95.0" x2="1052" y2="95.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" /><line x1="0" y1="27.0" x2="1052" y2="27.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" />
       <line x1="0" y1="129.5" x2="1052" y2="129.5" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="5 5" opacity="0.6" />
-      <path d="M 0.0,129.5 C 2.8,129.2 5.5,128.6 8.3,128.6 C 16.6,128.6 25.0,135.7 33.4,135.7 C 41.8,135.7 50.2,131.6 58.6,129.4 C 66.9,127.2 75.3,122.6 83.7,122.6 C 92.1,122.6 100.5,127.0 108.9,127.0 C 117.3,127.0 125.7,127.0 134.1,127.0 C 142.5,127.0 150.8,163.0 159.2,163.0 C 167.6,163.0 176.0,27.0 184.4,27.0 C 192.8,27.0 201.2,34.5 209.6,34.5 C 217.9,34.5 226.3,30.5 234.7,30.5 C 243.1,30.5 251.5,30.7 259.8,31.1 C 268.2,31.4 276.6,35.6 285.0,36.2 C 293.4,36.8 301.8,36.7 310.2,37.3 C 318.5,38.0 326.9,48.2 335.3,48.2 C 343.7,48.2 352.1,34.6 360.5,34.6 C 368.9,34.6 377.3,48.8 385.7,48.8 C 394.1,48.8 402.4,46.3 410.8,46.3 C 419.1,46.3 427.5,50.7 435.9,51.0 C 444.3,51.3 452.7,51.5 461.1,51.5 C 469.5,51.5 477.8,50.8 486.2,50.1 C 494.6,49.4 503.0,47.8 511.4,46.3 C 519.8,44.8 528.1,41.5 536.5,40.6 C 544.9,39.6 553.3,38.7 561.7,38.7 C 570.0,38.7 578.4,43.3 586.8,43.4 C 595.2,43.6 603.6,43.5 612.0,43.6 C 620.4,43.7 628.7,53.3 637.1,53.3 C 645.5,53.3 653.9,43.5 662.3,43.5 C 670.7,43.5 679.1,49.1 687.5,49.1 C 695.9,49.1 704.3,39.6 712.6,39.6 C 721.0,39.6 729.4,39.6 737.8,39.6 C 746.2,39.6 754.6,30.1 763.0,30.1 C 771.4,30.1 779.7,49.1 788.1,49.1 C 794.3,49.1 800.6,37.9 806.8,37.8 C 817.3,37.8 827.7,37.7 838.2,37.7 C 846.6,37.7 855.0,41.6 863.3,43.4 C 871.7,45.2 880.1,48.7 888.5,48.7 C 896.9,48.7 905.3,46.2 913.6,46.2 C 922.0,46.2 930.4,46.6 938.8,47.3 C 947.2,47.9 955.6,53.9 963.9,53.9 C 972.3,53.9 980.7,43.6 989.1,42.0 C 997.5,40.4 1005.9,39.0 1014.2,39.0 C 1022.6,39.0 1031.0,52.7 1039.4,56.2 C 1043.6,58.0 1047.8,58.7 1052.0,60.0 L 1052.0,163.0 L 0.0,163.0 Z" fill="url(#portfolioFillUp_1W)" stroke="none" />
-      <path d="M 0.0,129.5 C 2.8,129.2 5.5,128.6 8.3,128.6 C 16.6,128.6 25.0,135.7 33.4,135.7 C 41.8,135.7 50.2,131.6 58.6,129.4 C 66.9,127.2 75.3,122.6 83.7,122.6 C 92.1,122.6 100.5,127.0 108.9,127.0 C 117.3,127.0 125.7,127.0 134.1,127.0 C 142.5,127.0 150.8,163.0 159.2,163.0 C 167.6,163.0 176.0,27.0 184.4,27.0 C 192.8,27.0 201.2,34.5 209.6,34.5 C 217.9,34.5 226.3,30.5 234.7,30.5 C 243.1,30.5 251.5,30.7 259.8,31.1 C 268.2,31.4 276.6,35.6 285.0,36.2 C 293.4,36.8 301.8,36.7 310.2,37.3 C 318.5,38.0 326.9,48.2 335.3,48.2 C 343.7,48.2 352.1,34.6 360.5,34.6 C 368.9,34.6 377.3,48.8 385.7,48.8 C 394.1,48.8 402.4,46.3 410.8,46.3 C 419.1,46.3 427.5,50.7 435.9,51.0 C 444.3,51.3 452.7,51.5 461.1,51.5 C 469.5,51.5 477.8,50.8 486.2,50.1 C 494.6,49.4 503.0,47.8 511.4,46.3 C 519.8,44.8 528.1,41.5 536.5,40.6 C 544.9,39.6 553.3,38.7 561.7,38.7 C 570.0,38.7 578.4,43.3 586.8,43.4 C 595.2,43.6 603.6,43.5 612.0,43.6 C 620.4,43.7 628.7,53.3 637.1,53.3 C 645.5,53.3 653.9,43.5 662.3,43.5 C 670.7,43.5 679.1,49.1 687.5,49.1 C 695.9,49.1 704.3,39.6 712.6,39.6 C 721.0,39.6 729.4,39.6 737.8,39.6 C 746.2,39.6 754.6,30.1 763.0,30.1 C 771.4,30.1 779.7,49.1 788.1,49.1 C 794.3,49.1 800.6,37.9 806.8,37.8 C 817.3,37.8 827.7,37.7 838.2,37.7 C 846.6,37.7 855.0,41.6 863.3,43.4 C 871.7,45.2 880.1,48.7 888.5,48.7 C 896.9,48.7 905.3,46.2 913.6,46.2 C 922.0,46.2 930.4,46.6 938.8,47.3 C 947.2,47.9 955.6,53.9 963.9,53.9 C 972.3,53.9 980.7,43.6 989.1,42.0 C 997.5,40.4 1005.9,39.0 1014.2,39.0 C 1022.6,39.0 1031.0,52.7 1039.4,56.2 C 1043.6,58.0 1047.8,58.7 1052.0,60.0" fill="none" stroke="var(--t-up,#34d399)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M 0.0,129.5 C 2.6,129.2 5.2,128.6 7.7,128.6 C 16.1,128.6 24.5,135.7 32.9,135.7 C 41.3,135.7 49.7,131.6 58.1,129.4 C 66.5,127.2 74.8,122.6 83.2,122.6 C 91.6,122.6 100.0,127.0 108.5,127.0 C 116.9,127.0 125.2,127.0 133.6,127.0 C 142.0,127.0 150.4,163.0 158.8,163.0 C 167.2,163.0 175.6,27.0 184.0,27.0 C 192.4,27.0 200.7,34.5 209.1,34.5 C 217.5,34.5 225.9,30.5 234.3,30.5 C 242.7,30.5 251.1,30.7 259.5,31.1 C 267.9,31.4 276.2,35.6 284.6,36.2 C 293.0,36.8 301.4,36.7 309.8,37.3 C 318.2,38.0 326.6,48.2 335.0,48.2 C 343.3,48.2 351.7,34.6 360.1,34.6 C 368.5,34.6 377.0,48.8 385.4,48.8 C 393.7,48.8 402.1,46.3 410.4,46.3 C 418.8,46.3 427.2,50.7 435.6,51.0 C 444.0,51.3 452.4,51.5 460.8,51.5 C 469.2,51.5 477.6,50.8 485.9,50.1 C 494.3,49.4 502.7,47.8 511.1,46.3 C 519.5,44.8 527.9,41.5 536.3,40.6 C 544.7,39.6 553.0,38.7 561.4,38.7 C 569.8,38.7 578.2,43.3 586.6,43.4 C 595.0,43.6 603.4,43.5 611.8,43.6 C 620.1,43.7 628.5,53.3 636.9,53.3 C 645.3,53.3 653.7,43.5 662.1,43.5 C 670.5,43.5 678.9,49.1 687.3,49.1 C 695.7,49.1 704.1,39.6 712.5,39.6 C 720.9,39.6 729.3,39.6 737.6,39.6 C 746.1,39.6 754.5,30.1 762.9,30.1 C 771.2,30.1 779.6,49.1 788.0,49.1 C 794.2,49.1 800.4,37.9 806.7,37.8 C 817.1,37.8 827.6,37.7 838.1,37.7 C 846.5,37.7 854.9,41.6 863.2,43.4 C 871.6,45.2 880.0,48.7 888.4,48.7 C 896.8,48.7 905.2,46.2 913.6,46.2 C 922.0,46.2 930.4,46.6 938.7,47.3 C 947.1,47.9 955.5,53.9 963.9,53.9 C 972.3,53.9 980.7,43.6 989.1,42.0 C 997.5,40.4 1005.8,39.0 1014.2,39.0 C 1022.6,39.0 1031.0,52.7 1039.4,56.2 C 1043.6,58.0 1047.8,58.7 1052.0,60.0 L 1052.0,163.0 L 0.0,163.0 Z" fill="url(#portfolioFillUp_1W)" stroke="none" />
+      <path d="M 0.0,129.5 C 2.6,129.2 5.2,128.6 7.7,128.6 C 16.1,128.6 24.5,135.7 32.9,135.7 C 41.3,135.7 49.7,131.6 58.1,129.4 C 66.5,127.2 74.8,122.6 83.2,122.6 C 91.6,122.6 100.0,127.0 108.5,127.0 C 116.9,127.0 125.2,127.0 133.6,127.0 C 142.0,127.0 150.4,163.0 158.8,163.0 C 167.2,163.0 175.6,27.0 184.0,27.0 C 192.4,27.0 200.7,34.5 209.1,34.5 C 217.5,34.5 225.9,30.5 234.3,30.5 C 242.7,30.5 251.1,30.7 259.5,31.1 C 267.9,31.4 276.2,35.6 284.6,36.2 C 293.0,36.8 301.4,36.7 309.8,37.3 C 318.2,38.0 326.6,48.2 335.0,48.2 C 343.3,48.2 351.7,34.6 360.1,34.6 C 368.5,34.6 377.0,48.8 385.4,48.8 C 393.7,48.8 402.1,46.3 410.4,46.3 C 418.8,46.3 427.2,50.7 435.6,51.0 C 444.0,51.3 452.4,51.5 460.8,51.5 C 469.2,51.5 477.6,50.8 485.9,50.1 C 494.3,49.4 502.7,47.8 511.1,46.3 C 519.5,44.8 527.9,41.5 536.3,40.6 C 544.7,39.6 553.0,38.7 561.4,38.7 C 569.8,38.7 578.2,43.3 586.6,43.4 C 595.0,43.6 603.4,43.5 611.8,43.6 C 620.1,43.7 628.5,53.3 636.9,53.3 C 645.3,53.3 653.7,43.5 662.1,43.5 C 670.5,43.5 678.9,49.1 687.3,49.1 C 695.7,49.1 704.1,39.6 712.5,39.6 C 720.9,39.6 729.3,39.6 737.6,39.6 C 746.1,39.6 754.5,30.1 762.9,30.1 C 771.2,30.1 779.6,49.1 788.0,49.1 C 794.2,49.1 800.4,37.9 806.7,37.8 C 817.1,37.8 827.6,37.7 838.1,37.7 C 846.5,37.7 854.9,41.6 863.2,43.4 C 871.6,45.2 880.0,48.7 888.4,48.7 C 896.8,48.7 905.2,46.2 913.6,46.2 C 922.0,46.2 930.4,46.6 938.7,47.3 C 947.1,47.9 955.5,53.9 963.9,53.9 C 972.3,53.9 980.7,43.6 989.1,42.0 C 997.5,40.4 1005.8,39.0 1014.2,39.0 C 1022.6,39.0 1031.0,52.7 1039.4,56.2 C 1043.6,58.0 1047.8,58.7 1052.0,60.0" fill="none" stroke="var(--t-up,#34d399)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
     </svg><span class="portfolio__chart-dot portfolio__chart-dot--up" style="left:100.00%; top:31.58%;"></span></div>
       </div>
       <div class="portfolio__chart-xlabels"><span>12/25</span><span>12/27</span><span>12/28</span><span>12/30</span><span>1/1</span></div></div>
@@ -3609,7 +3609,10 @@ async function refreshDashboards() {
             <textarea class="card__notes" placeholder="Add a note…" data-key="note:Eevee_ex_MEGA_Starter_Set"></textarea>
             <span class="card__notes-status"></span>
           </div>
-          <button type="button" class="card__sold-btn" onclick="openGenericModal('sellModal_Eevee_ex_MEGA_Starter_Set')">SOLD</button>
+          <div class="card__actions">
+            <button type="button" class="card__sold-btn" onclick="openGenericModal('sellModal_Eevee_ex_MEGA_Starter_Set')">SOLD</button>
+            <button type="button" class="card__remove-btn" data-portfolio="box" data-name="Eevee ex MEGA Starter Set" data-url="https://snkrdunk.com/apparels/853200" data-qty="1" onclick="removeOwnCard(this)">REMOVE</button>
+          </div>
         </article>
 <div id="feeModal_Eevee_ex_MEGA_Starter_Set" class="psa-modal-overlay" onclick="closeGenericModalOnOverlay(event, 'feeModal_Eevee_ex_MEGA_Starter_Set')">
   <div class="psa-modal">
@@ -3690,7 +3693,10 @@ async function refreshDashboards() {
             <textarea class="card__notes" placeholder="Add a note…" data-key="note:Hadou_Seeker"></textarea>
             <span class="card__notes-status"></span>
           </div>
-          <button type="button" class="card__sold-btn" onclick="openGenericModal('sellModal_Hadou_Seeker')">SOLD</button>
+          <div class="card__actions">
+            <button type="button" class="card__sold-btn" onclick="openGenericModal('sellModal_Hadou_Seeker')">SOLD</button>
+            <button type="button" class="card__remove-btn" data-portfolio="box" data-name="Hadou Seeker" data-url="https://snkrdunk.com/apparels/931524" data-qty="2" onclick="removeOwnCard(this)">REMOVE</button>
+          </div>
         </article>
 <div id="feeModal_Hadou_Seeker" class="psa-modal-overlay" onclick="closeGenericModalOnOverlay(event, 'feeModal_Hadou_Seeker')">
   <div class="psa-modal">
@@ -3786,7 +3792,10 @@ async function refreshDashboards() {
             <textarea class="card__notes" placeholder="Add a note…" data-key="note:MEGA_Gengar_ex_Starter_Set"></textarea>
             <span class="card__notes-status"></span>
           </div>
-          <button type="button" class="card__sold-btn" onclick="openGenericModal('sellModal_MEGA_Gengar_ex_Starter_Set')">SOLD</button>
+          <div class="card__actions">
+            <button type="button" class="card__sold-btn" onclick="openGenericModal('sellModal_MEGA_Gengar_ex_Starter_Set')">SOLD</button>
+            <button type="button" class="card__remove-btn" data-portfolio="box" data-name="MEGA Gengar ex Starter Set" data-url="https://snkrdunk.com/apparels/674432" data-qty="5" onclick="removeOwnCard(this)">REMOVE</button>
+          </div>
         </article>
 <div id="feeModal_MEGA_Gengar_ex_Starter_Set" class="psa-modal-overlay" onclick="closeGenericModalOnOverlay(event, 'feeModal_MEGA_Gengar_ex_Starter_Set')">
   <div class="psa-modal">
@@ -3882,7 +3891,10 @@ async function refreshDashboards() {
             <textarea class="card__notes" placeholder="Add a note…" data-key="note:Storm_Emeralda"></textarea>
             <span class="card__notes-status"></span>
           </div>
-          <button type="button" class="card__sold-btn" onclick="openGenericModal('sellModal_Storm_Emeralda')">SOLD</button>
+          <div class="card__actions">
+            <button type="button" class="card__sold-btn" onclick="openGenericModal('sellModal_Storm_Emeralda')">SOLD</button>
+            <button type="button" class="card__remove-btn" data-portfolio="box" data-name="Storm Emeralda" data-url="https://snkrdunk.com/apparels/846048" data-qty="2" onclick="removeOwnCard(this)">REMOVE</button>
+          </div>
         </article>
 <div id="feeModal_Storm_Emeralda" class="psa-modal-overlay" onclick="closeGenericModalOnOverlay(event, 'feeModal_Storm_Emeralda')">
   <div class="psa-modal">
@@ -3978,7 +3990,10 @@ async function refreshDashboards() {
             <textarea class="card__notes" placeholder="Add a note…" data-key="note:30th_CELEBRATION_BOX"></textarea>
             <span class="card__notes-status"></span>
           </div>
-          <button type="button" class="card__sold-btn" onclick="openGenericModal('sellModal_30th_CELEBRATION_BOX')">SOLD</button>
+          <div class="card__actions">
+            <button type="button" class="card__sold-btn" onclick="openGenericModal('sellModal_30th_CELEBRATION_BOX')">SOLD</button>
+            <button type="button" class="card__remove-btn" data-portfolio="box" data-name="30th CELEBRATION BOX" data-url="https://snkrdunk.com/apparels/881421" data-qty="1" onclick="removeOwnCard(this)">REMOVE</button>
+          </div>
         </article>
 <div id="feeModal_30th_CELEBRATION_BOX" class="psa-modal-overlay" onclick="closeGenericModalOnOverlay(event, 'feeModal_30th_CELEBRATION_BOX')">
   <div class="psa-modal">
@@ -4059,7 +4074,10 @@ async function refreshDashboards() {
             <textarea class="card__notes" placeholder="Add a note…" data-key="note:Inferno_X"></textarea>
             <span class="card__notes-status"></span>
           </div>
-          <button type="button" class="card__sold-btn" onclick="openGenericModal('sellModal_Inferno_X')">SOLD</button>
+          <div class="card__actions">
+            <button type="button" class="card__sold-btn" onclick="openGenericModal('sellModal_Inferno_X')">SOLD</button>
+            <button type="button" class="card__remove-btn" data-portfolio="box" data-name="Inferno X" data-url="https://snkrdunk.com/apparels/687430" data-qty="1" onclick="removeOwnCard(this)">REMOVE</button>
+          </div>
         </article>
 <div id="feeModal_Inferno_X" class="psa-modal-overlay" onclick="closeGenericModalOnOverlay(event, 'feeModal_Inferno_X')">
   <div class="psa-modal">
@@ -4140,7 +4158,10 @@ async function refreshDashboards() {
             <textarea class="card__notes" placeholder="Add a note…" data-key="note:30th_FUTURISTIC_BOX__ships_Sep_"></textarea>
             <span class="card__notes-status"></span>
           </div>
-          <button type="button" class="card__sold-btn" onclick="openGenericModal('sellModal_30th_FUTURISTIC_BOX__ships_Sep_')">SOLD</button>
+          <div class="card__actions">
+            <button type="button" class="card__sold-btn" onclick="openGenericModal('sellModal_30th_FUTURISTIC_BOX__ships_Sep_')">SOLD</button>
+            <button type="button" class="card__remove-btn" data-portfolio="box" data-name="30th FUTURISTIC BOX (ships Sep)" data-url="https://snkrdunk.com/apparels/881424" data-qty="1" onclick="removeOwnCard(this)">REMOVE</button>
+          </div>
         </article>
 <div id="feeModal_30th_FUTURISTIC_BOX__ships_Sep_" class="psa-modal-overlay" onclick="closeGenericModalOnOverlay(event, 'feeModal_30th_FUTURISTIC_BOX__ships_Sep_')">
   <div class="psa-modal">
@@ -4185,6 +4206,31 @@ async function refreshDashboards() {
     <p class="psa-modal__view-link"><a href="box_sold_portfolio.html" target="_blank" rel="noopener">View Sold Portfolio →</a></p>
   </div>
 </div><script type="application/json" id="chartdata_chartModal_30th_FUTURISTIC_BOX__ships_Sep_" data-title="30th FUTURISTIC BOX (ships Sep)" data-about="sealed box, price history from this tracker&#39;s checks" data-facts="box|30th FUTURISTIC BOX (ships Sep)" data-paid="{&quot;total&quot;: 27500, &quot;n&quot;: 1, &quot;free&quot;: 0, &quot;each&quot;: [27500], &quot;now&quot;: 40980, &quot;net&quot;: 37497, &quot;fee&quot;: 0.085, &quot;basis&quot;: &quot;from the latest sales&quot;}">[[1797519233242, 43000], [1797605637164, 44500], [1797692050563, 43999], [1797778449744, 43100], [1797864844794, 43433], [1797947660770, 42800], [1798037654982, 42580], [1798124114227, 42498], [1798210596287, 42500], [1798297043455, 41900], [1798383462608, 41440], [1798469851399, 41500], [1798556255449, 40500], [1798642571165, 40500], [1798728974664, 41000], [1798768584391, 40980]]</script>
+<style>
+  .card__actions { display: flex; gap: 8px; margin-top: 12px; }
+  .card__actions > button { flex: 1 1 0; width: auto; min-width: 0; margin-top: 0; }
+  .card__remove-btn { background: transparent; border: 1px solid rgba(var(--t-ink-rgb,255,255,255),.18); color: var(--text-muted, #9a9ca8); font-family: 'Inter', sans-serif;
+    font-size: 12px; font-weight: 700; letter-spacing: .04em; padding: 9px 0; border-radius: 6px; cursor: pointer; transition: background .15s ease, border-color .15s ease; }
+  .card__remove-btn:hover { background: rgba(var(--t-ink-rgb,255,255,255),.07); border-color: rgba(var(--t-ink-rgb,255,255,255),.4); }
+  .card__remove-btn:disabled { opacity: .6; cursor: default; }
+</style>
+<script>
+function removeOwnCard(btn) {
+  var d = btn.dataset, n = Number(d.qty) || 1, watch = d.portfolio === 'watch';
+  if (!confirm('Remove "' + d.name + '"' + (watch ? ' from your watchlist' : '') + '?' +
+      (n > 1 ? '\n\nThis removes all ' + n + ' copies.' : '') +
+      (watch ? '' : '\n\nIt is not recorded as a sale. If you sold it, use SOLD instead.'))) return;
+  btn.disabled = true; btn.textContent = 'Removing…';
+  fetch('http://127.0.0.1:8971/api/remove-card', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ portfolio: d.portfolio, name: d.name, url: d.url }) })
+    .then(function (r) {
+      if (r.status === 404) throw new Error('The helper is still the old version. Restart it, then try again.');
+      return r.json();
+    }, function () { throw new Error('The helper (config_editor.py) is not answering. Removing works on your PC only.'); })
+    .then(function (r) { if (!r.ok) throw new Error(r.error || 'unknown error'); location.reload(); })
+    .catch(function (e) { btn.disabled = false; btn.textContent = 'REMOVE'; alert('Not removed: ' + e.message); });
+}
+</script>
 </div>
 
 <footer>

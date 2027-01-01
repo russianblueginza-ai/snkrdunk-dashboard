@@ -1963,7 +1963,7 @@ window.ginFx = (function () {
   if (!local) document.getElementById('scrapeNowBtn').style.display = 'none';
 })();
 const SCRAPE_TARGET = 'watch';
-const EXPECTED_EDITOR_VERSION = 38;
+const EXPECTED_EDITOR_VERSION = 39;
 function scrapeEditor() { try { return CONFIG_EDITOR_URL; } catch (e) { return 'http://127.0.0.1:8971'; } }
 let scrapeTimer = null;
 let scrapeSawOther = false;   // an outside scrape (e.g. scheduled) was running while this page was open
@@ -2122,7 +2122,7 @@ async function refreshDashboards() {
 }
 </script>
     </div>
-    <div class="updated">Last checked: <span class="updated__time">11:32 AM</span> on 2027-01-01</div>
+    <div class="updated">Last checked: <span class="updated__time">11:42 AM</span> on 2027-01-01</div>
     <a class="edit-link local-only" href="http://127.0.0.1:8971/watch" target="_blank" rel="noopener">✎ Edit watchlist cards &amp; settings</a>
   </div>
 </header>
@@ -2297,6 +2297,7 @@ async function refreshDashboards() {
       </div>
       <ul class="w__reasons"><li>Investment Score 81</li><li>Buy Score 48 — wait for a better price</li></ul>
       <button type="button" class="w__more" onclick="toggleDetails(this)">Details ▾</button>
+      <button type="button" class="w__more local-only" data-portfolio="watch" data-name="Mew ex SAR" data-url="https://snkrdunk.com/apparels/128121/sales-histories" data-qty="1" onclick="removeOwnCard(this)">Remove</button>
     </div>
   </div>
   <div class="w__details" hidden>
@@ -2343,6 +2344,7 @@ async function refreshDashboards() {
       </div>
       <ul class="w__reasons"><li>-12% recently</li><li>sales at 0.3× normal</li></ul>
       <button type="button" class="w__more" onclick="toggleDetails(this)">Details ▾</button>
+      <button type="button" class="w__more local-only" data-portfolio="watch" data-name="Armored Mewtwo" data-url="https://snkrdunk.com/apparels/107574/sales-histories" data-qty="1" onclick="removeOwnCard(this)">Remove</button>
     </div>
   </div>
   <div class="w__details" hidden>
@@ -2389,6 +2391,7 @@ async function refreshDashboards() {
       </div>
       <ul class="w__reasons"><li>Investment Score 81</li><li>Buy Score 46 — wait for a better price</li></ul>
       <button type="button" class="w__more" onclick="toggleDetails(this)">Details ▾</button>
+      <button type="button" class="w__more local-only" data-portfolio="watch" data-name="Charizard V SR" data-url="https://snkrdunk.com/apparels/91147/sales-histories" data-qty="1" onclick="removeOwnCard(this)">Remove</button>
     </div>
   </div>
   <div class="w__details" hidden>
@@ -2435,6 +2438,7 @@ async function refreshDashboards() {
       </div>
       <ul class="w__reasons"><li>+6% in 7 days</li><li>+21% vs 90-day average</li></ul>
       <button type="button" class="w__more" onclick="toggleDetails(this)">Details ▾</button>
+      <button type="button" class="w__more local-only" data-portfolio="watch" data-name="Espeon" data-url="https://snkrdunk.com/apparels/93004/sales-histories" data-qty="1" onclick="removeOwnCard(this)">Remove</button>
     </div>
   </div>
   <div class="w__details" hidden>
@@ -2481,6 +2485,7 @@ async function refreshDashboards() {
       </div>
       <ul class="w__reasons"><li>Investment Score 82</li><li>Buy Score 49 — wait for a better price</li></ul>
       <button type="button" class="w__more" onclick="toggleDetails(this)">Details ▾</button>
+      <button type="button" class="w__more local-only" data-portfolio="watch" data-name="Pikachu playing in the sea" data-url="https://snkrdunk.com/apparels/107448/sales-histories" data-qty="1" onclick="removeOwnCard(this)">Remove</button>
     </div>
   </div>
   <div class="w__details" hidden>
@@ -2527,6 +2532,7 @@ async function refreshDashboards() {
       </div>
       <ul class="w__reasons"><li>Investment Score 76</li><li>Buy Score 42 — wait for a better price</li></ul>
       <button type="button" class="w__more" onclick="toggleDetails(this)">Details ▾</button>
+      <button type="button" class="w__more local-only" data-portfolio="watch" data-name="Umbreon V SR" data-url="https://snkrdunk.com/apparels/91176/sales-histories" data-qty="1" onclick="removeOwnCard(this)">Remove</button>
     </div>
   </div>
   <div class="w__details" hidden>
@@ -2542,6 +2548,31 @@ async function refreshDashboards() {
     </div>
   </div>
 </article>
+<style>
+  .card__actions { display: flex; gap: 8px; margin-top: 12px; }
+  .card__actions > button { flex: 1 1 0; width: auto; min-width: 0; margin-top: 0; }
+  .card__remove-btn { background: transparent; border: 1px solid rgba(var(--t-ink-rgb,255,255,255),.18); color: var(--text-muted, #9a9ca8); font-family: 'Inter', sans-serif;
+    font-size: 12px; font-weight: 700; letter-spacing: .04em; padding: 9px 0; border-radius: 6px; cursor: pointer; transition: background .15s ease, border-color .15s ease; }
+  .card__remove-btn:hover { background: rgba(var(--t-ink-rgb,255,255,255),.07); border-color: rgba(var(--t-ink-rgb,255,255,255),.4); }
+  .card__remove-btn:disabled { opacity: .6; cursor: default; }
+</style>
+<script>
+function removeOwnCard(btn) {
+  var d = btn.dataset, n = Number(d.qty) || 1, watch = d.portfolio === 'watch';
+  if (!confirm('Remove "' + d.name + '"' + (watch ? ' from your watchlist' : '') + '?' +
+      (n > 1 ? '\n\nThis removes all ' + n + ' copies.' : '') +
+      (watch ? '' : '\n\nIt is not recorded as a sale. If you sold it, use SOLD instead.'))) return;
+  btn.disabled = true; btn.textContent = 'Removing…';
+  fetch('http://127.0.0.1:8971/api/remove-card', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ portfolio: d.portfolio, name: d.name, url: d.url }) })
+    .then(function (r) {
+      if (r.status === 404) throw new Error('The helper is still the old version. Restart it, then try again.');
+      return r.json();
+    }, function () { throw new Error('The helper (config_editor.py) is not answering. Removing works on your PC only.'); })
+    .then(function (r) { if (!r.ok) throw new Error(r.error || 'unknown error'); location.reload(); })
+    .catch(function (e) { btn.disabled = false; btn.textContent = 'REMOVE'; alert('Not removed: ' + e.message); });
+}
+</script>
   </div>
   
   <details class="purchased"><summary>Purchased from the watchlist (1)</summary><ul><li>Detective Pikachu: PROMO <span class='muted'>— bought 2026-11-29 for ¥39,000</span></li></ul></details>

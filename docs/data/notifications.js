@@ -1,1 +1,1 @@
-window.NOTIFICATIONS = {"generated_at": "2027-01-02T13:55:20.022533+00:00", "hours": 24.0, "items": []};
+window.NOTIFICATIONS = {"generated_at": "2027-01-02T13:56:16.326604+00:00", "hours": 24.0, "items": [{"id": "6fa044fe67e1", "key": "mover|dashboard_box.html|Hadou Seeker|5897", "timestamp": "2027-01-02T13:56:16.276498+00:00", "source": "box", "kind": "mover", "card": "Hadou Seeker", "title": "🚀 Moving up", "text": "+17.9% in 24h · now ¥5,897", "link": "dashboard_box.html#c-Hadou_Seeker"}]};

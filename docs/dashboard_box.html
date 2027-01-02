@@ -3177,8 +3177,11 @@ window.ginFx = (function () {
       
       <a class="header__nav-icon-link" href="dashboard.html"><img class="header__nav-icon" src="data/images/psa10-icon.png" alt="PSA10 Dashboard →"></a><a class="header__nav-icon-link" href="dashboard_raw.html"><img class="header__nav-icon" src="data/images/raw-icon.png" alt="Raw Cards →"></a><a class="header__nav-icon-link" href="dashboard_watch.html"><img class="header__nav-icon" src="data/images/watchlist-icon.png" alt="Watchlist →"></a><a class="header__nav-icon-link" href="dashboard_quick.html"><img class="header__nav-icon" src="data/images/quick-icon.png" alt="⚡ Quick list →"></a>
       <a class="header__nav-icon-link" href="box_sold_portfolio.html" target="_blank" rel="noopener"><img class="header__nav-icon" src="data/images/sold-icon.png" alt="Sold Portfolio →"></a>
-      <button type="button" class="header__nav-icon-link header__refresh-icon-btn" id="scrapeNowBtn" onclick="scrapeNow()"><img class="header__nav-icon" src="data/images/scrape-icon.png" alt="Scrape now"></button>
+      <button type="button" class="header__nav-icon-link header__refresh-icon-btn" id="scrapeNowBtn" aria-haspopup="menu" aria-expanded="false" onclick="scrapeMenu()"><img class="header__nav-icon" src="data/images/scrape-icon.png" alt="Scrape"></button>
 <style>
+  #scrapeMenu { position: fixed; z-index: 10001; display: grid; gap: 2px; padding: 5px; background: #171922; border: 1px solid #343848; border-radius: 10px; box-shadow: 0 8px 30px rgba(0,0,0,.45); }
+  #scrapeMenu button { min-height: 38px; padding: 0 14px; border: 0; border-radius: 7px; background: none; color: #eceef5; font: 13px/1.4 Inter, system-ui, sans-serif; text-align: left; white-space: nowrap; cursor: pointer; }
+  #scrapeMenu button:hover, #scrapeMenu button:focus-visible { background: #26324d; outline: none; }
   /* while scraping: a small box in the empty margin left of the cards, or a thin strip along the bottom edge if there's no room */
   #scrapeBox.slim { padding: 7px 10px !important; font-size: 11.5px !important; border-radius: 9px !important; box-shadow: none !important;
     display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px 8px; align-items: center; box-sizing: border-box; }
@@ -3198,7 +3201,7 @@ window.ginFx = (function () {
   background:var(--t-surface,#1c1e28);border:1px solid var(--t-border,#2b2e3b);border-radius:12px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.45);font-size:13px;color:var(--t-text,#f2efe8)">
   <div id="scrapeHead" style="display:flex;justify-content:space-between;gap:8px;align-items:center">
     <b id="scrapeTitle">Scraping…</b>
-    <button type="button" id="scrapeHide" onclick="scrapeHide()" title="Hide until it finishes (the scrape keeps going)" aria-label="Hide" style="background:none;border:0;color:var(--t-muted,#8b8d9a);cursor:pointer;font-size:16px">×</button>
+    <button type="button" id="scrapeHide" onclick="scrapeHide()" title="Hide (the scrape keeps going; the scrape icon can show it again)" aria-label="Hide" style="background:none;border:0;color:var(--t-muted,#8b8d9a);cursor:pointer;font-size:16px">×</button>
   </div>
   <div id="scrapeTrack" style="height:6px;background:var(--t-border,#2b2e3b);border-radius:3px;margin:8px 0;overflow:hidden"><div id="scrapeBar" style="height:100%;width:0;background:linear-gradient(90deg,var(--t-accent,#4fd1c5),var(--t-accent2,#e879f9));transition:width .4s"></div></div>
   <div id="scrapeText" style="color:var(--t-muted,#8b8d9a)"></div>
@@ -3216,8 +3219,9 @@ const EXPECTED_EDITOR_VERSION = 39;
 function scrapeEditor() { try { return CONFIG_EDITOR_URL; } catch (e) { return 'http://127.0.0.1:8971'; } }
 let scrapeTimer = null;
 let scrapeSawOther = false;   // an outside scrape (e.g. scheduled) was running while this page was open
-let scrapeHidden = false;     // × pressed: stay hidden while it runs (the end result still shows)
-function scrapeHide() { scrapeHidden = true; document.getElementById('scrapeBox').style.display = 'none'; scrapePlace(); }
+let scrapeOpen = false;       // the box shows only after you pick something in the scrape icon's menu; × closes it again (user's request)
+let scrapeMine = false;       // you started this scrape here: the icon keeps turning and the end result shows, even after ×
+function scrapeHide() { scrapeOpen = false; scrapeBusy(true); document.getElementById('scrapeBox').style.display = 'none'; scrapePlace(); }
 function scrapePlace() {      // keep the small box off the cards: in the left margin if it fits, else a strip the page can scroll clear of
   const box = document.getElementById('scrapeBox'), slim = box.classList.contains('slim'), head = document.querySelector('header');
   const room = (head ? head.getBoundingClientRect().left : 0) - 20;
@@ -3231,7 +3235,7 @@ window.addEventListener('resize', scrapePlace);
 function scrapeShow(title, text, pct, tail, cancellable, more) {   // more = extra words shown only when you hover the box
   const box = document.getElementById('scrapeBox'), slim = pct > 0 && !tail;   // errors keep the big box so they can be read
   box.classList.toggle('slim', slim);
-  box.style.display = cancellable && scrapeHidden ? 'none' : slim ? 'grid' : 'block';
+  box.style.display = !(scrapeOpen || (scrapeMine && !cancellable)) ? 'none' : slim ? 'grid' : 'block';
   box.title = slim ? [title, text, more].filter(Boolean).join('\n') : '';
   scrapePlace();
   document.getElementById('scrapeCancelBtn').style.display = cancellable ? 'inline-block' : 'none';
@@ -3245,9 +3249,8 @@ async function scrapePost(path, body) {
   const res = await fetch(scrapeEditor() + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
   return res.json();
 }
-function scrapeBusy(on) {
-  const b = document.getElementById('scrapeNowBtn');
-  b.disabled = on; b.classList.toggle('is-refreshing', on);
+function scrapeBusy(on) {      // a scrape you didn't ask for never turns the icon
+  document.getElementById('scrapeNowBtn').classList.toggle('is-refreshing', on && (scrapeOpen || scrapeMine));
 }
 async function scrapeCancel() {
   if (!confirm('Cancel the scrape? It stops after the card it is on; everything scraped so far is kept.')) return;
@@ -3278,18 +3281,52 @@ async function scrapeCancel() {
     if (b) b.onclick = function () { fetch(scrapeEditor() + '/api/restart', { method: 'POST' }).finally(function () { setTimeout(function () { location.reload(); }, 3000); }); };
   }).catch(function () { /* not running: nothing to say until you use a button */ });
 })();
+let scrapeMenuEl = null;
+function scrapeMenuClose(refocus) {
+  if (!scrapeMenuEl) return;
+  scrapeMenuEl.remove(); scrapeMenuEl = null;
+  const b = document.getElementById('scrapeNowBtn'); b.setAttribute('aria-expanded', 'false'); if (refocus) b.focus();
+}
+function scrapeMenu() {       // the scrape icon: a small menu right under it
+  if (scrapeMenuEl) return scrapeMenuClose();
+  const b = document.getElementById('scrapeNowBtn'), r = b.getBoundingClientRect(), m = scrapeMenuEl = document.createElement('div');
+  m.id = 'scrapeMenu'; m.setAttribute('role', 'menu');
+  m.innerHTML = '<button type="button" role="menuitem">View current status</button><button type="button" role="menuitem">Scrape now</button>';
+  m.children[0].onclick = function () { scrapeMenuClose(true); scrapeView(); };
+  m.children[1].onclick = function () { scrapeMenuClose(true); scrapeNow(); };
+  document.body.appendChild(m); b.setAttribute('aria-expanded', 'true');
+  m.style.left = Math.max(8, Math.min(r.left + r.width / 2 - m.offsetWidth / 2, document.documentElement.clientWidth - m.offsetWidth - 8)) + 'px';
+  m.style.top = (r.bottom + 8 + m.offsetHeight > innerHeight ? Math.max(8, r.top - m.offsetHeight - 8) : r.bottom + 8) + 'px';
+  m.children[0].focus({ preventScroll: true });
+}
+document.addEventListener('pointerdown', function (e) { if (scrapeMenuEl && !e.target.closest('#scrapeMenu, #scrapeNowBtn')) scrapeMenuClose(); });
+document.addEventListener('keydown', function (e) {
+  if (!scrapeMenuEl) return;
+  if (e.key === 'Escape') scrapeMenuClose(true);
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); scrapeMenuEl.children[document.activeElement === scrapeMenuEl.children[0] ? 1 : 0].focus(); }
+});
+window.addEventListener('scroll', function () { scrapeMenuClose(); }, { passive: true });
+window.addEventListener('resize', function () { scrapeMenuClose(); });
+async function scrapeView() {
+  scrapeOpen = true;
+  let d;
+  try { d = await scrapePost('/api/scrape-status'); } catch (e) { scrapeShow("Can't see the status", 'Could not reach the tracker — is config_editor.py running?', 0); return; }
+  if (d.running || scrapeSawOther) return scrapePoll();
+  scrapeShow('No scrape is running', 'Pick “Scrape now” to start one.', 0);
+}
 async function scrapeNow() {
-  scrapeHidden = false;
-  if (!confirm('Scrape SNKRDUNK now for every card on this dashboard? It takes a few minutes; the page reloads itself when it is done.')) return;
+  if (!confirm('Scrape SNKRDUNK now for every card on this dashboard? It takes a few minutes; the page reloads itself when it is done. If another scrape is running, this one starts after it.')) return;
+  scrapeOpen = scrapeMine = true;
   scrapeBusy(true);
   try {
     const d = await scrapePost('/api/scrape', { target: SCRAPE_TARGET });
-    if (!d.ok) { scrapeShow("Can't start a scrape", d.error || 'unknown error', 0); scrapeBusy(false); return; }
+    if (!d.ok && d.running) return scrapePoll();   // already running or waiting its turn: show that
+    if (!d.ok) { scrapeShow("Can't start a scrape", d.error || 'unknown error', 0); scrapeMine = false; scrapeBusy(false); return; }
     scrapeShow('Scraping…', 'Starting the browser…', 2);
     scrapePoll();
   } catch (e) {
     scrapeShow("Can't start a scrape", 'Could not reach the tracker — is config_editor.py running?', 0);
-    scrapeBusy(false);
+    scrapeMine = false; scrapeBusy(false);
   }
 }
 function scrapeQueueText(d) {   // what's waiting its turn behind the scrape that's running
@@ -3301,12 +3338,12 @@ function scrapeTitle(name, d) {   // "Quick list 44/45"
 }
 function scrapeReload() {   // not while a chart is open: afterChart() is in templates/big_chart.html
   if (!window.afterChart) return location.reload();
-  scrapeHide(); window.afterChart(function () { location.reload(); });
+  scrapeMine = false; scrapeHide(); window.afterChart(function () { location.reload(); });
 }
 async function scrapePoll(quietIfIdle) {
   clearTimeout(scrapeTimer);
   let d;
-  try { d = await scrapePost('/api/scrape-status'); } catch (e) { if (!quietIfIdle) scrapeShow('Lost contact with the tracker', 'Is config_editor.py still running?', 0); scrapeBusy(false); return; }
+  try { d = await scrapePost('/api/scrape-status'); } catch (e) { if (!quietIfIdle) scrapeShow('Lost contact with the tracker', 'Is config_editor.py still running?', 0); scrapeMine = false; scrapeBusy(false); return; }
   if (d.running && !d.ours) {
     scrapeSawOther = true;
     scrapeBusy(true);
@@ -3328,14 +3365,14 @@ async function scrapePoll(quietIfIdle) {
     return;
   }
   if (d.finished && !quietIfIdle) {
-    if (d.skipped_locked) { scrapeShow("Didn't run", 'Another scrape was already running, so this one was skipped.', 0, d.tail); scrapeBusy(false); return; }
+    if (d.skipped_locked) { scrapeShow("Didn't run", 'Another scrape was already running, so this one was skipped.', 0, d.tail); scrapeMine = false; scrapeBusy(false); return; }
     if (d.returncode === 0) { scrapeShow('Done — reloading', (d.done || 0) + ' card(s) checked.', 100); setTimeout(scrapeReload, 900); return; }
     scrapeShow('The scrape stopped with an error', 'Last lines of its output:', 100, d.tail);
   }
   if (scrapeSawOther) { scrapeShow('Done — reloading', 'The other scrape has finished.', 100); setTimeout(scrapeReload, 900); return; }
-  scrapeBusy(false);
+  scrapeMine = false; scrapeBusy(false);
 }
-// If a scrape is already going when the page opens, show its progress.
+// If a scrape is already going when the page opens, follow it without showing anything, so the page still reloads with the new prices.
 (function () {
   var local = location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
   if (!local) return;
@@ -3371,7 +3408,7 @@ async function refreshDashboards() {
 }
 </script>
     </div>
-    <div class="updated">Last checked: <span class="updated__time">12:01 AM</span> on 2027-01-03</div>
+    <div class="updated">Last checked: <span class="updated__time">12:39 AM</span> on 2027-01-03</div>
   </div>
 </header>
 <script>if (window.phoneBar) phoneBar();</script>
@@ -3388,7 +3425,7 @@ async function refreshDashboards() {
           <span class="portfolio__value">¥107,643</span>
           <span class="portfolio__badge profit--up">▲ +¥1,303 (+1.2%)</span>
         </div>
-        <p class="portfolio__sub">Since Jan 02, 12:01 AM: ¥106,340 → ¥107,643</p>
+        <p class="portfolio__sub">Since Jan 02, 12:39 AM: ¥106,340 → ¥107,643</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥108,160</span><span>¥107,250</span><span>¥106,340</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -3404,8 +3441,8 @@ async function refreshDashboards() {
       </defs>
       <line x1="0" y1="163.0" x2="1052" y2="163.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" /><line x1="0" y1="95.0" x2="1052" y2="95.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" /><line x1="0" y1="27.0" x2="1052" y2="27.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" />
       <line x1="0" y1="163.0" x2="1052" y2="163.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="5 5" opacity="0.6" />
-      <path d="M 0.0,163.0 C 13.3,151.8 26.7,129.4 40.0,129.4 C 54.8,129.4 69.6,129.4 84.3,129.4 C 98.7,129.4 113.1,92.0 127.6,92.0 C 142.2,92.0 156.8,114.4 171.4,114.4 C 186.0,114.4 200.7,114.4 215.3,114.4 C 229.9,114.4 244.5,112.9 259.1,112.9 C 273.7,112.9 288.3,112.9 302.9,112.9 C 317.5,112.9 332.2,68.1 346.8,68.1 C 361.4,68.1 376.0,70.7 390.6,72.6 C 405.2,74.5 419.8,80.1 434.4,80.1 C 449.1,80.1 463.8,79.8 478.5,79.3 C 493.0,78.8 507.5,27.0 522.1,27.0 C 536.7,27.0 551.3,53.2 565.9,53.2 C 580.5,53.2 595.1,50.2 609.8,50.2 C 624.4,50.2 639.0,57.0 653.6,62.1 C 668.2,67.2 682.9,82.7 697.5,83.2 C 712.1,83.7 726.7,84.0 741.3,84.0 C 755.9,84.0 770.5,63.4 785.1,60.0 C 799.7,56.5 814.3,53.4 828.9,53.4 C 843.6,53.4 858.2,61.4 872.8,68.2 C 887.4,75.1 902.1,94.8 916.7,101.0 C 931.4,107.1 946.0,113.8 960.7,113.8 C 975.2,113.8 989.8,103.0 1004.4,95.7 C 1020.2,87.7 1036.1,75.6 1052.0,65.6 L 1052.0,163.0 L 0.0,163.0 Z" fill="url(#portfolioFillUp_1D)" stroke="none" />
-      <path d="M 0.0,163.0 C 13.3,151.8 26.7,129.4 40.0,129.4 C 54.8,129.4 69.6,129.4 84.3,129.4 C 98.7,129.4 113.1,92.0 127.6,92.0 C 142.2,92.0 156.8,114.4 171.4,114.4 C 186.0,114.4 200.7,114.4 215.3,114.4 C 229.9,114.4 244.5,112.9 259.1,112.9 C 273.7,112.9 288.3,112.9 302.9,112.9 C 317.5,112.9 332.2,68.1 346.8,68.1 C 361.4,68.1 376.0,70.7 390.6,72.6 C 405.2,74.5 419.8,80.1 434.4,80.1 C 449.1,80.1 463.8,79.8 478.5,79.3 C 493.0,78.8 507.5,27.0 522.1,27.0 C 536.7,27.0 551.3,53.2 565.9,53.2 C 580.5,53.2 595.1,50.2 609.8,50.2 C 624.4,50.2 639.0,57.0 653.6,62.1 C 668.2,67.2 682.9,82.7 697.5,83.2 C 712.1,83.7 726.7,84.0 741.3,84.0 C 755.9,84.0 770.5,63.4 785.1,60.0 C 799.7,56.5 814.3,53.4 828.9,53.4 C 843.6,53.4 858.2,61.4 872.8,68.2 C 887.4,75.1 902.1,94.8 916.7,101.0 C 931.4,107.1 946.0,113.8 960.7,113.8 C 975.2,113.8 989.8,103.0 1004.4,95.7 C 1020.2,87.7 1036.1,75.6 1052.0,65.6" fill="none" stroke="var(--t-up,#34d399)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M 0.0,163.0 C 4.1,151.8 8.2,129.4 12.3,129.4 C 27.5,129.4 42.7,129.4 57.8,129.4 C 72.7,129.4 87.5,92.0 102.3,92.0 C 117.3,92.0 132.3,114.4 147.4,114.4 C 162.4,114.4 177.4,114.4 192.4,114.4 C 207.4,114.4 222.4,112.9 237.4,112.9 C 252.4,112.9 267.4,112.9 282.4,112.9 C 297.4,112.9 312.5,68.1 327.5,68.1 C 342.5,68.1 357.5,70.7 372.5,72.6 C 387.5,74.5 402.5,80.1 417.5,80.1 C 432.6,80.1 447.7,79.8 462.8,79.3 C 477.7,78.8 492.6,27.0 507.6,27.0 C 522.6,27.0 537.6,53.2 552.6,53.2 C 567.6,53.2 582.7,50.2 597.7,50.2 C 612.7,50.2 627.7,57.0 642.7,62.1 C 657.7,67.2 672.8,82.7 687.8,83.2 C 702.8,83.7 717.8,84.0 732.8,84.0 C 747.8,84.0 762.8,63.4 777.8,60.0 C 792.8,56.5 807.8,53.4 822.8,53.4 C 837.9,53.4 852.9,61.4 867.9,68.2 C 882.9,75.1 898.0,94.8 913.0,101.0 C 928.1,107.1 943.1,113.8 958.2,113.8 C 973.1,113.8 988.1,103.0 1003.1,95.7 C 1019.4,87.7 1035.7,75.6 1052.0,65.6 L 1052.0,163.0 L 0.0,163.0 Z" fill="url(#portfolioFillUp_1D)" stroke="none" />
+      <path d="M 0.0,163.0 C 4.1,151.8 8.2,129.4 12.3,129.4 C 27.5,129.4 42.7,129.4 57.8,129.4 C 72.7,129.4 87.5,92.0 102.3,92.0 C 117.3,92.0 132.3,114.4 147.4,114.4 C 162.4,114.4 177.4,114.4 192.4,114.4 C 207.4,114.4 222.4,112.9 237.4,112.9 C 252.4,112.9 267.4,112.9 282.4,112.9 C 297.4,112.9 312.5,68.1 327.5,68.1 C 342.5,68.1 357.5,70.7 372.5,72.6 C 387.5,74.5 402.5,80.1 417.5,80.1 C 432.6,80.1 447.7,79.8 462.8,79.3 C 477.7,78.8 492.6,27.0 507.6,27.0 C 522.6,27.0 537.6,53.2 552.6,53.2 C 567.6,53.2 582.7,50.2 597.7,50.2 C 612.7,50.2 627.7,57.0 642.7,62.1 C 657.7,67.2 672.8,82.7 687.8,83.2 C 702.8,83.7 717.8,84.0 732.8,84.0 C 747.8,84.0 762.8,63.4 777.8,60.0 C 792.8,56.5 807.8,53.4 822.8,53.4 C 837.9,53.4 852.9,61.4 867.9,68.2 C 882.9,75.1 898.0,94.8 913.0,101.0 C 928.1,107.1 943.1,113.8 958.2,113.8 C 973.1,113.8 988.1,103.0 1003.1,95.7 C 1019.4,87.7 1035.7,75.6 1052.0,65.6" fill="none" stroke="var(--t-up,#34d399)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
     </svg><span class="portfolio__chart-dot portfolio__chart-dot--up" style="left:100.00%; top:34.54%;"></span></div>
       </div>
       <div class="portfolio__chart-xlabels"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>12 AM</span></div></div>
@@ -3415,7 +3452,7 @@ async function refreshDashboards() {
           <span class="portfolio__value">¥107,643</span>
           <span class="portfolio__badge profit--down">▼ -¥866 (-0.8%)</span>
         </div>
-        <p class="portfolio__sub">Since Dec 27, 12:01 AM: ¥108,509 → ¥107,643</p>
+        <p class="portfolio__sub">Since Dec 27, 12:39 AM: ¥108,509 → ¥107,643</p>
         <div class="portfolio__chart"><div class="portfolio__chart-row">
         <div class="portfolio__chart-ylabels"><span>¥108,548</span><span>¥107,088</span><span>¥105,628</span></div>
         <div class="portfolio__chart-plot"><svg class="portfolio__chart-svg" viewBox="0 0 1052 190" preserveAspectRatio="none">
@@ -3431,8 +3468,8 @@ async function refreshDashboards() {
       </defs>
       <line x1="0" y1="163.0" x2="1052" y2="163.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" /><line x1="0" y1="95.0" x2="1052" y2="95.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" /><line x1="0" y1="27.0" x2="1052" y2="27.0" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="3 4" opacity="0.18" />
       <line x1="0" y1="28.8" x2="1052" y2="28.8" stroke="var(--t-muted,#6b6e7d)" stroke-width="1" stroke-dasharray="5 5" opacity="0.6" />
-      <path d="M 0.0,28.8 C 1.9,28.8 3.9,28.9 5.8,28.9 C 14.2,29.1 22.5,30.0 30.9,31.7 C 39.2,33.4 47.6,53.9 55.9,56.9 C 64.3,59.8 72.6,59.0 81.0,62.3 C 89.3,65.6 97.7,115.4 106.0,115.4 C 114.4,115.4 122.7,48.8 131.1,48.8 C 139.5,48.8 147.8,118.2 156.2,118.2 C 164.5,118.2 172.9,106.1 181.2,106.1 C 189.5,106.1 197.9,128.0 206.2,129.4 C 214.6,130.8 222.9,131.7 231.3,131.7 C 239.6,131.7 248.0,128.1 256.3,124.7 C 264.7,121.3 273.0,113.5 281.4,106.1 C 289.7,98.6 298.1,82.8 306.4,78.2 C 314.8,73.5 323.1,68.9 331.5,68.9 C 339.8,68.9 348.1,91.6 356.5,92.2 C 364.9,92.8 373.2,92.5 381.6,93.1 C 389.9,93.7 398.3,140.6 406.6,140.6 C 415.0,140.6 423.3,92.5 431.7,92.5 C 440.0,92.5 448.4,120.1 456.8,120.1 C 465.1,120.1 473.5,73.6 481.8,73.6 C 490.2,73.6 498.5,73.6 506.9,73.6 C 515.2,73.6 523.6,27.0 532.0,27.0 C 540.3,27.0 548.6,120.1 557.0,120.1 C 563.2,120.1 569.4,64.8 575.6,64.6 C 586.0,64.3 596.4,64.2 606.9,64.2 C 615.2,64.2 623.6,83.2 631.9,92.1 C 640.2,101.0 648.6,117.8 656.9,117.8 C 665.3,117.8 673.6,105.7 682.0,105.7 C 690.3,105.7 698.7,107.9 707.0,110.9 C 715.4,113.9 723.7,143.3 732.1,143.3 C 740.5,143.3 748.8,93.1 757.2,85.1 C 765.5,77.2 773.8,70.2 782.2,70.2 C 790.5,70.2 798.9,149.5 807.2,154.6 C 815.6,159.7 823.9,163.0 832.3,163.0 C 834.4,163.0 836.5,163.0 838.5,163.0 C 861.5,163.0 884.5,120.5 907.4,108.9 C 915.8,104.7 924.1,104.1 932.5,99.6 C 940.8,95.0 949.2,79.0 957.5,73.5 C 965.9,68.0 974.2,61.4 982.6,61.4 C 990.9,61.4 999.3,76.1 1007.6,80.6 C 1016.0,85.2 1024.3,91.2 1032.7,91.2 C 1039.1,91.2 1045.6,76.5 1052.0,69.2 L 1052.0,163.0 L 0.0,163.0 Z" fill="url(#portfolioFillDown_1W)" stroke="none" />
-      <path d="M 0.0,28.8 C 1.9,28.8 3.9,28.9 5.8,28.9 C 14.2,29.1 22.5,30.0 30.9,31.7 C 39.2,33.4 47.6,53.9 55.9,56.9 C 64.3,59.8 72.6,59.0 81.0,62.3 C 89.3,65.6 97.7,115.4 106.0,115.4 C 114.4,115.4 122.7,48.8 131.1,48.8 C 139.5,48.8 147.8,118.2 156.2,118.2 C 164.5,118.2 172.9,106.1 181.2,106.1 C 189.5,106.1 197.9,128.0 206.2,129.4 C 214.6,130.8 222.9,131.7 231.3,131.7 C 239.6,131.7 248.0,128.1 256.3,124.7 C 264.7,121.3 273.0,113.5 281.4,106.1 C 289.7,98.6 298.1,82.8 306.4,78.2 C 314.8,73.5 323.1,68.9 331.5,68.9 C 339.8,68.9 348.1,91.6 356.5,92.2 C 364.9,92.8 373.2,92.5 381.6,93.1 C 389.9,93.7 398.3,140.6 406.6,140.6 C 415.0,140.6 423.3,92.5 431.7,92.5 C 440.0,92.5 448.4,120.1 456.8,120.1 C 465.1,120.1 473.5,73.6 481.8,73.6 C 490.2,73.6 498.5,73.6 506.9,73.6 C 515.2,73.6 523.6,27.0 532.0,27.0 C 540.3,27.0 548.6,120.1 557.0,120.1 C 563.2,120.1 569.4,64.8 575.6,64.6 C 586.0,64.3 596.4,64.2 606.9,64.2 C 615.2,64.2 623.6,83.2 631.9,92.1 C 640.2,101.0 648.6,117.8 656.9,117.8 C 665.3,117.8 673.6,105.7 682.0,105.7 C 690.3,105.7 698.7,107.9 707.0,110.9 C 715.4,113.9 723.7,143.3 732.1,143.3 C 740.5,143.3 748.8,93.1 757.2,85.1 C 765.5,77.2 773.8,70.2 782.2,70.2 C 790.5,70.2 798.9,149.5 807.2,154.6 C 815.6,159.7 823.9,163.0 832.3,163.0 C 834.4,163.0 836.5,163.0 838.5,163.0 C 861.5,163.0 884.5,120.5 907.4,108.9 C 915.8,104.7 924.1,104.1 932.5,99.6 C 940.8,95.0 949.2,79.0 957.5,73.5 C 965.9,68.0 974.2,61.4 982.6,61.4 C 990.9,61.4 999.3,76.1 1007.6,80.6 C 1016.0,85.2 1024.3,91.2 1032.7,91.2 C 1039.1,91.2 1045.6,76.5 1052.0,69.2" fill="none" stroke="var(--t-down,#f87171)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M 0.0,28.8 C 0.6,28.8 1.2,28.9 1.9,28.9 C 10.2,29.5 18.6,30.0 27.0,31.7 C 35.4,33.4 43.8,53.9 52.1,56.9 C 60.5,59.8 68.9,59.0 77.3,62.3 C 85.7,65.6 94.0,115.4 102.4,115.4 C 110.8,115.4 119.2,48.8 127.6,48.8 C 136.0,48.8 144.4,118.2 152.8,118.2 C 161.1,118.2 169.5,106.1 177.8,106.1 C 186.2,106.1 194.6,128.0 203.0,129.4 C 211.4,130.8 219.8,131.7 228.1,131.7 C 236.5,131.7 244.9,128.1 253.3,124.7 C 261.7,121.3 270.0,113.5 278.4,106.1 C 286.8,98.6 295.2,82.8 303.6,78.2 C 312.0,73.5 320.3,68.9 328.7,68.9 C 337.1,68.9 345.5,91.6 353.8,92.2 C 362.2,92.8 370.6,92.5 379.0,93.1 C 387.4,93.7 395.8,140.6 404.1,140.6 C 412.5,140.6 420.9,92.5 429.3,92.5 C 437.7,92.5 446.1,120.1 454.5,120.1 C 462.9,120.1 471.3,73.6 479.6,73.6 C 488.0,73.6 496.4,73.6 504.8,73.6 C 513.2,73.6 521.6,27.0 530.0,27.0 C 538.4,27.0 546.7,120.1 555.1,120.1 C 561.3,120.1 567.5,64.8 573.7,64.6 C 584.2,64.3 594.7,64.2 605.2,64.2 C 613.5,64.2 621.9,83.2 630.3,92.1 C 638.7,101.0 647.0,117.8 655.4,117.8 C 663.8,117.8 672.2,105.7 680.6,105.7 C 689.0,105.7 697.3,107.9 705.7,110.9 C 714.1,113.9 722.5,143.3 730.9,143.3 C 739.3,143.3 747.7,93.1 756.1,85.1 C 764.4,77.2 772.8,70.2 781.1,70.2 C 789.5,70.2 797.9,149.5 806.3,154.6 C 814.7,159.7 823.1,163.0 831.4,163.0 C 833.5,163.0 835.6,163.0 837.7,163.0 C 860.8,163.0 883.8,120.5 906.9,108.9 C 915.3,104.7 923.6,104.1 932.0,99.6 C 940.4,95.0 948.8,79.0 957.2,73.5 C 965.5,68.0 973.9,61.4 982.3,61.4 C 990.7,61.4 999.1,76.1 1007.4,80.6 C 1015.8,85.2 1024.2,91.2 1032.6,91.2 C 1039.1,91.2 1045.5,76.5 1052.0,69.2 L 1052.0,163.0 L 0.0,163.0 Z" fill="url(#portfolioFillDown_1W)" stroke="none" />
+      <path d="M 0.0,28.8 C 0.6,28.8 1.2,28.9 1.9,28.9 C 10.2,29.5 18.6,30.0 27.0,31.7 C 35.4,33.4 43.8,53.9 52.1,56.9 C 60.5,59.8 68.9,59.0 77.3,62.3 C 85.7,65.6 94.0,115.4 102.4,115.4 C 110.8,115.4 119.2,48.8 127.6,48.8 C 136.0,48.8 144.4,118.2 152.8,118.2 C 161.1,118.2 169.5,106.1 177.8,106.1 C 186.2,106.1 194.6,128.0 203.0,129.4 C 211.4,130.8 219.8,131.7 228.1,131.7 C 236.5,131.7 244.9,128.1 253.3,124.7 C 261.7,121.3 270.0,113.5 278.4,106.1 C 286.8,98.6 295.2,82.8 303.6,78.2 C 312.0,73.5 320.3,68.9 328.7,68.9 C 337.1,68.9 345.5,91.6 353.8,92.2 C 362.2,92.8 370.6,92.5 379.0,93.1 C 387.4,93.7 395.8,140.6 404.1,140.6 C 412.5,140.6 420.9,92.5 429.3,92.5 C 437.7,92.5 446.1,120.1 454.5,120.1 C 462.9,120.1 471.3,73.6 479.6,73.6 C 488.0,73.6 496.4,73.6 504.8,73.6 C 513.2,73.6 521.6,27.0 530.0,27.0 C 538.4,27.0 546.7,120.1 555.1,120.1 C 561.3,120.1 567.5,64.8 573.7,64.6 C 584.2,64.3 594.7,64.2 605.2,64.2 C 613.5,64.2 621.9,83.2 630.3,92.1 C 638.7,101.0 647.0,117.8 655.4,117.8 C 663.8,117.8 672.2,105.7 680.6,105.7 C 689.0,105.7 697.3,107.9 705.7,110.9 C 714.1,113.9 722.5,143.3 730.9,143.3 C 739.3,143.3 747.7,93.1 756.1,85.1 C 764.4,77.2 772.8,70.2 781.1,70.2 C 789.5,70.2 797.9,149.5 806.3,154.6 C 814.7,159.7 823.1,163.0 831.4,163.0 C 833.5,163.0 835.6,163.0 837.7,163.0 C 860.8,163.0 883.8,120.5 906.9,108.9 C 915.3,104.7 923.6,104.1 932.0,99.6 C 940.4,95.0 948.8,79.0 957.2,73.5 C 965.5,68.0 973.9,61.4 982.3,61.4 C 990.7,61.4 999.1,76.1 1007.4,80.6 C 1015.8,85.2 1024.2,91.2 1032.6,91.2 C 1039.1,91.2 1045.5,76.5 1052.0,69.2" fill="none" stroke="var(--t-down,#f87171)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
     </svg><span class="portfolio__chart-dot portfolio__chart-dot--down" style="left:100.00%; top:36.40%;"></span></div>
       </div>
       <div class="portfolio__chart-xlabels"><span>12/27</span><span>12/28</span><span>12/30</span><span>1/1</span><span>1/3</span></div></div>
